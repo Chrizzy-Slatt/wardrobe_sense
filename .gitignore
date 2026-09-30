@@ -1,0 +1,53 @@
+# ============================================================
+# WARDROBE SENSE - ROOT GITIGNORE
+# ============================================================
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+backend/.env
+mobile/.env
+
+# Node.js / NestJS
+**/node_modules/
+backend/dist/
+backend/coverage/
+backend/.nest/
+backend/.cache/
+
+# Prisma generated client
+backend/src/generated/prisma/
+
+# Flutter / Dart
+mobile/.dart_tool/
+mobile/.packages
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.flutter_tool_state
+mobile/coverage/
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
