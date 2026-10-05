@@ -11,6 +11,8 @@ import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/stylist/presentation/screens/saved_outfits_screen.dart';
+import '../../features/stylist/presentation/screens/stylist_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_add_item_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_item_detail_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_screen.dart';
@@ -170,13 +172,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/stylist',
-                builder: (context, state) {
-                  return const AppDestinationScreen(
-                    title: 'AI Stylist',
-                    subtitle: 'Your personal fashion intelligence layer will appear here.',
-                    icon: Icons.auto_awesome_outlined,
-                  );
-                },
+                builder: (context, state) => const StylistScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'saved',
+                    builder: (context, state) => const SavedOutfitsScreen(),
+                  ),
+                ],
               ),
             ],
           ),

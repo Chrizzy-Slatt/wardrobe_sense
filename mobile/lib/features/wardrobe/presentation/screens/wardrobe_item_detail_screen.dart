@@ -5,6 +5,8 @@ import 'package:wardrobe_sense/features/wardrobe/data/models/wardrobe_item_model
 import 'package:wardrobe_sense/features/wardrobe/presentation/screens/wardrobe_item_edit_screen.dart';
 import 'package:wardrobe_sense/features/wardrobe/data/models/wardrobe_enums.dart';
 import 'package:wardrobe_sense/features/wardrobe/presentation/providers/wardrobe_providers.dart';
+import '../../../../core/network/image_url_resolver.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 
 final class WardrobeItemDetailArgs {
   const WardrobeItemDetailArgs({
@@ -47,7 +49,8 @@ class WardrobeItemDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final resolvedUserId = userId;
+    final resolvedUserId =
+        userId ?? ref.watch(authControllerProvider).userId;
 
     if (resolvedUserId == null) {
       return const _SessionRequiredView();
@@ -410,9 +413,12 @@ class _WardrobeItemDetailContent extends StatelessWidget {
         ? item.images.first
         : null;
 
-    final canDisplayNetworkImage =
-        image?.objectKey.startsWith('http://') == true ||
-        image?.objectKey.startsWith('https://') == true;
+    final rawUrl = image?.url ??
+        (image?.objectKey.startsWith('http://') == true ||
+         image?.objectKey.startsWith('https://') == true
+            ? image?.objectKey
+            : null);
+    final imageUrl = resolveImageUrl(rawUrl);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -430,9 +436,9 @@ class _WardrobeItemDetailContent extends StatelessWidget {
               color: Theme.of(context)
                   .colorScheme
                   .surfaceContainerHighest,
-              child: canDisplayNetworkImage
+              child: imageUrl != null
                   ? Image.network(
-                      image!.objectKey,
+                      imageUrl,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) {
                         return const _ImagePlaceholder();

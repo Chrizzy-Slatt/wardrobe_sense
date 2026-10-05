@@ -7,7 +7,9 @@ final class SecureTokenStorage implements LocalStorage {
     : _storage =
           storage ??
           const FlutterSecureStorage(
-            aOptions: AndroidOptions(),
+            aOptions: AndroidOptions(
+              resetOnError: true,
+            ),
             iOptions: IOSOptions(
               accessibility: KeychainAccessibility.first_unlock_this_device,
             ),

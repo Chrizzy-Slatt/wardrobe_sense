@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/network/image_url_resolver.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../stylist/presentation/providers/stylist_providers.dart';
 import '../../../wardrobe/data/models/wardrobe_enums.dart';
 import '../../../wardrobe/data/models/wardrobe_item_model.dart';
 import '../../../wardrobe/presentation/providers/wardrobe_list_controller.dart';
@@ -38,6 +40,8 @@ class HomeScreen extends ConsumerWidget {
 
     final items = wardrobeState?.asData?.value.items ?? const <WardrobeItemModel>[];
     final totalCount = wardrobeState?.asData?.value.total ?? items.length;
+
+    final gapsAsync = ref.watch(wardrobeGapsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -80,9 +84,12 @@ class HomeScreen extends ConsumerWidget {
         child: RefreshIndicator(
           onRefresh: () async {
             if (userId != null) {
-              await ref
-                  .read(wardrobeListControllerProvider(userId).notifier)
-                  .refresh();
+              await Future.wait([
+                ref
+                    .read(wardrobeListControllerProvider(userId).notifier)
+                    .refresh(),
+                ref.refresh(wardrobeGapsProvider.future),
+              ]);
             }
           },
           child: SingleChildScrollView(
@@ -96,7 +103,13 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
 
                 // Wardrobe Gap & Intelligence Banner
-                _buildWardrobeInsightBanner(theme, colorScheme, totalCount),
+                _buildWardrobeInsightBanner(
+                  context,
+                  theme,
+                  colorScheme,
+                  totalCount,
+                  gapsAsync,
+                ),
                 const SizedBox(height: 28),
 
                 // Wardrobe Overview / Quick Stats
@@ -270,59 +283,79 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _buildWardrobeInsightBanner(
+    BuildContext context,
     ThemeData theme,
     ColorScheme colorScheme,
     int totalItems,
+    AsyncValue<dynamic> gapsAsync,
   ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colorScheme.onSurface.withValues(alpha: 0.08),
+    final liveSummary = gapsAsync.asData?.value.summary;
+    final fallbackSummary = totalItems == 0
+        ? 'You have not digitized any clothing items yet. Add pieces to unlock styling and gap detection.'
+        : 'You currently have $totalItems clothing item${totalItems == 1 ? '' : 's'} registered. Analyzing your wardrobe coverage...';
+
+    final text = liveSummary ?? fallbackSummary;
+
+    return GestureDetector(
+      onTap: () => context.go('/stylist'),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: colorScheme.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: colorScheme.onSurface.withValues(alpha: 0.08),
+          ),
         ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: colorScheme.onSurface.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: colorScheme.onSurface.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                Icons.insights_outlined,
+                size: 20,
+                color: colorScheme.onSurface,
+              ),
             ),
-            child: Icon(
-              Icons.insights_outlined,
-              size: 20,
-              color: colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Wardrobe Intelligence',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Wardrobe Intelligence',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right,
+                        size: 18,
+                        color: colorScheme.onSurface.withValues(alpha: 0.4),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  totalItems == 0
-                      ? 'You have not digitized any clothing items yet. Add pieces to unlock styling and gap detection.'
-                      : 'You currently have $totalItems clothing item${totalItems == 1 ? '' : 's'} registered. Strong coverage in casual essentials.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurface.withValues(alpha: 0.65),
-                    height: 1.4,
+                  const SizedBox(height: 4),
+                  Text(
+                    text,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurface.withValues(alpha: 0.65),
+                      height: 1.4,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -405,19 +438,37 @@ class HomeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
                       color: colorScheme.onSurface.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Center(
-                      child: Icon(
-                        _getCategoryIcon(item.category),
-                        size: 20,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: resolveImageUrl(item.images.isNotEmpty
+                                ? (item.images.first.url ??
+                                    item.images.first.objectKey)
+                                : null) !=
+                            null
+                        ? Image.network(
+                            resolveImageUrl(item.images.first.url ??
+                                item.images.first.objectKey)!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Center(
+                              child: Icon(
+                                _getCategoryIcon(item.category),
+                                size: 20,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                          )
+                        : Center(
+                            child: Icon(
+                              _getCategoryIcon(item.category),
+                              size: 20,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
                   ),
                   const Spacer(),
                   Text(

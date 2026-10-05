@@ -70,6 +70,16 @@ export class StorageService {
   }
 
   getPublicUrl(objectKey: string): string {
-    return `${this.baseUrl}/uploads/${objectKey.replace(/\\/g, '/')}`;
+    if (objectKey.startsWith('http://') || objectKey.startsWith('https://')) {
+      return objectKey;
+    }
+    const cleanKey = objectKey.replace(/\\/g, '/');
+    if (cleanKey.startsWith('/uploads/')) {
+      return `${this.baseUrl}${cleanKey}`;
+    }
+    if (cleanKey.startsWith('uploads/')) {
+      return `${this.baseUrl}/${cleanKey}`;
+    }
+    return `${this.baseUrl}/uploads/${cleanKey}`;
   }
 }

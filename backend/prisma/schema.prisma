@@ -37,6 +37,9 @@ model User {
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens     PasswordResetToken[]
   wardrobeItems           WardrobeItem[]
+  outfits                 Outfit[]
+  outfitWearHistory       OutfitWearHistory[]
+  stylePreference         UserStylePreference?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -219,6 +222,7 @@ model WardrobeItem {
   user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   images      WardrobeItemImage[]
   wearHistory WearHistory[]
+  outfitItems OutfitItem[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -265,3 +269,76 @@ model WearHistory {
   @@index([wardrobeItemId, wornAt])
   @@index([wornAt])
 }
+
+model Outfit {
+  id               String            @id @default(uuid()) @db.Uuid
+  userId           String            @db.Uuid
+  name             String?           @db.VarChar(160)
+  signature        String            @db.VarChar(512)
+  score            Float?
+  matchPercentages Json?
+  explanation      String?           @db.Text
+  occasion         WardrobeOccasion?
+  style            WardrobeStyle?
+  isFavorite       Boolean           @default(false)
+  wearCount        Int               @default(0)
+  lastWornAt       DateTime?
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items            OutfitItem[]
+  wearHistory      OutfitWearHistory[]
+
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([userId, isFavorite])
+  @@index([userId, signature])
+  @@index([userId, lastWornAt])
+}
+
+model OutfitItem {
+  id             String           @id @default(uuid()) @db.Uuid
+  outfitId       String           @db.Uuid
+  wardrobeItemId String           @db.Uuid
+  slot           WardrobeCategory
+
+  outfit         Outfit           @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+  wardrobeItem   WardrobeItem     @relation(fields: [wardrobeItemId], references: [id], onDelete: Cascade)
+
+  createdAt      DateTime         @default(now())
+
+  @@unique([outfitId, wardrobeItemId])
+  @@index([outfitId])
+  @@index([wardrobeItemId])
+}
+
+model OutfitWearHistory {
+  id        String            @id @default(uuid()) @db.Uuid
+  outfitId  String            @db.Uuid
+  userId    String            @db.Uuid
+  wornAt    DateTime          @default(now())
+  occasion  WardrobeOccasion?
+  notes     String?           @db.Text
+
+  outfit    Outfit            @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime          @default(now())
+
+  @@index([outfitId, wornAt])
+  @@index([userId, wornAt])
+}
+
+model UserStylePreference {
+  id              String             @id @default(uuid()) @db.Uuid
+  userId          String             @unique @db.Uuid
+  preferredStyles WardrobeStyle[]
+  preferredColors String[]           @db.VarChar(50)
+  occasions       WardrobeOccasion[]
+
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+}
+

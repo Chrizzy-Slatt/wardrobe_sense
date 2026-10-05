@@ -4,11 +4,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/network/image_url_resolver.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/models/wardrobe_enums.dart';
 import '../../data/models/wardrobe_item_model.dart';
 import '../providers/wardrobe_list_controller.dart';
 import '../providers/wardrobe_list_state.dart';
+
+enum _WardrobeSortOption {
+  recent('createdAt', 'desc', 'Recently Added'),
+  mostWorn('wearCount', 'desc', 'Most Worn'),
+  nameAsc('name', 'asc', 'Name (A–Z)'),
+  leastWorn('wearCount', 'asc', 'Least Worn');
+
+  const _WardrobeSortOption(this.sortBy, this.sortOrder, this.label);
+  final String sortBy;
+  final String sortOrder;
+  final String label;
+}
 
 class WardrobeScreen extends ConsumerStatefulWidget {
   const WardrobeScreen({this.userId, super.key});
@@ -57,7 +70,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
           .read(wardrobeListControllerProvider(userId).notifier)
           .applyFilters(
             q: query,
-            category: _selectedCategory?.name,
+            category: _selectedCategory?.name.toUpperCase(),
             status: null,
             isFavorite: null,
           );
@@ -81,9 +94,18 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
           q: _searchController.text.trim().isEmpty
               ? null
               : _searchController.text.trim(),
-          category: category?.name,
+          category: category?.name.toUpperCase(),
           status: null,
           isFavorite: null,
+        );
+  }
+
+  void _onSortSelected(_WardrobeSortOption option) {
+    final userId = _effectiveUserId;
+    if (userId == null) return;
+    ref.read(wardrobeListControllerProvider(userId).notifier).setSort(
+          sortBy: option.sortBy,
+          sortOrder: option.sortOrder,
         );
   }
 
@@ -115,6 +137,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
           selectedCategory: _selectedCategory,
           onSearchChanged: _onSearchChanged,
           onCategorySelected: _selectCategory,
+          onSortSelected: _onSortSelected,
           onRefresh: () {
             return ref
                 .read(wardrobeListControllerProvider(userId).notifier)
@@ -139,6 +162,7 @@ class _WardrobeListView extends StatelessWidget {
     required this.selectedCategory,
     required this.onSearchChanged,
     required this.onCategorySelected,
+    required this.onSortSelected,
     required this.onRefresh,
     required this.onLoadMore,
   });
@@ -149,6 +173,7 @@ class _WardrobeListView extends StatelessWidget {
   final WardrobeCategory? selectedCategory;
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<WardrobeCategory?> onCategorySelected;
+  final ValueChanged<_WardrobeSortOption> onSortSelected;
   final Future<void> Function() onRefresh;
   final Future<void> Function() onLoadMore;
 
@@ -172,11 +197,43 @@ class _WardrobeListView extends StatelessWidget {
                   ),
                 ),
                 actions: [
+                  PopupMenuButton<_WardrobeSortOption>(
+                    icon: const Icon(Icons.sort_rounded),
+                    tooltip: 'Sort wardrobe',
+                    onSelected: onSortSelected,
+                    itemBuilder: (context) => [
+                      CheckedPopupMenuItem(
+                        value: _WardrobeSortOption.recent,
+                        checked: state.sortBy == 'createdAt' &&
+                            state.sortOrder == 'desc',
+                        child: const Text('Recently Added'),
+                      ),
+                      CheckedPopupMenuItem(
+                        value: _WardrobeSortOption.mostWorn,
+                        checked: state.sortBy == 'wearCount' &&
+                            state.sortOrder == 'desc',
+                        child: const Text('Most Worn'),
+                      ),
+                      CheckedPopupMenuItem(
+                        value: _WardrobeSortOption.nameAsc,
+                        checked:
+                            state.sortBy == 'name' && state.sortOrder == 'asc',
+                        child: const Text('Name (A–Z)'),
+                      ),
+                      CheckedPopupMenuItem(
+                        value: _WardrobeSortOption.leastWorn,
+                        checked: state.sortBy == 'wearCount' &&
+                            state.sortOrder == 'asc',
+                        child: const Text('Least Worn'),
+                      ),
+                    ],
+                  ),
                   IconButton(
                     icon: const Icon(Icons.add_rounded),
                     tooltip: 'Add garment',
                     onPressed: () => context.push('/wardrobe/add', extra: userId),
                   ),
+                  const SizedBox(width: 4),
                 ],
                 bottom: PreferredSize(
                   preferredSize: const Size.fromHeight(12),
@@ -352,9 +409,12 @@ class _WardrobeItemCard extends StatelessWidget {
         ? item.images.first
         : null;
 
-    final canDisplayNetworkImage =
-        image?.objectKey.startsWith('http://') == true ||
-        image?.objectKey.startsWith('https://') == true;
+    final rawUrl = image?.url ??
+        (image?.objectKey.startsWith('http://') == true ||
+         image?.objectKey.startsWith('https://') == true
+            ? image?.objectKey
+            : null);
+    final imageUrl = resolveImageUrl(rawUrl);
 
     return InkWell(
       onTap: userId == null
@@ -376,9 +436,9 @@ class _WardrobeItemCard extends StatelessWidget {
                 color: Theme.of(context)
                     .colorScheme
                     .surfaceContainerHighest,
-                child: canDisplayNetworkImage
+                child: imageUrl != null
                     ? Image.network(
-                        image!.objectKey,
+                        imageUrl,
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) {
                           return const _ImagePlaceholder();
@@ -439,7 +499,7 @@ class _WardrobeItemCard extends StatelessWidget {
         .map(
           (word) => word.isEmpty
               ? word
-              : '',
+              : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}',
         )
         .join(' ');
   }

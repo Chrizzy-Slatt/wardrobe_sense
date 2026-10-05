@@ -51,8 +51,8 @@ export class WardrobeQueryDto {
   limit = 20;
 
   @IsOptional()
-  @IsIn(['createdAt', 'updatedAt', 'name', 'lastWornAt'])
-  sortBy: 'createdAt' | 'updatedAt' | 'name' | 'lastWornAt' = 'createdAt';
+  @IsIn(['createdAt', 'updatedAt', 'name', 'lastWornAt', 'wearCount'])
+  sortBy: 'createdAt' | 'updatedAt' | 'name' | 'lastWornAt' | 'wearCount' = 'createdAt';
 
   @IsOptional()
   @IsIn(['asc', 'desc'])

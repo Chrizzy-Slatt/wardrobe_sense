@@ -151,7 +151,6 @@ export class WardrobeService {
 
     return {
       ...this.toResponse(item),
-      images: item.images,
       wearHistory: item.wearHistory,
     };
   }
