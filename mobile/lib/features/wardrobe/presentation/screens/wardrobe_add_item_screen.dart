@@ -8,6 +8,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../shared/widgets/buttons/primary_button.dart';
+import '../../../ai/data/models/clothing_analysis_model.dart';
+import '../../../ai/presentation/providers/ai_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/models/create_wardrobe_item_request.dart';
 import '../../data/models/wardrobe_enums.dart';
@@ -120,17 +122,31 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
           _isAnalyzingImage = true;
         });
 
-        // Simulate lightweight on-device tag inference
-        await Future<void>.delayed(const Duration(milliseconds: 600));
+        try {
+          final analysis = await ref
+              .read(aiRepositoryProvider)
+              .analyzeClothing(
+                filePath: picked.path,
+                filename: picked.name,
+              );
 
-        if (mounted) {
-          setState(() {
-            _isAnalyzingImage = false;
-            if (_nameController.text.trim().isEmpty) {
-              final sub = _categorySubcategories[_category]?.first ?? 'Item';
-              _nameController.text = '${_primaryColorController.text} $sub';
-            }
-          });
+          if (mounted) {
+            setState(() {
+              _applyAiAnalysis(analysis);
+              _isAnalyzingImage = false;
+            });
+          }
+        } catch (err) {
+          debugPrint('AI vision analysis error: $err');
+          if (mounted) {
+            setState(() {
+              _isAnalyzingImage = false;
+              if (_nameController.text.trim().isEmpty) {
+                final sub = _categorySubcategories[_category]?.first ?? 'Item';
+                _nameController.text = '${_primaryColorController.text} $sub';
+              }
+            });
+          }
         }
       }
     } catch (e) {
@@ -139,6 +155,86 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
           SnackBar(content: Text('Could not access image: $e')),
         );
       }
+    }
+  }
+
+  void _applyAiAnalysis(ClothingAnalysisModel analysis) {
+    if (analysis.name.isNotEmpty) {
+      _nameController.text = analysis.name;
+    }
+    if (analysis.subcategory.isNotEmpty) {
+      _subcategoryController.text = analysis.subcategory;
+    }
+    if (analysis.primaryColor.isNotEmpty) {
+      _primaryColorController.text = analysis.primaryColor;
+    }
+    if (analysis.secondaryColor != null && analysis.secondaryColor!.isNotEmpty) {
+      _secondaryColorController.text = analysis.secondaryColor!;
+    }
+    if (analysis.material.isNotEmpty) {
+      _materialController.text = analysis.material;
+    }
+
+    final matchedCategory = WardrobeCategory.values.where(
+      (c) => c.name.toUpperCase() == analysis.category.toUpperCase(),
+    ).firstOrNull;
+    if (matchedCategory != null) {
+      _category = matchedCategory;
+    }
+
+    final matchedPattern = WardrobePattern.values.where(
+      (p) => p.name.toUpperCase() == analysis.pattern.toUpperCase(),
+    ).firstOrNull;
+    if (matchedPattern != null) {
+      _pattern = matchedPattern;
+    }
+
+    final targetStyle = analysis.style.replaceAll('_', '').toUpperCase();
+    final matchedStyle = WardrobeStyle.values.where(
+      (s) =>
+          s.name.toUpperCase() == targetStyle ||
+          s.name.toUpperCase() == analysis.style.toUpperCase(),
+    ).firstOrNull;
+    if (matchedStyle != null) {
+      _style = matchedStyle;
+    }
+
+    _formality = analysis.formality.clamp(1, 5);
+
+    if (analysis.seasons.isNotEmpty) {
+      _seasons.clear();
+      for (final s in analysis.seasons) {
+        final targetSeason = s.replaceAll('_', '').toUpperCase();
+        final matched = WardrobeSeason.values.where(
+          (val) =>
+              val.name.toUpperCase() == targetSeason ||
+              val.name.toUpperCase() == s.toUpperCase(),
+        ).firstOrNull;
+        if (matched != null) {
+          _seasons.add(matched);
+        }
+      }
+      if (_seasons.isEmpty) _seasons.add(WardrobeSeason.allSeason);
+    }
+
+    if (analysis.occasions.isNotEmpty) {
+      _occasions.clear();
+      for (final o in analysis.occasions) {
+        final targetOccasion = o.replaceAll('_', '').toUpperCase();
+        final matched = WardrobeOccasion.values.where(
+          (val) =>
+              val.name.toUpperCase() == targetOccasion ||
+              val.name.toUpperCase() == o.toUpperCase(),
+        ).firstOrNull;
+        if (matched != null) {
+          _occasions.add(matched);
+        }
+      }
+      if (_occasions.isEmpty) _occasions.add(WardrobeOccasion.casual);
+    }
+
+    if (_notesController.text.trim().isEmpty && analysis.notes.isNotEmpty) {
+      _notesController.text = analysis.notes;
     }
   }
 

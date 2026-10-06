@@ -7,6 +7,9 @@ import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../../shared/widgets/buttons/secondary_button.dart';
 import '../../../../shared/widgets/feedback/empty_state.dart';
 import '../../../../shared/widgets/feedback/loading_state.dart';
+import '../../../ai/data/models/outfit_critique_model.dart';
+import '../../../ai/presentation/providers/ai_providers.dart';
+import '../../data/models/outfit_recommendation_model.dart';
 import '../providers/stylist_providers.dart';
 
 class StylistScreen extends ConsumerStatefulWidget {
@@ -76,6 +79,11 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.auto_awesome, color: Colors.amber),
+            tooltip: 'AI Stylist Consultation',
+            onPressed: () => context.push('/stylist/chat'),
+          ),
+          IconButton(
             icon: const Icon(Icons.bookmarks_outlined),
             tooltip: 'Saved Outfits',
             onPressed: () => context.push('/stylist/saved'),
@@ -89,6 +97,10 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // AI Stylist Consultation Banner
+              _buildStylistChatBanner(theme, colorScheme),
+              const SizedBox(height: 16),
+
               // Context Controls Header
               _buildContextSelector(theme, colorScheme, state, notifier),
               const SizedBox(height: 20),
@@ -521,6 +533,15 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                 onPressed: () => notifier.generate(isRegenerate: true),
               ),
             ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: SecondaryButton(
+                label: 'AI Critique',
+                icon: Icons.auto_awesome,
+                onPressed: () =>
+                    _showOutfitCritiqueModal(context, outfit, state),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 24),
@@ -609,6 +630,261 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildStylistChatBanner(ThemeData theme, ColorScheme colorScheme) {
+    return InkWell(
+      onTap: () => context.push('/stylist/chat'),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.amber.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.auto_awesome,
+                color: Colors.amber,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'AI Personal Stylist',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Ask how to pair your pieces or diagnose capsule gaps',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurface.withValues(alpha: 0.65),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showOutfitCritiqueModal(
+    BuildContext context,
+    OutfitRecommendationModel outfit,
+    OutfitGeneratorState state,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            child: FutureBuilder<OutfitCritiqueModel>(
+              future: ref.read(aiRepositoryProvider).critiqueOutfit(
+                    itemIds: outfit.items.map((i) => i.id).toList(),
+                    occasion: state.selectedOccasion ?? 'CASUAL',
+                    temperatureC: 25.0,
+                  ),
+              builder: (modalContext, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const SizedBox(
+                    height: 240,
+                    child: Center(
+                      child: LoadingState(
+                        message: 'Generating AI Stylist critique...',
+                      ),
+                    ),
+                  );
+                }
+
+                if (snapshot.hasError) {
+                  return SizedBox(
+                    height: 200,
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            size: 36,
+                            color: Colors.amber,
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Could not generate critique at this time.',
+                            style: TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${snapshot.error}',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(modalContext).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                final critique = snapshot.data!;
+                final theme = Theme.of(modalContext);
+                final colorScheme = theme.colorScheme;
+
+                return SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.auto_awesome,
+                                color: Colors.amber,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'AI Stylist Critique',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              '${critique.overallScore} / 100',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: colorScheme.onPrimary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        critique.critique,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          height: 1.45,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                      if (critique.strengths.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          'KEY STRENGTHS',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w700,
+                            color:
+                                colorScheme.onSurface.withValues(alpha: 0.5),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ...critique.strengths.map(
+                          (s) => Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(
+                                  Icons.check_circle_outline,
+                                  size: 16,
+                                  color: Colors.green,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    s,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (critique.suggestions.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          'STYLING SUGGESTIONS',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w700,
+                            color:
+                                colorScheme.onSurface.withValues(alpha: 0.5),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        ...critique.suggestions.map(
+                          (s) => Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(
+                                  Icons.lightbulb_outline,
+                                  size: 16,
+                                  color: Colors.amber,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    s,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 

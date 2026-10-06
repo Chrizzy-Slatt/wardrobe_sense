@@ -10,6 +10,7 @@ import { RedisModule } from './redis/redis.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { UsersModule } from './users/users.module.js';
 import { WardrobeModule } from './wardrobe/wardrobe.module.js';
+import { AiModule } from './ai/ai.module.js';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { WardrobeModule } from './wardrobe/wardrobe.module.js';
     StorageModule,
     UsersModule,
     WardrobeModule,
+    AiModule,
   ],
 })
 export class AppModule {}

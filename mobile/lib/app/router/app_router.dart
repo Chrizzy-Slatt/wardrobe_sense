@@ -12,6 +12,7 @@ import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/stylist/presentation/screens/saved_outfits_screen.dart';
+import '../../features/stylist/presentation/screens/stylist_chat_screen.dart';
 import '../../features/stylist/presentation/screens/stylist_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_add_item_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_item_detail_screen.dart';
@@ -177,6 +178,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'saved',
                     builder: (context, state) => const SavedOutfitsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'chat',
+                    builder: (context, state) => const StylistChatScreen(),
                   ),
                 ],
               ),
