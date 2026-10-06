@@ -60,8 +60,7 @@ Generate an aesthetic item title and concise editorial styling notes.`;
         },
       ];
 
-      const response = await this.geminiClient.genAi.models.generateContent({
-        model: this.geminiClient.model,
+      const response = await this.geminiClient.generateContent({
         contents,
         config: {
           responseMimeType: 'application/json',

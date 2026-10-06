@@ -117,9 +117,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Edit Profile'),
-      ),
+      appBar: AppBar(title: const Text('Edit Profile')),
       body: SafeArea(
         child: _isLoading
             ? Center(
@@ -131,7 +129,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 ),
               )
             : SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 20,
+                ),
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -153,7 +154,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       const SizedBox(height: 24),
                       AppTextField(
                         label: 'Display Name',
-                        hint: 'e.g. Febriyan',
+                        hint: 'e.g. Chrizzy',
                         controller: _displayNameController,
                         prefixIcon: Icons.badge_outlined,
                       ),

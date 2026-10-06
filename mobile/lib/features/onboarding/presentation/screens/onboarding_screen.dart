@@ -21,9 +21,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   bool _isSubmitting = false;
 
   // Selections
-  final Set<WardrobeStyle> _selectedStyles = {WardrobeStyle.casual, WardrobeStyle.minimal};
+  final Set<WardrobeStyle> _selectedStyles = {
+    WardrobeStyle.casual,
+    WardrobeStyle.minimal,
+  };
   final Set<String> _selectedColors = {'Black', 'White', 'Charcoal', 'Navy'};
-  final Set<WardrobeOccasion> _selectedOccasions = {WardrobeOccasion.daily, WardrobeOccasion.casual};
+  final Set<WardrobeOccasion> _selectedOccasions = {
+    WardrobeOccasion.daily,
+    WardrobeOccasion.casual,
+  };
 
   late final TextEditingController _displayNameController;
 
@@ -92,7 +98,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           accessToken: accessToken,
           displayName: displayName,
         );
-        ref.read(authControllerProvider.notifier).updateDisplayName(displayName);
+        ref
+            .read(authControllerProvider.notifier)
+            .updateDisplayName(displayName);
       }
 
       await ref.read(authControllerProvider.notifier).completeOnboarding();
@@ -102,11 +110,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     } catch (e) {
       if (mounted) {
         final message = e is DioException
-            ? (e.response?.data is Map && (e.response?.data as Map)['message'] != null
-                ? ((e.response!.data as Map)['message'] is List
-                    ? ((e.response!.data as Map)['message'] as List).join('\n')
-                    : (e.response!.data as Map)['message'].toString())
-                : 'Unable to complete onboarding. Please check your connection.')
+            ? (e.response?.data is Map &&
+                      (e.response?.data as Map)['message'] != null
+                  ? ((e.response!.data as Map)['message'] is List
+                        ? ((e.response!.data as Map)['message'] as List).join(
+                            '\n',
+                          )
+                        : (e.response!.data as Map)['message'].toString())
+                  : 'Unable to complete onboarding. Please check your connection.')
             : 'Could not complete onboarding. Please try again.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -283,9 +294,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colorScheme.onSurface.withValues(alpha: 0.1),
-        ),
+        border: Border.all(color: colorScheme.onSurface.withValues(alpha: 0.1)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,7 +376,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 backgroundColor: colorScheme.surface,
                 selectedColor: colorScheme.onSurface,
                 labelStyle: TextStyle(
-                  color: isSelected ? colorScheme.surface : colorScheme.onSurface,
+                  color: isSelected
+                      ? colorScheme.surface
+                      : colorScheme.onSurface,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
                 shape: RoundedRectangleBorder(
@@ -379,7 +390,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                 ),
                 showCheckmark: false,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
               );
             }).toList(),
           ),
@@ -429,7 +443,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 backgroundColor: colorScheme.surface,
                 selectedColor: colorScheme.onSurface,
                 labelStyle: TextStyle(
-                  color: isSelected ? colorScheme.surface : colorScheme.onSurface,
+                  color: isSelected
+                      ? colorScheme.surface
+                      : colorScheme.onSurface,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
                 shape: RoundedRectangleBorder(
@@ -441,7 +457,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                 ),
                 showCheckmark: false,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
               );
             }).toList(),
           ),
@@ -492,7 +511,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 backgroundColor: colorScheme.surface,
                 selectedColor: colorScheme.onSurface,
                 labelStyle: TextStyle(
-                  color: isSelected ? colorScheme.surface : colorScheme.onSurface,
+                  color: isSelected
+                      ? colorScheme.surface
+                      : colorScheme.onSurface,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 ),
                 shape: RoundedRectangleBorder(
@@ -504,7 +525,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                 ),
                 showCheckmark: false,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
               );
             }).toList(),
           ),
@@ -535,7 +559,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           const SizedBox(height: 24),
           AppTextField(
             label: 'Display Name',
-            hint: 'e.g., Febriyan or Alex',
+            hint: 'e.g., Andreas or Cristian',
             controller: _displayNameController,
             prefixIcon: Icons.badge_outlined,
           ),
@@ -563,19 +587,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 _buildSummaryRow(
                   theme,
                   'Styles',
-                  _selectedStyles.map((s) => _formatEnumName(s.name)).join(', '),
+                  _selectedStyles
+                      .map((s) => _formatEnumName(s.name))
+                      .join(', '),
                 ),
                 const Divider(height: 20),
-                _buildSummaryRow(
-                  theme,
-                  'Colors',
-                  _selectedColors.join(', '),
-                ),
+                _buildSummaryRow(theme, 'Colors', _selectedColors.join(', ')),
                 const Divider(height: 20),
                 _buildSummaryRow(
                   theme,
                   'Occasions',
-                  _selectedOccasions.map((o) => _formatEnumName(o.name)).join(', '),
+                  _selectedOccasions
+                      .map((o) => _formatEnumName(o.name))
+                      .join(', '),
                 ),
               ],
             ),

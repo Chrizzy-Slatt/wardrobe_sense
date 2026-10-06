@@ -13,7 +13,7 @@ describe('StylistChatService', () => {
   beforeEach(() => {
     mockPrisma = {
       user: {
-        findUnique: jest.fn().mockResolvedValue({
+        findUnique: (jest.fn() as any).mockResolvedValue({
           id: 'user-1',
           email: 'alex@example.com',
           profile: { displayName: 'Alex Morgan' },
@@ -24,7 +24,7 @@ describe('StylistChatService', () => {
         }),
       },
       wardrobeItem: {
-        findMany: jest.fn().mockResolvedValue([
+        findMany: (jest.fn() as any).mockResolvedValue([
           {
             id: 'item-top-1',
             name: 'Classic Black Tee',
@@ -54,7 +54,7 @@ describe('StylistChatService', () => {
     };
 
     mockRecommendations = {
-      getWardrobeGaps: jest.fn().mockResolvedValue({
+      getWardrobeGaps: (jest.fn() as any).mockResolvedValue({
         totalItems: 2,
         categoryCounts: { TOPS: 1, BOTTOMS: 1 },
         gaps: [
@@ -70,14 +70,17 @@ describe('StylistChatService', () => {
 
     mockGeminiClient = {
       isConfigured: true,
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash',
       genAi: {
         models: {
-          generateContent: jest.fn().mockResolvedValue({
+          generateContent: (jest.fn() as any).mockResolvedValue({
             text: 'I suggest wearing your "Classic Black Tee" with your "Relaxed Cargo Pants" for an effortless monochrome look. You might want to grab some white sneakers to complete this ensemble.',
           }),
         },
       },
+      generateContent: (jest.fn() as any).mockResolvedValue({
+        text: 'I suggest wearing your "Classic Black Tee" with your "Relaxed Cargo Pants" for an effortless monochrome look. You might want to grab some white sneakers to complete this ensemble.',
+      }),
     };
 
     service = new StylistChatService(

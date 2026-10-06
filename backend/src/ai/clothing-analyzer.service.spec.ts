@@ -10,10 +10,10 @@ describe('ClothingAnalyzerService', () => {
   beforeEach(() => {
     mockGeminiClient = {
       isConfigured: true,
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash',
       genAi: {
         models: {
-          generateContent: jest.fn().mockResolvedValue({
+          generateContent: (jest.fn() as any).mockResolvedValue({
             text: JSON.stringify({
               category: 'TOPS',
               subcategory: 'T-Shirt',
@@ -32,6 +32,23 @@ describe('ClothingAnalyzerService', () => {
           }),
         },
       } as any,
+      generateContent: (jest.fn() as any).mockResolvedValue({
+        text: JSON.stringify({
+          category: 'TOPS',
+          subcategory: 'T-Shirt',
+          name: 'Oversized Washed Black Tee',
+          primaryColor: 'black',
+          secondaryColor: null,
+          pattern: 'SOLID',
+          material: 'Heavyweight Cotton',
+          style: 'STREETWEAR',
+          formality: 1,
+          seasons: ['SUMMER', 'SPRING'],
+          occasions: ['CASUAL', 'CAMPUS'],
+          confidence: 0.95,
+          notes: 'Boxy streetwear silhouette with clean dropped shoulders.',
+        }),
+      }),
     };
 
     service = new ClothingAnalyzerService(mockGeminiClient as GeminiClientService);

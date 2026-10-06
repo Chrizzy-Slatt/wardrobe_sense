@@ -100,11 +100,11 @@ class StylistChatNotifier extends Notifier<StylistChatState> {
     try {
       final repository = ref.read(aiRepositoryProvider);
 
-      // Build history for backend API (excluding welcome prompt if needed, or including all)
+      // Build history for backend API (excluding welcome prompt)
       final history = updatedMessages
-          .where((m) => m.id != 'welcome')
+          .where((m) => !m.id.startsWith('welcome'))
           .map((m) => StylistMessageModel(
-                role: m.role,
+                role: m.isUser ? 'user' : 'model',
                 text: m.text,
                 timestamp: m.timestamp,
               ))

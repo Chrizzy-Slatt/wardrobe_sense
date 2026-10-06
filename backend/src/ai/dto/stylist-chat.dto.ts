@@ -2,8 +2,8 @@ import { IsArray, IsIn, IsNotEmpty, IsOptional, IsString, ValidateNested } from 
 import { Type } from 'class-transformer';
 
 export class ChatMessageInputDto {
-  @IsIn(['user', 'model'])
-  role!: 'user' | 'model';
+  @IsIn(['user', 'model', 'assistant'])
+  role!: 'user' | 'model' | 'assistant';
 
   @IsString()
   @IsNotEmpty()

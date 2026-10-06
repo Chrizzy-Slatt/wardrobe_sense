@@ -8,7 +8,7 @@ import type { WardrobeOccasion } from '../generated/prisma/enums.js';
 import type { EngineItem, RecommendationContext, UserStylePreferences } from '../recommendations/engine/types.js';
 
 export interface ChatMessageDto {
-  role: 'user' | 'model';
+  role: 'user' | 'model' | 'assistant';
   text: string;
 }
 
@@ -112,19 +112,28 @@ RULES:
     }
 
     try {
-      const contents = [
-        ...history.map((h) => ({
-          role: h.role,
+      // Gemini API requires multi-turn contents to start with a 'user' turn.
+      // Strip any leading assistant/model greetings from history.
+      const sanitizedHistory = history
+        .map((h) => ({
+          role: h.role === 'assistant' ? 'model' : h.role,
           parts: [{ text: h.text }],
-        })),
+        }))
+        .filter((h, idx, arr) => {
+          // If first message in history is model, drop it
+          if (idx === 0 && h.role === 'model') return false;
+          return true;
+        });
+
+      const contents = [
+        ...sanitizedHistory,
         {
           role: 'user',
           parts: [{ text: message }],
         },
       ];
 
-      const response = await this.geminiClient.genAi.models.generateContent({
-        model: this.geminiClient.model,
+      const response = await this.geminiClient.generateContent({
         contents,
         config: {
           systemInstruction,
@@ -244,8 +253,7 @@ Provide:
 2. 2-3 key strengths of this look.
 3. 1-2 styling suggestions to elevate it further.`;
 
-      const response = await this.geminiClient.genAi.models.generateContent({
-        model: this.geminiClient.model,
+      const response = await this.geminiClient.generateContent({
         contents: prompt,
         config: {
           temperature: 0.7,
