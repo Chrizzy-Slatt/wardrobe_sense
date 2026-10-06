@@ -11,13 +11,15 @@ import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/onboarding/presentation/screens/splash_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/shop/presentation/screens/product_detail_screen.dart';
+import '../../features/shop/presentation/screens/shop_home_screen.dart';
+import '../../features/shop/presentation/screens/wishlist_screen.dart';
 import '../../features/stylist/presentation/screens/saved_outfits_screen.dart';
 import '../../features/stylist/presentation/screens/stylist_chat_screen.dart';
 import '../../features/stylist/presentation/screens/stylist_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_add_item_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_item_detail_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_screen.dart';
-import '../../shared/components/app_destination_screen.dart';
 import 'app_shell.dart';
 
 /// Notifies GoRouter whenever the auth state changes.
@@ -159,13 +161,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/shop',
-                builder: (context, state) {
-                  return const AppDestinationScreen(
-                    title: 'Shop',
-                    subtitle: 'Personalized fashion commerce will appear here.',
-                    icon: Icons.shopping_bag_outlined,
-                  );
-                },
+                builder: (context, state) => const ShopHomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'product/:idOrSlug',
+                    builder: (context, state) {
+                      final idOrSlug = state.pathParameters['idOrSlug']!;
+                      return ProductDetailScreen(idOrSlug: idOrSlug);
+                    },
+                  ),
+                  GoRoute(
+                    path: 'wishlist',
+                    builder: (context, state) => const WishlistScreen(),
+                  ),
+                ],
               ),
             ],
           ),

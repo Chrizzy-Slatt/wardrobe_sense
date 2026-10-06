@@ -11,6 +11,8 @@ import { StorageModule } from './storage/storage.module.js';
 import { UsersModule } from './users/users.module.js';
 import { WardrobeModule } from './wardrobe/wardrobe.module.js';
 import { AiModule } from './ai/ai.module.js';
+import { CatalogModule } from './catalog/catalog.module.js';
+import { WishlistModule } from './wishlist/wishlist.module.js';
 
 @Module({
   imports: [
@@ -25,6 +27,8 @@ import { AiModule } from './ai/ai.module.js';
     UsersModule,
     WardrobeModule,
     AiModule,
+    CatalogModule,
+    WishlistModule,
   ],
 })
 export class AppModule {}

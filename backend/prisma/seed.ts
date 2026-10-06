@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import * as argon2 from 'argon2';
+import { seedCatalog } from './seed-catalog.js';
 
 const connectionString = process.env.DATABASE_URL || 'postgresql://wardrobe:wardrobe_dev_password@localhost:5433/wardrobe_sense';
 const adapter = new PrismaPg({ connectionString });
@@ -252,6 +253,9 @@ async function main() {
   console.log('Credentials:');
   console.log('Email: tester@wardrobesense.com');
   console.log('Password: password123');
+
+  // Seed commerce catalog
+  await seedCatalog();
 }
 
 main()
