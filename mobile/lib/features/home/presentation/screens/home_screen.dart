@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,7 +40,8 @@ class HomeScreen extends ConsumerWidget {
         ? ref.watch(wardrobeListControllerProvider(userId))
         : null;
 
-    final items = wardrobeState?.asData?.value.items ?? const <WardrobeItemModel>[];
+    final items =
+        wardrobeState?.asData?.value.items ?? const <WardrobeItemModel>[];
     final totalCount = wardrobeState?.asData?.value.total ?? items.length;
 
     final gapsAsync = ref.watch(wardrobeGapsProvider);
@@ -48,11 +50,7 @@ class HomeScreen extends ConsumerWidget {
       backgroundColor: AppColors.voidBlack,
       body: Stack(
         children: [
-          const Positioned.fill(
-            child: AuroraBackground(
-              opacity: 0.65,
-            ),
-          ),
+          const Positioned.fill(child: AuroraBackground(opacity: 0.65)),
           SafeArea(
             bottom: false,
             child: RefreshIndicator(
@@ -73,31 +71,32 @@ class HomeScreen extends ConsumerWidget {
                   parent: AlwaysScrollableScrollPhysics(),
                 ),
                 slivers: [
-                  // Editorial Top Bar
+                  // Luxury Editorial Masthead
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.acid,
-                                  shape: BoxShape.circle,
+                              Text(
+                                'WARDROBE SENSE',
+                                style: AppType.label(
+                                  size: 11.5,
+                                  weight: FontWeight.w800,
+                                  color: AppColors.bone,
+                                  tracking: 2.4,
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(height: 2),
                               Text(
-                                'WS // 2026',
+                                'AUTUMN / WINTER 26 · ATELIER',
                                 style: AppType.label(
-                                  size: 11,
-                                  weight: FontWeight.w700,
-                                  color: AppColors.boneDim,
-                                  tracking: 1.5,
+                                  size: 9,
+                                  color: AppColors.muted,
+                                  tracking: 1.2,
                                 ),
                               ),
                             ],
@@ -130,12 +129,12 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
 
-                  // Hero Title & 3D Interactive Orb
+                  // Sculptural Muse & Kinetic ChromeOrb Hero
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
                       child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
                             child: Column(
@@ -143,21 +142,22 @@ class HomeScreen extends ConsumerWidget {
                               children: [
                                 Reveal(
                                   child: Text(
-                                    '${_getGreeting(l10n).toUpperCase()} —',
+                                    _getGreeting(l10n).toUpperCase(),
                                     style: AppType.label(
-                                      size: 11,
+                                      size: 10.5,
                                       color: AppColors.muted,
                                       tracking: 2.0,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 6),
+                                const SizedBox(height: 4),
                                 Reveal(
                                   delay: const Duration(milliseconds: 100),
                                   child: Text(
                                     displayName,
                                     style: AppType.display(
-                                      38,
+                                      40,
+                                      italic: true,
                                       color: AppColors.bone,
                                     ),
                                     maxLines: 1,
@@ -167,26 +167,40 @@ class HomeScreen extends ConsumerWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 16),
-                          const Reveal(
-                            delay: Duration(milliseconds: 200),
-                            child: ChromeOrb(size: 72),
+                          const SizedBox(width: 14),
+                          Reveal(
+                            delay: const Duration(milliseconds: 200),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.acid.withValues(
+                                      alpha: 0.18,
+                                    ),
+                                    blurRadius: 28,
+                                    spreadRadius: -4,
+                                  ),
+                                ],
+                              ),
+                              child: const ChromeOrb(size: 80),
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ),
 
-                  // Editorial Marquee ticker
+                  // Poetic Haute-Couture Marquee
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 24),
                       child: Marquee(
-                        text: 'WARDROBE SENSE  ·  INTELLIGENT FASHION  ·  NEURAL OUTFIT SCORING  ·  CURATED COMMERCE  ·  ',
+                        text: 'TIMELESS ESSENTIALS  ✦  INTENTIONAL SILHOUETTES  ✦  THE MODERN ROTATION  ✦  EFFORTLESS PROPORTIONS  ✦  CURATED DRESSING  ✦  ',
                         style: AppType.label(
-                          size: 10,
+                          size: 9.5,
                           color: AppColors.muted,
-                          tracking: 1.6,
+                          tracking: 1.8,
                         ),
                       ),
                     ),
@@ -223,12 +237,14 @@ class HomeScreen extends ConsumerWidget {
 
                   const SliverToBoxAdapter(child: SizedBox(height: 32)),
 
-                  // Digital Wardrobe Header
+                  // Digital Wardrobe Header (Restored 01)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: SectionLabel(
-                        title: l10n?.digitalWardrobeTitle.toUpperCase() ?? 'DIGITAL WARDROBE',
+                        title:
+                            l10n?.digitalWardrobeTitle.toUpperCase() ??
+                            'DIGITAL WARDROBE',
                         index: '01',
                         trailing: Pressable(
                           onTap: () => context.go('/wardrobe'),
@@ -250,12 +266,17 @@ class HomeScreen extends ConsumerWidget {
 
                   // Wardrobe Carousel / Empty State
                   SliverToBoxAdapter(
-                    child: _buildRecentItemsList(context, items, userId, l10n),
+                    child: _DigitalWardrobeCarousel(
+                      items: items,
+                      userId: userId,
+                      isLoading: wardrobeState?.isLoading ?? false,
+                      l10n: l10n,
+                    ),
                   ),
 
                   const SliverToBoxAdapter(child: SizedBox(height: 32)),
 
-                  // Quick Actions Section
+                  // Quick Actions Section (Restored 02)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -280,7 +301,8 @@ class HomeScreen extends ConsumerWidget {
                               icon: Icons.add_a_photo_outlined,
                               title: l10n?.addGarment ?? 'Add Garment',
                               subtitle: l10n?.digitizeItem ?? 'Digitize item',
-                              onTap: () => context.push('/wardrobe/add', extra: userId),
+                              onTap: () =>
+                                  context.push('/wardrobe/add', extra: userId),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -323,75 +345,100 @@ class HomeScreen extends ConsumerWidget {
 
   Widget _buildTodaysLookCard(BuildContext context, AppLocalizations? l10n) {
     return TiltCard(
-      maxAngle: 0.15,
-      child: GlassSurface(
-        radius: 24,
-        blur: 24,
-        tint: const Color(0xE6141417),
-        borderColor: AppColors.hairlineStrong,
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppColors.acid,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      l10n?.todaysLook.toUpperCase() ?? "TODAY'S SUGGESTION",
-                      style: AppType.label(
-                        size: 9.5,
-                        color: AppColors.voidBlack,
-                        weight: FontWeight.w800,
-                        tracking: 1.2,
+      maxAngle: 0.18,
+      builder: (context, tilt, _) {
+        return GlassSurface(
+          radius: 24,
+          blur: 24,
+          tint: const Color(0xE6141417),
+          borderColor: AppColors.hairlineStrong,
+          child: Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Transform.translate(
+                  offset: Offset(tilt.dx * 12, tilt.dy * 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.acid,
+                          borderRadius: BorderRadius.circular(6),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.acid.withValues(alpha: 0.35),
+                              blurRadius: 10,
+                              offset: Offset(tilt.dx * 3, tilt.dy * 3),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          l10n?.todaysLook.toUpperCase() ?? "TODAY'S SUGGESTION",
+                          style: AppType.label(
+                            size: 9.5,
+                            color: AppColors.voidBlack,
+                            weight: FontWeight.w800,
+                            tracking: 1.2,
+                          ),
+                        ),
                       ),
-                    ),
+                      Text(
+                        'Casual • 28°C',
+                        style: AppType.label(
+                          size: 11,
+                          color: AppColors.boneDim,
+                          weight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    'Casual • 28°C',
-                    style: AppType.label(
-                      size: 11,
-                      color: AppColors.boneDim,
-                      weight: FontWeight.w500,
-                    ),
+                ),
+                const SizedBox(height: 18),
+                Transform.translate(
+                  offset: Offset(tilt.dx * 6, tilt.dy * 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n?.smartStreetwearPalette ?? 'Smart Streetwear Palette',
+                        style: AppType.display(26, color: AppColors.bone),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n?.streetwearDescription ??
+                            'Balanced neutral layers engineered for warm campus days and transition into casual evenings.',
+                        style: AppType.body(
+                          13,
+                          color: AppColors.muted,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              Text(
-                l10n?.smartStreetwearPalette ?? 'Smart Streetwear Palette',
-                style: AppType.display(
-                  26,
-                  color: AppColors.bone,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n?.streetwearDescription ??
-                    'Balanced neutral layers engineered for warm campus days and transition into casual evenings.',
-                style: AppType.body(
-                  13,
-                  color: AppColors.muted,
-                  height: 1.45,
+                const SizedBox(height: 22),
+                Transform.translate(
+                  offset: Offset(tilt.dx * 18, tilt.dy * 18),
+                  child: AppButton(
+                    label:
+                        l10n?.openStylistRecommendation ??
+                        'Open Stylist Recommendation',
+                    variant: AppButtonVariant.filled,
+                    expand: true,
+                    onPressed: () => context.go('/stylist'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              AppButton(
-                label: l10n?.openStylistRecommendation ?? 'Open Stylist Recommendation',
-                variant: AppButtonVariant.filled,
-                expand: true,
-                onPressed: () => context.go('/stylist'),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -442,7 +489,8 @@ class HomeScreen extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          l10n?.wardrobeIntelligenceTitle ?? 'Wardrobe Intelligence',
+                          l10n?.wardrobeIntelligenceTitle ??
+                              'Wardrobe Intelligence',
                           style: AppType.body(
                             14,
                             weight: FontWeight.w700,
@@ -475,157 +523,6 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildRecentItemsList(
-    BuildContext context,
-    List<WardrobeItemModel> items,
-    String? userId,
-    AppLocalizations? l10n,
-  ) {
-    if (items.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: GlassSurface(
-          radius: 20,
-          blur: 16,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
-            child: Column(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: AppColors.raised,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.hairline),
-                  ),
-                  child: const Icon(
-                    Icons.checkroom_outlined,
-                    size: 24,
-                    color: AppColors.muted,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  l10n?.noItemsAddedYet ?? 'No items added yet',
-                  style: AppType.display(
-                    18,
-                    color: AppColors.bone,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n?.startDigitizingPrompt ??
-                      'Start digitizing your wardrobe to receive smart styling ideas.',
-                  textAlign: TextAlign.center,
-                  style: AppType.body(
-                    12.5,
-                    color: AppColors.muted,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                AppButton(
-                  label: l10n?.addFirstGarment ?? 'Add First Garment',
-                  icon: Icons.add_rounded,
-                  variant: AppButtonVariant.accent,
-                  onPressed: () => context.push('/wardrobe/add', extra: userId),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    final displayItems = items.length > 8 ? items.sublist(0, 8) : items;
-
-    return SizedBox(
-      height: 164,
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        itemCount: displayItems.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 14),
-        itemBuilder: (context, index) {
-          final item = displayItems[index];
-          final rawImageUrl = item.images.isNotEmpty
-              ? (item.images.first.url ?? item.images.first.objectKey)
-              : null;
-          final resolved = rawImageUrl != null ? resolveImageUrl(rawImageUrl) : null;
-
-          return Pressable(
-            onTap: () => context.go('/wardrobe/${item.id}', extra: userId),
-            child: SizedBox(
-              width: 124,
-              child: GlassSurface(
-                radius: 18,
-                blur: 16,
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: AppColors.overlay,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: resolved != null
-                              ? Image.network(
-                                  resolved,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Center(
-                                    child: Icon(
-                                      _getCategoryIcon(item.category),
-                                      size: 22,
-                                      color: AppColors.boneDim,
-                                    ),
-                                  ),
-                                )
-                              : Center(
-                                  child: Icon(
-                                    _getCategoryIcon(item.category),
-                                    size: 22,
-                                    color: AppColors.boneDim,
-                                  ),
-                                ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        item.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppType.body(
-                          12.5,
-                          weight: FontWeight.w600,
-                          color: AppColors.bone,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.primaryColor.toUpperCase(),
-                        maxLines: 1,
-                        style: AppType.label(
-                          size: 9.5,
-                          color: AppColors.muted,
-                          tracking: 0.8,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
 
   Widget _buildActionTile(
     BuildContext context, {
@@ -675,10 +572,7 @@ class HomeScreen extends ConsumerWidget {
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppType.label(
-                  size: 10,
-                  color: AppColors.muted,
-                ),
+                style: AppType.label(size: 10, color: AppColors.muted),
               ),
             ],
           ),
@@ -687,13 +581,515 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  IconData _getCategoryIcon(WardrobeCategory category) {
-    return switch (category) {
-      WardrobeCategory.tops => Icons.checkroom,
-      WardrobeCategory.bottoms => Icons.dry_cleaning,
-      WardrobeCategory.outerwear => Icons.layers_outlined,
-      WardrobeCategory.footwear => Icons.skateboarding,
-      WardrobeCategory.accessories => Icons.watch_outlined,
-    };
+}
+
+class _DigitalWardrobeCarousel extends StatefulWidget {
+  const _DigitalWardrobeCarousel({
+    required this.items,
+    required this.userId,
+    required this.isLoading,
+    this.l10n,
+  });
+
+  final List<WardrobeItemModel> items;
+  final String? userId;
+  final bool isLoading;
+  final AppLocalizations? l10n;
+
+  @override
+  State<_DigitalWardrobeCarousel> createState() =>
+      _DigitalWardrobeCarouselState();
+}
+
+class _DigitalWardrobeCarouselState extends State<_DigitalWardrobeCarousel> {
+  late final PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(viewportFraction: 0.62);
   }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.isLoading && widget.items.isEmpty) {
+      return SizedBox(
+        height: 240,
+        child: PageView.builder(
+          controller: PageController(viewportFraction: 0.62),
+          clipBehavior: Clip.none,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: 3,
+          itemBuilder: (context, index) {
+            return Center(
+              child: SizedBox(
+                height: 226,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: GlassSurface(
+                    radius: 20,
+                    blur: 16,
+                    tint: const Color(0x5518181D),
+                    borderColor: AppColors.hairline,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                width: 60,
+                                height: 20,
+                                decoration: BoxDecoration(
+                                  color: AppColors.overlay,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              Container(
+                                width: 24,
+                                height: 20,
+                                decoration: BoxDecoration(
+                                  color: AppColors.overlay,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Spacer(),
+                          Container(
+                            width: 120,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: AppColors.overlay,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            width: 70,
+                            height: 9,
+                            decoration: BoxDecoration(
+                              color: AppColors.raised,
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+    }
+
+    if (widget.items.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: GlassSurface(
+          radius: 20,
+          blur: 16,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
+            child: Column(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.raised,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.hairline),
+                  ),
+                  child: const Icon(
+                    Icons.checkroom_outlined,
+                    size: 24,
+                    color: AppColors.muted,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  widget.l10n?.noItemsAddedYet ?? 'No items added yet',
+                  style: AppType.display(18, color: AppColors.bone),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  widget.l10n?.startDigitizingPrompt ??
+                      'Start digitizing your wardrobe to receive smart styling ideas.',
+                  textAlign: TextAlign.center,
+                  style: AppType.body(12.5, color: AppColors.muted),
+                ),
+                const SizedBox(height: 18),
+                AppButton(
+                  label: widget.l10n?.addFirstGarment ?? 'Add First Garment',
+                  icon: Icons.add_rounded,
+                  variant: AppButtonVariant.accent,
+                  onPressed: () => context.push(
+                    '/wardrobe/add',
+                    extra: widget.userId,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final displayItems = widget.items.length > 10
+        ? widget.items.sublist(0, 10)
+        : widget.items;
+
+    return SizedBox(
+      height: 240,
+      child: PageView.builder(
+        controller: _pageController,
+        clipBehavior: Clip.none,
+        physics: const BouncingScrollPhysics(),
+        itemCount: displayItems.length,
+        onPageChanged: (index) {
+          HapticFeedback.selectionClick();
+        },
+        itemBuilder: (context, index) {
+          final item = displayItems[index];
+
+          return AnimatedBuilder(
+            animation: _pageController,
+            builder: (context, child) {
+              double page = 0.0;
+              if (_pageController.position.haveDimensions) {
+                page = _pageController.page ??
+                    _pageController.initialPage.toDouble();
+              } else {
+                page = _pageController.initialPage.toDouble();
+              }
+
+              final diff = index - page;
+              final absDiff = diff.abs().clamp(0.0, 1.5);
+
+              // Dynamic Matrix4 Y-rotation
+              final rotateY = (-diff * 0.22).clamp(-0.4, 0.4);
+
+              // Scaling
+              final scale = (1.0 - absDiff * 0.12).clamp(0.86, 1.0);
+
+              // Depth falloff (opacity)
+              final opacity = (1.0 - absDiff * 0.35).clamp(0.45, 1.0);
+
+              final matrix = Matrix4.identity()
+                ..setEntry(3, 2, 0.0012)
+                ..rotateY(rotateY);
+
+              return Center(
+                child: Opacity(
+                  opacity: opacity,
+                  child: Transform(
+                    alignment: Alignment.center,
+                    transform: matrix,
+                    child: Transform.scale(
+                      scale: scale,
+                      child: child,
+                    ),
+                  ),
+                ),
+              );
+            },
+            child: SizedBox(
+              height: 226,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: _WardrobeCarouselCard(
+                  item: item,
+                  userId: widget.userId,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _WardrobeCarouselCard extends StatelessWidget {
+  const _WardrobeCarouselCard({
+    required this.item,
+    required this.userId,
+  });
+
+  final WardrobeItemModel item;
+  final String? userId;
+
+  @override
+  Widget build(BuildContext context) {
+    final rawImageUrl = item.images.isNotEmpty
+        ? (item.images.first.url ?? item.images.first.objectKey)
+        : null;
+    final resolved = rawImageUrl != null ? resolveImageUrl(rawImageUrl) : null;
+
+    return Pressable(
+      scale: 0.96,
+      haptic: true,
+      onTap: () {
+        HapticFeedback.lightImpact();
+        context.go('/wardrobe/${item.id}', extra: userId);
+      },
+      child: GlassSurface(
+        radius: 20,
+        blur: 18,
+        tint: const Color(0xCC141418),
+        borderColor: AppColors.hairlineStrong,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Image Backdrop
+            if (resolved != null)
+              Image.network(
+                resolved,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _buildFallbackBackground(),
+              )
+            else
+              _buildFallbackBackground(),
+
+            // Haute Couture Vignette / Gradient
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.30),
+                    Colors.black.withValues(alpha: 0.05),
+                    Colors.black.withValues(alpha: 0.45),
+                    AppColors.voidBlack.withValues(alpha: 0.92),
+                  ],
+                  stops: const [0.0, 0.35, 0.65, 1.0],
+                ),
+              ),
+            ),
+
+            // Floating Badges Layer (Top)
+            Positioned(
+              top: 10,
+              left: 10,
+              right: 10,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Floating Category Pill
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.voidBlack.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: AppColors.hairlineStrong,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _getWardrobeCategoryIcon(item.category),
+                            size: 11,
+                            color: AppColors.acid,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              item.category.name.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppType.label(
+                                size: 8.5,
+                                weight: FontWeight.w700,
+                                color: AppColors.bone,
+                                tracking: 0.8,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  // Floating Favorite / Wear Badge
+                  if (item.isFavorite)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.voidBlack.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: AppColors.hairlineStrong,
+                        ),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.favorite_rounded,
+                            size: 11,
+                            color: AppColors.acid,
+                          ),
+                          SizedBox(width: 3),
+                          Text(
+                            'FAV',
+                            style: TextStyle(
+                              fontSize: 8,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.acid,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (item.wearCount > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.voidBlack.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: AppColors.hairlineStrong,
+                        ),
+                      ),
+                      child: Text(
+                        '${item.wearCount}× WORN',
+                        style: AppType.label(
+                          size: 8,
+                          weight: FontWeight.w700,
+                          color: AppColors.boneDim,
+                          tracking: 0.6,
+                        ),
+                      ),
+                    )
+                  else
+                    Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        color: AppColors.voidBlack.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: AppColors.hairline,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.bookmark_border_rounded,
+                        size: 11,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+            // Card Editorial Label Details (Bottom)
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 12,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.body(
+                      13,
+                      weight: FontWeight.w700,
+                      color: AppColors.bone,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      if (item.brand != null &&
+                          item.brand!.trim().isNotEmpty) ...[
+                        Flexible(
+                          child: Text(
+                            item.brand!.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppType.label(
+                              size: 8.5,
+                              weight: FontWeight.w600,
+                              color: AppColors.boneDim,
+                              tracking: 0.6,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          ' · ',
+                          style: AppType.label(
+                            size: 8.5,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ],
+                      Text(
+                        item.primaryColor.toUpperCase(),
+                        style: AppType.label(
+                          size: 8.5,
+                          color: AppColors.muted,
+                          tracking: 0.6,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFallbackBackground() {
+    return Container(
+      color: AppColors.overlay,
+      child: Center(
+        child: Icon(
+          _getWardrobeCategoryIcon(item.category),
+          size: 32,
+          color: AppColors.boneDim.withValues(alpha: 0.4),
+        ),
+      ),
+    );
+  }
+}
+
+IconData _getWardrobeCategoryIcon(WardrobeCategory category) {
+  return switch (category) {
+    WardrobeCategory.tops => Icons.checkroom,
+    WardrobeCategory.bottoms => Icons.dry_cleaning,
+    WardrobeCategory.outerwear => Icons.layers_outlined,
+    WardrobeCategory.footwear => Icons.skateboarding,
+    WardrobeCategory.accessories => Icons.watch_outlined,
+  };
 }

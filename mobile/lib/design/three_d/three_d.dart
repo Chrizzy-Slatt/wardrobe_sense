@@ -47,16 +47,18 @@ class _TiltBuilderState extends State<TiltBuilder> {
 /// phone), with a travelling specular glare. Springs back when released.
 class TiltCard extends StatefulWidget {
   const TiltCard({
-    required this.child,
+    this.child,
+    this.builder,
     super.key,
     this.maxAngle = 0.26,
     this.perspective = 0.0012,
     this.glare = true,
     this.useGyro = true,
     this.borderRadius = const BorderRadius.all(Radius.circular(28)),
-  });
+  }) : assert(child != null || builder != null, 'Either child or builder must be provided');
 
-  final Widget child;
+  final Widget? child;
+  final Widget Function(BuildContext context, Offset tilt, Widget? child)? builder;
   final double maxAngle;
   final double perspective;
   final bool glare;
@@ -146,6 +148,10 @@ class _TiltCardState extends State<TiltCard>
             ..rotateX(-e.dy * widget.maxAngle)
             ..rotateY(e.dx * widget.maxAngle);
 
+          final content = widget.builder != null
+              ? widget.builder!(context, e, child)
+              : child!;
+
           return Transform(
             alignment: Alignment.center,
             transform: matrix,
@@ -154,7 +160,7 @@ class _TiltCardState extends State<TiltCard>
               child: Stack(
                 fit: StackFit.passthrough,
                 children: [
-                  child!,
+                  content,
                   if (widget.glare)
                     Positioned.fill(
                       child: IgnorePointer(
