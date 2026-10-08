@@ -88,6 +88,46 @@ void main() {
       expect(find.text('Sort By'), findsOneWidget);
       expect(find.text('Apply Filters'), findsOneWidget);
     });
+
+    testWidgets(
+        'tapping category chip then tapping All chip clears category filter',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(430, 932));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final container = ProviderContainer(
+        overrides: [
+          catalogRepositoryProvider.overrideWithValue(fakeRepository),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            home: ShopHomeScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Find category chip and tap it
+      final topsChip = find.text('Tops');
+      expect(topsChip, findsOneWidget);
+      await tester.tap(topsChip);
+      await tester.pumpAndSettle();
+
+      expect(container.read(productFilterProvider).category, 'tops');
+
+      // Tap 'All' chip
+      final allChip = find.text('All');
+      expect(allChip, findsOneWidget);
+      await tester.tap(allChip);
+      await tester.pumpAndSettle();
+
+      expect(container.read(productFilterProvider).category, isNull);
+    });
   });
 }
 

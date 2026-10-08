@@ -20,6 +20,8 @@ final class SecureTokenStorage implements LocalStorage {
   static const String _accessTokenKey = 'access_token';
   static const String _refreshTokenKey = 'refresh_token';
   static const String _userIdKey = 'user_id';
+  static const String _languageCodeKey = 'user_language_code';
+  static const String _hasChosenLanguageKey = 'user_has_chosen_language';
 
   @override
   Future<void> initialize() async {
@@ -97,5 +99,25 @@ final class SecureTokenStorage implements LocalStorage {
     final refreshToken = await getRefreshToken();
 
     return accessToken != null && refreshToken != null;
+  }
+
+  Future<String?> getLanguageCode() {
+    return _storage.read(key: _languageCodeKey);
+  }
+
+  Future<void> setLanguageCode(String code) {
+    return _storage.write(key: _languageCodeKey, value: code);
+  }
+
+  Future<bool> hasChosenLanguage() async {
+    final value = await _storage.read(key: _hasChosenLanguageKey);
+    return value == 'true';
+  }
+
+  Future<void> setHasChosenLanguage(bool chosen) {
+    return _storage.write(
+      key: _hasChosenLanguageKey,
+      value: chosen ? 'true' : 'false',
+    );
   }
 }

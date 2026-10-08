@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/localization/l10n_extension.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../ai/data/models/clothing_analysis_model.dart';
 import '../../../ai/presentation/providers/ai_providers.dart';
@@ -413,9 +414,9 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Add Garment',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        title: Text(
+          context.l10n.addGarmentTitle,
+          style: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       body: Form(
@@ -431,15 +432,15 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
             if (_selectedImage != null) _buildAiAnalysisBanner(theme),
 
             // Basic Information
-            _sectionHeader('Basic Information'),
+            _sectionHeader(context.l10n.basicInformation),
             const SizedBox(height: 12),
             TextFormField(
               controller: _nameController,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Garment Name *',
-                hintText: 'e.g. Heavyweight Boxy T-Shirt',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: '${context.l10n.garmentNameLabel} *',
+                hintText: context.l10n.garmentNameHint,
+                border: const OutlineInputBorder(),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -453,9 +454,9 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
             // Category Selection
             DropdownButtonFormField<WardrobeCategory>(
               initialValue: _category,
-              decoration: const InputDecoration(
-                labelText: 'Category *',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: '${context.l10n.categoryLabel} *',
+                border: const OutlineInputBorder(),
               ),
               items: WardrobeCategory.values.map((cat) {
                 return DropdownMenuItem(
@@ -479,10 +480,10 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
             // Subcategory with chips
             TextFormField(
               controller: _subcategoryController,
-              decoration: const InputDecoration(
-                labelText: 'Subcategory',
+              decoration: InputDecoration(
+                labelText: context.l10n.subcategoryLabel,
                 hintText: 'e.g. T-Shirt, Chinos, Denim Jacket',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 8),
@@ -490,13 +491,13 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
             const SizedBox(height: 20),
 
             // Color & Material
-            _sectionHeader('Color & Fabric'),
+            _sectionHeader(context.l10n.materialLabel),
             const SizedBox(height: 12),
             TextFormField(
               controller: _primaryColorController,
-              decoration: const InputDecoration(
-                labelText: 'Primary Color *',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: '${context.l10n.primaryColorLabel} *',
+                border: const OutlineInputBorder(),
               ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -511,10 +512,10 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
 
             TextFormField(
               controller: _secondaryColorController,
-              decoration: const InputDecoration(
-                labelText: 'Secondary Color (Optional)',
+              decoration: InputDecoration(
+                labelText: context.l10n.secondaryColorLabel,
                 hintText: 'e.g. White, Red accents',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
@@ -543,10 +544,10 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
 
             TextFormField(
               controller: _materialController,
-              decoration: const InputDecoration(
-                labelText: 'Material / Fabric',
+              decoration: InputDecoration(
+                labelText: context.l10n.materialLabel,
                 hintText: 'e.g. 100% Cotton, Linen, Wool',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 20),
@@ -662,17 +663,17 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
             const SizedBox(height: 20),
 
             // Sizing & Purchase Details
-            _sectionHeader('Brand & Sizing'),
+            _sectionHeader('${context.l10n.brandLabel} & ${context.l10n.sizeLabel}'),
             const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
                   child: TextFormField(
                     controller: _brandController,
-                    decoration: const InputDecoration(
-                      labelText: 'Brand',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.brandLabel,
                       hintText: 'e.g. Uniqlo',
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -680,10 +681,10 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                 Expanded(
                   child: TextFormField(
                     controller: _sizeController,
-                    decoration: const InputDecoration(
-                      labelText: 'Size',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.sizeLabel,
                       hintText: 'e.g. L, 32',
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -698,10 +699,10 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                   child: TextFormField(
                     controller: _purchasePriceController,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'Purchase Price',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.purchasePriceLabel,
                       hintText: 'e.g. 299000',
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -757,7 +758,7 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
             const SizedBox(height: 32),
 
             PrimaryButton(
-              label: 'Add to Wardrobe',
+              label: context.l10n.addToWardrobe,
               isLoading: _isSubmitting,
               onPressed: _isSubmitting ? null : _submit,
             ),

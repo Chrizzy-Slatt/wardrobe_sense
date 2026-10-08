@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../design/design.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../../shared/widgets/inputs/app_text_field.dart';
 
@@ -39,61 +40,76 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/auth/login');
-            }
-          },
-        ),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            child: _submitted ? _buildSuccess(theme, colorScheme) : _buildForm(theme, colorScheme),
+      backgroundColor: AppColors.voidBlack,
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: AuroraBackground(
+              opacity: 0.5,
+            ),
           ),
-        ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                child: _submitted ? _buildSuccess() : _buildForm(),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildForm(ThemeData theme, ColorScheme colorScheme) {
+  Widget _buildForm() {
     return Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              GlassIconButton(
+                icon: Icons.arrow_back,
+                tooltip: 'Back',
+                size: 40,
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/auth/login');
+                  }
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
           Text(
             'WARDROBE SENSE',
-            style: theme.textTheme.labelMedium?.copyWith(
-              letterSpacing: 2.5,
-              fontWeight: FontWeight.w700,
-              color: colorScheme.onSurface.withValues(alpha: 0.6),
+            style: AppType.label(
+              size: 11,
+              tracking: 2.5,
+              weight: FontWeight.w700,
+              color: AppColors.acid,
             ),
           ),
           const SizedBox(height: 12),
           Text(
             'Reset password',
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colorScheme.onSurface,
-              letterSpacing: -0.5,
+            style: AppType.display(
+              38,
+              color: AppColors.bone,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'Enter your registered email address. If an account exists, you will receive password reset instructions.',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurface.withValues(alpha: 0.65),
+            style: AppType.body(
+              13.5,
+              color: AppColors.muted,
+              height: 1.5,
             ),
           ),
           const SizedBox(height: 32),
@@ -120,45 +136,68 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             label: 'Send Instructions',
             onPressed: _submit,
           ),
+          const SizedBox(height: 24),
+          Center(
+            child: GestureDetector(
+              onTap: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go('/auth/login');
+                }
+              },
+              child: Text(
+                'Back to sign in',
+                style: AppType.body(
+                  13.5,
+                  weight: FontWeight.w600,
+                  color: AppColors.muted,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildSuccess(ThemeData theme, ColorScheme colorScheme) {
+  Widget _buildSuccess() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          width: 64,
-          height: 64,
+          width: 72,
+          height: 72,
           decoration: BoxDecoration(
-            color: colorScheme.onSurface.withValues(alpha: 0.08),
+            color: AppColors.raised,
             shape: BoxShape.circle,
+            border: Border.all(color: AppColors.hairlineStrong),
           ),
-          child: Icon(
+          child: const Icon(
             Icons.mark_email_read_outlined,
             size: 32,
-            color: colorScheme.onSurface,
+            color: AppColors.acid,
           ),
         ),
         const SizedBox(height: 24),
         Text(
           'Check your inbox',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colorScheme.onSurface,
+          style: AppType.display(
+            32,
+            color: AppColors.bone,
           ),
         ),
         const SizedBox(height: 12),
         Text(
           'We have dispatched instructions to ${_emailController.text.trim()} if an active account is linked to it.',
           textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurface.withValues(alpha: 0.65),
+          style: AppType.body(
+            14,
+            color: AppColors.muted,
+            height: 1.5,
           ),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 36),
         PrimaryButton(
           label: 'Back to Sign In',
           onPressed: () => context.go('/auth/login'),

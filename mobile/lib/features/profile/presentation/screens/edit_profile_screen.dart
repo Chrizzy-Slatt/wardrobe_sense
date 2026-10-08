@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../design/design.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../../shared/widgets/inputs/app_text_field.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -98,7 +99,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to update profile: $e'),
-            backgroundColor: Theme.of(context).colorScheme.error,
+            backgroundColor: AppColors.danger,
           ),
         );
       }
@@ -113,66 +114,88 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit Profile')),
-      body: SafeArea(
-        child: _isLoading
-            ? Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    colorScheme.onSurface,
-                  ),
-                ),
-              )
-            : SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 20,
-                ),
+      backgroundColor: AppColors.voidBlack,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: GlassIconButton(
+            icon: Icons.arrow_back,
+            tooltip: 'Back',
+            size: 38,
+            onPressed: () => context.pop(),
+          ),
+        ),
+        title: Text(
+          'Edit Profile',
+          style: AppType.display(
+            22,
+            color: AppColors.bone,
+          ),
+        ),
+        centerTitle: false,
+      ),
+      body: _isLoading
+          ? const Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.acid,
+              ),
+            )
+          : SafeArea(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Personal Information',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
+                        'PERSONAL DETAILS',
+                        style: AppType.label(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          tracking: 2.0,
+                          color: AppColors.acid,
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'This information helps personalize your wardrobe experience and stylist conversations.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurface.withValues(alpha: 0.65),
+                      const SizedBox(height: 16),
+                      GlassSurface(
+                        radius: 20,
+                        borderColor: AppColors.hairline,
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          children: [
+                            AppTextField(
+                              label: 'First Name',
+                              hint: 'Your first name',
+                              controller: _firstNameController,
+                              prefixIcon: Icons.person_outline,
+                              textInputAction: TextInputAction.next,
+                            ),
+                            const SizedBox(height: 18),
+                            AppTextField(
+                              label: 'Last Name',
+                              hint: 'Your last name',
+                              controller: _lastNameController,
+                              prefixIcon: Icons.person_outline,
+                              textInputAction: TextInputAction.next,
+                            ),
+                            const SizedBox(height: 18),
+                            AppTextField(
+                              label: 'Display Name',
+                              hint: 'How you appear in styling',
+                              controller: _displayNameController,
+                              prefixIcon: Icons.badge_outlined,
+                              textInputAction: TextInputAction.done,
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 24),
-                      AppTextField(
-                        label: 'Display Name',
-                        hint: 'e.g. Chrizzy',
-                        controller: _displayNameController,
-                        prefixIcon: Icons.badge_outlined,
-                      ),
-                      const SizedBox(height: 16),
-                      AppTextField(
-                        label: 'First Name',
-                        hint: 'First name',
-                        controller: _firstNameController,
-                        prefixIcon: Icons.person_outline,
-                      ),
-                      const SizedBox(height: 16),
-                      AppTextField(
-                        label: 'Last Name',
-                        hint: 'Last name',
-                        controller: _lastNameController,
-                        prefixIcon: Icons.person_outline,
-                      ),
-                      const SizedBox(height: 36),
+                      const SizedBox(height: 32),
                       PrimaryButton(
                         label: 'Save Changes',
                         isLoading: _isSaving,
@@ -182,7 +205,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   ),
                 ),
               ),
-      ),
+            ),
     );
   }
 }

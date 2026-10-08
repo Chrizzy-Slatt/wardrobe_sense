@@ -1,23 +1,60 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wardrobe_sense/features/cart/data/models/cart_model.dart';
+import 'package:wardrobe_sense/features/cart/data/repositories/cart_repository.dart';
+import 'package:wardrobe_sense/features/cart/presentation/providers/cart_providers.dart';
 import 'package:wardrobe_sense/features/shop/presentation/providers/shop_providers.dart';
 import 'package:wardrobe_sense/features/shop/presentation/screens/product_detail_screen.dart';
 
 import '../shop_test_fixtures.dart';
 
+class _FakeCartRepo implements CartRepository {
+  CartModel cart = const CartModel(items: []);
+
+  @override
+  Future<CartModel> getCart() async => cart;
+
+  @override
+  Future<CartModel> addItem({
+    required String productId,
+    required String variantId,
+    int quantity = 1,
+  }) async =>
+      cart;
+
+  @override
+  Future<CartModel> updateItem({
+    required String cartItemId,
+    required int quantity,
+  }) async =>
+      cart;
+
+  @override
+  Future<CartModel> removeItem(String cartItemId) async => cart;
+
+  @override
+  Future<CartModel> clearCart() async => const CartModel(items: []);
+
+  @override
+  Future<Map<String, dynamic>> validateCart() async => {'isValid': true};
+}
+
 void main() {
   group('ProductDetailScreen Widget Tests', () {
     late FakeCatalogRepository fakeRepository;
+    late _FakeCartRepo fakeCartRepo;
 
     setUp(() {
       fakeRepository = FakeCatalogRepository();
+      fakeCartRepo = _FakeCartRepo();
     });
 
     Widget createTestWidget({String idOrSlug = 'prod-1'}) {
       return ProviderScope(
         overrides: [
           catalogRepositoryProvider.overrideWithValue(fakeRepository),
+          cartRepositoryProvider.overrideWithValue(fakeCartRepo),
         ],
         child: MaterialApp(
           home: ProductDetailScreen(idOrSlug: idOrSlug),
@@ -86,7 +123,7 @@ void main() {
       expect(addToBagButton, findsOneWidget);
 
       await tester.tap(addToBagButton, warnIfMissed: false);
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(
         find.textContaining('Added "Cream Linen Overshirt"'),

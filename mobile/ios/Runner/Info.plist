@@ -66,5 +66,18 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Wardrobe Sense needs camera access to photograph and digitize your garments for AI styling analysis.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Wardrobe Sense needs photo library access to upload clothing images to your digital wardrobe.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Wardrobe Sense needs permission to save generated outfit cards and lookbooks to your photo library.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
 </dict>
 </plist>

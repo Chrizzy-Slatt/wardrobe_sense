@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../design/design.dart';
 import '../../../../shared/widgets/feedback/empty_state.dart';
 import '../../../../shared/widgets/feedback/error_state.dart';
 import '../../../../shared/widgets/feedback/loading_state.dart';
@@ -13,67 +14,78 @@ class WishlistScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final wishlistAsync = ref.watch(wishlistNotifierProvider);
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        leading: GlassIconButton(
+          icon: Icons.arrow_back,
+          tooltip: 'Back',
+          size: 40,
+          onPressed: () => context.pop(),
+        ),
         title: Text(
           'WISHLIST',
-          style: theme.textTheme.labelMedium?.copyWith(
-            letterSpacing: 2.0,
-            fontWeight: FontWeight.w800,
+          style: AppType.label(
+            size: 11,
+            tracking: 2.0,
+            weight: FontWeight.w800,
+            color: AppColors.bone,
           ),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
         ),
       ),
       body: wishlistAsync.when(
         data: (items) {
           if (items.isEmpty) {
-            return EmptyState(
-              icon: Icons.favorite_border_outlined,
-              title: 'Your wishlist is empty',
-              message:
-                  'Save pieces that complement your wardrobe to track prices and pair with your outfits.',
-              actionLabel: 'Explore Collection',
-              onAction: () => context.go('/shop'),
+            return Center(
+              child: EmptyState(
+                icon: Icons.favorite_border_outlined,
+                title: 'Your wishlist is empty',
+                message:
+                    'Save pieces that complement your wardrobe to track prices and pair with your outfits.',
+                actionLabel: 'Explore Collection',
+                onAction: () => context.go('/shop'),
+              ),
             );
           }
 
           return RefreshIndicator(
+            color: AppColors.acid,
+            backgroundColor: AppColors.raised,
             onRefresh: () async {
               ref.invalidate(wishlistNotifierProvider);
             },
             child: CustomScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               slivers: [
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
                           child: Text(
                             '${items.length} ${items.length == 1 ? 'PIECE' : 'PIECES'} SAVED',
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              letterSpacing: 1.2,
-                              fontWeight: FontWeight.w700,
-                              color: colorScheme.onSurfaceVariant,
+                            style: AppType.label(
+                              size: 11,
+                              tracking: 1.2,
+                              weight: FontWeight.w700,
+                              color: AppColors.boneDim,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
                         Text(
                           'Ranked by compatibility',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant
-                                .withValues(alpha: 0.7),
+                          style: AppType.body(
+                            12,
+                            color: AppColors.muted,
                           ),
                         ),
                       ],
@@ -82,7 +94,7 @@ class WishlistScreen extends ConsumerWidget {
                 ),
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
+                    horizontal: 20,
                     vertical: 8,
                   ),
                   sliver: SliverGrid(
@@ -90,8 +102,8 @@ class WishlistScreen extends ConsumerWidget {
                         const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       crossAxisSpacing: 14,
-                      mainAxisSpacing: 18,
-                      childAspectRatio: 0.62,
+                      mainAxisSpacing: 20,
+                      childAspectRatio: 0.60,
                     ),
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
@@ -109,7 +121,7 @@ class WishlistScreen extends ConsumerWidget {
                   ),
                 ),
                 const SliverToBoxAdapter(
-                  child: SizedBox(height: 32),
+                  child: SizedBox(height: 100),
                 ),
               ],
             ),
@@ -129,4 +141,3 @@ class WishlistScreen extends ConsumerWidget {
     );
   }
 }
-

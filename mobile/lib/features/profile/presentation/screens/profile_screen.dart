@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/app_language.dart';
+import '../../../../core/localization/locale_controller.dart';
+import '../../../../core/localization/widgets/language_selection_sheet.dart';
+import '../../../../core/localization/widgets/language_selector_button.dart';
 import '../../../../core/providers/core_providers.dart';
+import '../../../../design/design.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/dialogs/confirm_dialog.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 
@@ -11,8 +17,7 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     final authState = ref.watch(authControllerProvider);
     final appConfig = ref.watch(appConfigProvider);
 
@@ -22,44 +27,72 @@ class ProfileScreen extends ConsumerWidget {
         : 'User';
     final role = authState is AuthStateAuthenticated ? authState.role : 'CUSTOMER';
 
+    final activeLocale = ref.watch(localeControllerProvider);
+    final activeLanguage = AppLanguage.fromLocale(activeLocale);
+
     return Scaffold(
+      backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
-        title: const Text('Profile'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          l10n?.navProfile ?? 'Profile',
+          style: AppType.display(
+            28,
+            color: AppColors.bone,
+          ),
+        ),
         centerTitle: false,
       ),
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // User Identity Header Card
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: colorScheme.onSurface.withValues(alpha: 0.1),
-                  ),
-                ),
+              GlassSurface(
+                radius: 24,
+                borderColor: AppColors.hairlineStrong,
+                padding: const EdgeInsets.all(22),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundColor: colorScheme.onSurface,
-                      foregroundColor: colorScheme.surface,
-                      child: Text(
-                        displayName.isNotEmpty
-                            ? displayName[0].toUpperCase()
-                            : 'W',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(
+                          colors: [
+                            AppColors.acid,
+                            AppColors.bone,
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.acid.withValues(alpha: 0.25),
+                            blurRadius: 16,
+                            spreadRadius: 2,
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          displayName.isNotEmpty
+                              ? displayName[0].toUpperCase()
+                              : 'W',
+                          style: AppType.display(
+                            28,
+                            color: AppColors.voidBlack,
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 18),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,8 +102,10 @@ class ProfileScreen extends ConsumerWidget {
                               Flexible(
                                 child: Text(
                                   displayName,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
+                                  style: AppType.body(
+                                    17,
+                                    weight: FontWeight.w700,
+                                    color: AppColors.bone,
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -78,28 +113,32 @@ class ProfileScreen extends ConsumerWidget {
                               const SizedBox(width: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
+                                  horizontal: 8,
+                                  vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: colorScheme.onSurface.withValues(alpha: 0.08),
+                                  color: AppColors.raised,
                                   borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: AppColors.hairline),
                                 ),
                                 child: Text(
                                   role,
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 10,
+                                  style: AppType.label(
+                                    size: 9,
+                                    weight: FontWeight.w700,
+                                    color: AppColors.acid,
+                                    tracking: 1.2,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 5),
                           Text(
                             email,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colorScheme.onSurface.withValues(alpha: 0.6),
+                            style: AppType.body(
+                              13,
+                              color: AppColors.muted,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -112,24 +151,32 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 28),
 
               // Section: Account Management
-              _buildSectionTitle(theme, 'ACCOUNT & IDENTITY'),
-              const SizedBox(height: 8),
+              _buildSectionTitle(l10n?.accountAndIdentity ?? 'ACCOUNT & IDENTITY'),
+              const SizedBox(height: 10),
               _buildSettingsCard(
-                colorScheme,
                 children: [
                   _buildListTile(
                     context,
+                    icon: Icons.language_outlined,
+                    title: l10n?.languageSettingTitle ?? 'Language / Bahasa',
+                    subtitle: '${activeLanguage.nativeName} (${activeLanguage.name})',
+                    trailing: const LanguageSelectorButton(compact: true),
+                    onTap: () => LanguageSelectionSheet.show(context),
+                  ),
+                  _buildDivider(),
+                  _buildListTile(
+                    context,
                     icon: Icons.edit_outlined,
-                    title: 'Edit Profile',
-                    subtitle: 'Update your display name and personal details',
+                    title: l10n?.editProfileTitle ?? 'Edit Profile',
+                    subtitle: l10n?.editProfileSubtitle ?? 'Update your display name and personal details',
                     onTap: () => context.push('/profile/edit'),
                   ),
-                  _buildDivider(colorScheme),
+                  _buildDivider(),
                   _buildListTile(
                     context,
                     icon: Icons.style_outlined,
-                    title: 'Style Preferences',
-                    subtitle: 'Re-tune your aesthetic, colors, and contexts',
+                    title: l10n?.stylePreferencesTitle ?? 'Style Preferences',
+                    subtitle: l10n?.stylePreferencesSubtitle ?? 'Re-tune your aesthetic, colors, and contexts',
                     onTap: () => context.push('/onboarding'),
                   ),
                 ],
@@ -137,16 +184,15 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 24),
 
               // Section: Wardrobe Shortcuts
-              _buildSectionTitle(theme, 'WARDROBE INTELLIGENCE'),
-              const SizedBox(height: 8),
+              _buildSectionTitle(l10n?.wardrobeIntelligenceTitle ?? 'WARDROBE INTELLIGENCE'),
+              const SizedBox(height: 10),
               _buildSettingsCard(
-                colorScheme,
                 children: [
                   _buildListTile(
                     context,
                     icon: Icons.checkroom_outlined,
-                    title: 'Digital Wardrobe',
-                    subtitle: 'View, filter, and manage your digitized pieces',
+                    title: l10n?.digitalWardrobeTitle ?? 'Digital Wardrobe',
+                    subtitle: l10n?.digitalWardrobeSubtitle ?? 'View, filter, and manage your digitized pieces',
                     onTap: () => context.go('/wardrobe'),
                   ),
                 ],
@@ -154,30 +200,41 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 24),
 
               // Section: Environment & System
-              _buildSectionTitle(theme, 'SYSTEM & ENVIRONMENT'),
-              const SizedBox(height: 8),
+              _buildSectionTitle(l10n?.systemAndEnvironmentTitle ?? 'SYSTEM & ENVIRONMENT'),
+              const SizedBox(height: 10),
               _buildSettingsCard(
-                colorScheme,
                 children: [
                   ListTile(
-                    leading: const Icon(Icons.cloud_outlined),
-                    title: const Text('Environment'),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                    leading: const Icon(Icons.cloud_outlined, color: AppColors.boneDim, size: 22),
+                    title: Text(
+                      l10n?.environmentLabel ?? 'Environment',
+                      style: AppType.body(14, weight: FontWeight.w600, color: AppColors.bone),
+                    ),
                     trailing: Text(
                       appConfig.environment.name.toUpperCase(),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
+                      style: AppType.label(
+                        size: 11,
+                        weight: FontWeight.w700,
+                        color: AppColors.acid,
+                        tracking: 1.2,
                       ),
                     ),
                   ),
-                  _buildDivider(colorScheme),
+                  _buildDivider(),
                   ListTile(
-                    leading: const Icon(Icons.api_outlined),
-                    title: const Text('API Base URL'),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                    leading: const Icon(Icons.api_outlined, color: AppColors.boneDim, size: 22),
+                    title: Text(
+                      l10n?.apiBaseUrlLabel ?? 'API Base URL',
+                      style: AppType.body(14, weight: FontWeight.w600, color: AppColors.bone),
+                    ),
                     subtitle: Text(
                       appConfig.apiBaseUrl,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurface.withValues(alpha: 0.5),
-                        fontSize: 11,
+                      style: AppType.label(
+                        size: 10.5,
+                        color: AppColors.muted,
+                        tracking: 0.5,
                       ),
                     ),
                   ),
@@ -186,42 +243,48 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 32),
 
               // Logout Button
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: OutlinedButton.icon(
-                  onPressed: () async {
-                    final confirmed = await ConfirmDialog.show(
-                      context,
-                      title: 'Sign Out',
-                      message: 'Are you sure you want to log out of Wardrobe Sense?',
-                      confirmLabel: 'Sign Out',
-                      isDestructive: true,
-                    );
+              Pressable(
+                onTap: () async {
+                  final confirmed = await ConfirmDialog.show(
+                    context,
+                    title: l10n?.signOutConfirmTitle ?? 'Sign Out',
+                    message: l10n?.signOutConfirmMessage ?? 'Are you sure you want to log out of Wardrobe Sense?',
+                    confirmLabel: l10n?.signOut ?? 'Sign Out',
+                    isDestructive: true,
+                  );
 
-                    if (confirmed && context.mounted) {
-                      await ref.read(authControllerProvider.notifier).logout();
-                    }
-                  },
-                  icon: Icon(Icons.logout, color: colorScheme.error, size: 20),
-                  label: Text(
-                    'Sign Out',
-                    style: TextStyle(
-                      color: colorScheme.error,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(
-                      color: colorScheme.error.withValues(alpha: 0.3),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                  if (confirmed == true) {
+                    await ref.read(authControllerProvider.notifier).logout();
+                  }
+                },
+                child: GlassSurface(
+                  radius: 16,
+                  borderColor: const Color(0x33FF5555),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.logout,
+                        size: 18,
+                        color: AppColors.danger,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        l10n?.signOut ?? 'Sign Out',
+                        style: AppType.body(
+                          14,
+                          weight: FontWeight.w700,
+                          color: AppColors.danger,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+
+              // Spacer for floating dock
+              const SizedBox(height: 110),
             ],
           ),
         ),
@@ -229,30 +292,28 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSectionTitle(ThemeData theme, String title) {
+  Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
       child: Text(
         title,
-        style: theme.textTheme.labelSmall?.copyWith(
-          letterSpacing: 1.5,
-          fontWeight: FontWeight.w700,
-          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+        style: AppType.label(
+          size: 10,
+          weight: FontWeight.w700,
+          tracking: 2.0,
+          color: AppColors.boneDim,
         ),
       ),
     );
   }
 
-  Widget _buildSettingsCard(ColorScheme colorScheme, {required List<Widget> children}) {
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colorScheme.onSurface.withValues(alpha: 0.1),
-        ),
+  Widget _buildSettingsCard({required List<Widget> children}) {
+    return GlassSurface(
+      radius: 20,
+      borderColor: AppColors.hairline,
+      child: Column(
+        children: children,
       ),
-      child: Column(children: children),
     );
   }
 
@@ -262,38 +323,43 @@ class ProfileScreen extends ConsumerWidget {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    Widget? trailing,
   }) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return ListTile(
-      leading: Icon(icon, color: colorScheme.onSurface),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+      leading: Icon(icon, color: AppColors.acid, size: 22),
       title: Text(
         title,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          fontWeight: FontWeight.w600,
+        style: AppType.body(
+          14,
+          weight: FontWeight.w600,
+          color: AppColors.bone,
         ),
       ),
       subtitle: Text(
         subtitle,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: colorScheme.onSurface.withValues(alpha: 0.6),
+        style: AppType.body(
+          12,
+          color: AppColors.muted,
         ),
       ),
-      trailing: Icon(
-        Icons.chevron_right,
-        size: 20,
-        color: colorScheme.onSurface.withValues(alpha: 0.4),
-      ),
+      trailing: trailing ??
+          const Icon(
+            Icons.chevron_right,
+            size: 20,
+            color: AppColors.boneDim,
+          ),
       onTap: onTap,
     );
   }
 
-  Widget _buildDivider(ColorScheme colorScheme) {
-    return Divider(
+  Widget _buildDivider() {
+    return const Divider(
       height: 1,
       thickness: 1,
-      color: colorScheme.onSurface.withValues(alpha: 0.06),
+      color: AppColors.hairline,
+      indent: 18,
+      endIndent: 18,
     );
   }
 }

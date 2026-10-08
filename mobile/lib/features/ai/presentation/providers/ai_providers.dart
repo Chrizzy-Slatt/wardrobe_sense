@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
@@ -157,10 +158,44 @@ final stylistChatNotifierProvider =
   StylistChatNotifier.new,
 );
 
+@immutable
+class OutfitCritiqueParams {
+  const OutfitCritiqueParams({
+    required this.itemIds,
+    this.occasion = 'CASUAL',
+    this.temperatureC = 25.0,
+  });
+
+  final List<String> itemIds;
+  final String occasion;
+  final double temperatureC;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! OutfitCritiqueParams) return false;
+    if (occasion != other.occasion || temperatureC != other.temperatureC) {
+      return false;
+    }
+    if (itemIds.length != other.itemIds.length) return false;
+    for (var i = 0; i < itemIds.length; i++) {
+      if (itemIds[i] != other.itemIds[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        Object.hashAll(itemIds),
+        occasion,
+        temperatureC,
+      );
+}
+
 /// Provider for ad-hoc outfit critique
 final outfitCritiqueProvider = FutureProvider.family<
     OutfitCritiqueModel,
-    ({List<String> itemIds, String occasion, double temperatureC})>(
+    OutfitCritiqueParams>(
   (ref, params) async {
     final repository = ref.watch(aiRepositoryProvider);
     return repository.critiqueOutfit(

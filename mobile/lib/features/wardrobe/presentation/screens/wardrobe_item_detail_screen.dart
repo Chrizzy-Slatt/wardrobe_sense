@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:wardrobe_sense/features/wardrobe/data/models/wardrobe_item_model.dart';
-import 'package:wardrobe_sense/features/wardrobe/presentation/screens/wardrobe_item_edit_screen.dart';
-import 'package:wardrobe_sense/features/wardrobe/data/models/wardrobe_enums.dart';
-import 'package:wardrobe_sense/features/wardrobe/presentation/providers/wardrobe_providers.dart';
+import '../../../../core/localization/l10n_extension.dart';
 import '../../../../core/network/image_url_resolver.dart';
+import '../../../../design/design.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../data/models/wardrobe_enums.dart';
+import '../../data/models/wardrobe_item_model.dart';
+import '../../presentation/providers/wardrobe_providers.dart';
+import 'wardrobe_item_edit_screen.dart';
 
 final class WardrobeItemDetailArgs {
   const WardrobeItemDetailArgs({
@@ -66,18 +68,30 @@ class WardrobeItemDetailScreen extends ConsumerWidget {
     );
 
     return Scaffold(
+      backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
-        title: const Text('Item Details'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          context.l10n.itemDetailsTitle,
+          style: AppType.display(
+            22,
+            color: AppColors.bone,
+          ),
+        ),
         actions: [
           _WardrobeItemActions(
-              userId: resolvedUserId,
-              itemId: itemId,
-            ),
+            userId: resolvedUserId,
+            itemId: itemId,
+          ),
         ],
       ),
       body: asyncItem.when(
         loading: () => const Center(
-          child: CircularProgressIndicator(),
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: AppColors.acid,
+          ),
         ),
         error: (error, stackTrace) {
           return _DetailErrorView(
@@ -133,6 +147,8 @@ class _WardrobeItemActions extends ConsumerWidget {
 
     return PopupMenuButton<_WardrobeItemAction>(
       tooltip: 'Item actions',
+      color: AppColors.raised,
+      iconColor: AppColors.bone,
       onSelected: (action) {
         switch (action) {
           case _WardrobeItemAction.edit:
@@ -147,30 +163,30 @@ class _WardrobeItemActions extends ConsumerWidget {
       },
       itemBuilder: (context) {
         if (item.status == WardrobeItemStatus.archived) {
-          return const [
+          return [
             PopupMenuItem(
               value: _WardrobeItemAction.edit,
-              child: Text('Edit'),
+              child: Text(context.l10n.edit, style: const TextStyle(color: AppColors.bone)),
             ),
-            PopupMenuItem(
+            const PopupMenuItem(
               value: _WardrobeItemAction.restore,
-              child: Text('Restore'),
+              child: Text('Restore', style: TextStyle(color: AppColors.bone)),
             ),
           ];
         }
 
-        return const [
+        return [
           PopupMenuItem(
             value: _WardrobeItemAction.edit,
-            child: Text('Edit'),
+            child: Text(context.l10n.edit, style: const TextStyle(color: AppColors.bone)),
           ),
           PopupMenuItem(
             value: _WardrobeItemAction.markAsWorn,
-            child: Text('Mark as worn'),
+            child: Text(context.l10n.markAsWorn, style: const TextStyle(color: AppColors.bone)),
           ),
           PopupMenuItem(
             value: _WardrobeItemAction.archive,
-            child: Text('Archive'),
+            child: Text(context.l10n.archive, style: const TextStyle(color: AppColors.danger)),
           ),
         ];
       },
@@ -220,6 +236,7 @@ class _WardrobeItemActions extends ConsumerWidget {
       ),
     );
   }
+
   Future<void> _markAsWorn(
     BuildContext context,
     WidgetRef ref,
@@ -259,17 +276,20 @@ class _WardrobeItemActions extends ConsumerWidget {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Archive item?'),
+          backgroundColor: AppColors.raised,
+          title: const Text('Archive item?', style: TextStyle(color: AppColors.bone)),
           content: const Text(
             'This item will be hidden from your active wardrobe. '
             'You can restore it later.',
+            style: TextStyle(color: AppColors.muted),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
+              child: const Text('Cancel', style: TextStyle(color: AppColors.muted)),
             ),
             FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text('Archive'),
             ),
@@ -293,15 +313,24 @@ class _WardrobeItemActions extends ConsumerWidget {
         );
 
         ref.invalidate(
+          wardrobeItemDetailProvider(
+            WardrobeItemDetailArgs(
+              userId: userId,
+              itemId: itemId,
+            ),
+          ),
+        );
+
+        ref.invalidate(
           wardrobeListControllerProvider(userId),
         );
       },
-      successMessage: 'Item archived.',
       onSuccess: () {
         if (context.mounted) {
           Navigator.of(context).pop();
         }
       },
+      successMessage: 'Item archived.',
     );
   }
 
@@ -342,26 +371,29 @@ class _WardrobeItemActions extends ConsumerWidget {
     required String successMessage,
     VoidCallback? onSuccess,
   }) async {
-    if (!context.mounted) {
-      return;
-    }
-
     showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) {
         return const AlertDialog(
+          backgroundColor: AppColors.raised,
           content: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
                 height: 24,
                 width: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.acid,
+                ),
               ),
               SizedBox(width: 16),
               Expanded(
-                child: Text('Updating wardrobe...'),
+                child: Text(
+                  'Updating wardrobe...',
+                  style: TextStyle(color: AppColors.bone),
+                ),
               ),
             ],
           ),
@@ -395,11 +427,13 @@ class _WardrobeItemActions extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Could not update this wardrobe item.'),
+          backgroundColor: AppColors.danger,
         ),
       );
     }
   }
 }
+
 class _WardrobeItemDetailContent extends StatelessWidget {
   const _WardrobeItemDetailContent({
     required this.item,
@@ -421,132 +455,140 @@ class _WardrobeItemDetailContent extends StatelessWidget {
     final imageUrl = resolveImageUrl(rawUrl);
 
     return ListView(
+      physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
         20,
+        16,
         20,
-        20,
-        32,
+        48,
       ),
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: ColoredBox(
-              color: Theme.of(context)
-                  .colorScheme
-                  .surfaceContainerHighest,
-              child: imageUrl != null
-                  ? Image.network(
-                      imageUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) {
-                        return const _ImagePlaceholder();
-                      },
-                    )
-                  : const _ImagePlaceholder(),
+        TiltCard(
+          maxAngle: 0.08,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: AppColors.hairlineStrong),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(21),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: ColoredBox(
+                  color: AppColors.surface,
+                  child: imageUrl != null
+                      ? Image.network(
+                          imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) {
+                            return const _ImagePlaceholder();
+                          },
+                        )
+                      : const _ImagePlaceholder(),
+                ),
+              ),
             ),
           ),
         ),
         const SizedBox(height: 24),
         Text(
           item.name,
-          style: Theme.of(context)
-              .textTheme
-              .headlineMedium
-              ?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: AppType.display(
+            32,
+            color: AppColors.bone,
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            Chip(
-              label: Text(
-                _categoryLabel(item),
-              ),
+            AppChip(
+              label: _categoryLabel(item),
+              selected: true,
             ),
             if (item.isFavorite)
-              const Chip(
-                avatar: Icon(
-                  Icons.favorite_rounded,
-                  size: 16,
-                ),
-                label: Text('Favorite'),
+              const AppChip(
+                label: 'Favorite',
+                selected: false,
               ),
           ],
         ),
         const SizedBox(height: 24),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              children: [
+        GlassSurface(
+          radius: 20,
+          borderColor: AppColors.hairline,
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              _DetailRow(
+                label: context.l10n.primaryColorLabel,
+                value: item.primaryColor,
+              ),
+              _DetailRow(
+                label: 'Pattern',
+                value: _enumLabel(item.pattern.name),
+              ),
+              if (item.material != null)
                 _DetailRow(
-                  label: 'Color',
-                  value: item.primaryColor,
+                  label: context.l10n.materialLabel,
+                  value: item.material!,
                 ),
+              if (item.style != null)
                 _DetailRow(
-                  label: 'Pattern',
-                  value: _enumLabel(item.pattern.name),
+                  label: context.l10n.styleLabel,
+                  value: _enumLabel(item.style!.name),
                 ),
-                if (item.material != null)
-                  _DetailRow(
-                    label: 'Material',
-                    value: item.material!,
-                  ),
-                if (item.style != null)
-                  _DetailRow(
-                    label: 'Style',
-                    value: _enumLabel(item.style!.name),
-                  ),
-                if (item.size != null)
-                  _DetailRow(
-                    label: 'Size',
-                    value: item.size!,
-                  ),
-                if (item.brand != null)
-                  _DetailRow(
-                    label: 'Brand',
-                    value: item.brand!,
-                  ),
+              if (item.size != null)
                 _DetailRow(
-                  label: 'Times worn',
-                  value: item.wearCount.toString(),
+                  label: context.l10n.sizeLabel,
+                  value: item.size!,
                 ),
+              if (item.brand != null)
                 _DetailRow(
-                  label: 'Status',
-                  value: _enumLabel(item.status.name),
-                  isLast: true,
+                  label: context.l10n.brandLabel,
+                  value: item.brand!,
                 ),
-              ],
-            ),
+              _DetailRow(
+                label: context.l10n.timesWorn,
+                value: item.wearCount.toString(),
+              ),
+              _DetailRow(
+                label: 'Status',
+                value: _enumLabel(item.status.name),
+                isLast: true,
+              ),
+            ],
           ),
         ),
         if (item.notes != null && item.notes!.trim().isNotEmpty) ...[
           const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Notes',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+          GlassSurface(
+            radius: 20,
+            borderColor: AppColors.hairline,
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Notes',
+                  style: AppType.label(
+                    size: 11,
+                    weight: FontWeight.w700,
+                    tracking: 1.8,
+                    color: AppColors.acid,
                   ),
-                  const SizedBox(height: 8),
-                  Text(item.notes!),
-                ],
-              ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  item.notes!,
+                  style: AppType.body(
+                    14,
+                    color: AppColors.bone,
+                    height: 1.5,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -592,26 +634,25 @@ class _DetailRow extends StatelessWidget {
         bottom: isLast ? 0 : 14,
       ),
       child: Row(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: 110,
             child: Text(
               label,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(
-                    color: Colors.black54,
-                  ),
+              style: AppType.body(
+                13,
+                color: AppColors.muted,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
+              style: AppType.body(
+                13.5,
+                weight: FontWeight.w600,
+                color: AppColors.bone,
               ),
             ),
           ),
@@ -639,25 +680,29 @@ class _DetailErrorView extends StatelessWidget {
             const Icon(
               Icons.cloud_off_rounded,
               size: 56,
+              color: AppColors.muted,
             ),
             const SizedBox(height: 16),
             Text(
               'Couldn\'t load this item',
               textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineSmall
-                  ?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: AppType.display(
+                26,
+                color: AppColors.bone,
+              ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Check your connection and try again.',
               textAlign: TextAlign.center,
+              style: AppType.body(13.5, color: AppColors.muted),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.bone,
+                foregroundColor: AppColors.voidBlack,
+              ),
               onPressed: onRetry,
               child: const Text('Try again'),
             ),
@@ -674,8 +719,14 @@ class _SessionRequiredView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
-        title: const Text('Item Details'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          'Item Details',
+          style: AppType.display(22, color: AppColors.bone),
+        ),
       ),
       body: Center(
         child: Padding(
@@ -686,17 +737,16 @@ class _SessionRequiredView extends StatelessWidget {
               const Icon(
                 Icons.lock_outline_rounded,
                 size: 56,
+                color: AppColors.muted,
               ),
               const SizedBox(height: 16),
               Text(
                 'Sign in to view this item',
                 textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: AppType.display(
+                  24,
+                  color: AppColors.bone,
+                ),
               ),
             ],
           ),
@@ -711,13 +761,11 @@ class _ImagePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return const Center(
       child: Icon(
         Icons.checkroom_outlined,
         size: 64,
-        color: Theme.of(context)
-            .colorScheme
-            .onSurfaceVariant,
+        color: AppColors.hairlineStrong,
       ),
     );
   }

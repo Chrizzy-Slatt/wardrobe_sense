@@ -36,6 +36,8 @@ dependencies:
   drift_flutter: 0.3.1
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_riverpod: 3.4.3
   flutter_secure_storage: 11.2.0
   freezed_annotation: 3.1.0
@@ -45,6 +47,7 @@ dependencies:
   json_annotation: 4.12.0
   path_provider: 2.1.6
   riverpod_annotation: 4.0.7
+  sensors_plus: ^7.1.1
   sqlite3: 3.6.0
   uuid: 4.6.0
 
@@ -72,11 +75,32 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Editorial type system: Instrument Serif (display), Inter (body), JetBrains Mono (micro labels).
+  fonts:
+    - family: InstrumentSerif
+      fonts:
+        - asset: assets/fonts/InstrumentSerif-Regular.ttf
+        - asset: assets/fonts/InstrumentSerif-Italic.ttf
+          style: italic
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Variable.ttf
+
+  # GLSL fragment shaders (compiled by impellerc at build time).
+  shaders:
+    - shaders/aurora.frag
+    - shaders/grain.frag
+    - shaders/orb.frag
 
   # To add assets to your application, add an assets section, like this:
   # assets:

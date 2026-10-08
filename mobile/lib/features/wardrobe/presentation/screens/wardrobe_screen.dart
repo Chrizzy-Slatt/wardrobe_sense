@@ -5,22 +5,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/network/image_url_resolver.dart';
+import '../../../../design/design.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../../core/localization/l10n_extension.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../data/models/wardrobe_enums.dart';
 import '../../data/models/wardrobe_item_model.dart';
 import '../providers/wardrobe_list_controller.dart';
 import '../providers/wardrobe_list_state.dart';
 
 enum _WardrobeSortOption {
-  recent('createdAt', 'desc', 'Recently Added'),
-  mostWorn('wearCount', 'desc', 'Most Worn'),
-  nameAsc('name', 'asc', 'Name (A–Z)'),
-  leastWorn('wearCount', 'asc', 'Least Worn');
+  recent('createdAt', 'desc'),
+  mostWorn('wearCount', 'desc'),
+  nameAsc('name', 'asc'),
+  leastWorn('wearCount', 'asc');
 
-  const _WardrobeSortOption(this.sortBy, this.sortOrder, this.label);
+  const _WardrobeSortOption(this.sortBy, this.sortOrder);
   final String sortBy;
   final String sortOrder;
-  final String label;
+
+  String localizedLabel(AppLocalizations l10n) {
+    return switch (this) {
+      _WardrobeSortOption.recent => l10n.recentlyAdded,
+      _WardrobeSortOption.mostWorn => l10n.mostWorn,
+      _WardrobeSortOption.nameAsc => l10n.nameAsc,
+      _WardrobeSortOption.leastWorn => l10n.leastWorn,
+    };
+  }
 }
 
 class WardrobeScreen extends ConsumerStatefulWidget {
@@ -115,7 +126,7 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
         widget.userId ?? ref.watch(authControllerProvider).userId;
 
     if (userId == null) {
-      return _SessionRequiredView();
+      return const _SessionRequiredView();
     }
 
     final asyncState = ref.watch(wardrobeListControllerProvider(userId));
@@ -181,216 +192,229 @@ class _WardrobeListView extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasItems = state.items.isNotEmpty;
 
-    return Stack(
-      children: [
-        RefreshIndicator(
-          onRefresh: onRefresh,
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverAppBar.large(
-                title: const Text(
-                  'My Wardrobe',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.6,
-                  ),
-                ),
-                actions: [
-                  PopupMenuButton<_WardrobeSortOption>(
-                    icon: const Icon(Icons.sort_rounded),
-                    tooltip: 'Sort wardrobe',
-                    onSelected: onSortSelected,
-                    itemBuilder: (context) => [
-                      CheckedPopupMenuItem(
-                        value: _WardrobeSortOption.recent,
-                        checked: state.sortBy == 'createdAt' &&
-                            state.sortOrder == 'desc',
-                        child: const Text('Recently Added'),
-                      ),
-                      CheckedPopupMenuItem(
-                        value: _WardrobeSortOption.mostWorn,
-                        checked: state.sortBy == 'wearCount' &&
-                            state.sortOrder == 'desc',
-                        child: const Text('Most Worn'),
-                      ),
-                      CheckedPopupMenuItem(
-                        value: _WardrobeSortOption.nameAsc,
-                        checked:
-                            state.sortBy == 'name' && state.sortOrder == 'asc',
-                        child: const Text('Name (A–Z)'),
-                      ),
-                      CheckedPopupMenuItem(
-                        value: _WardrobeSortOption.leastWorn,
-                        checked: state.sortBy == 'wearCount' &&
-                            state.sortOrder == 'asc',
-                        child: const Text('Least Worn'),
-                      ),
-                    ],
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.add_rounded),
-                    tooltip: 'Add garment',
-                    onPressed: () => context.push('/wardrobe/add', extra: userId),
-                  ),
-                  const SizedBox(width: 4),
-                ],
-                bottom: PreferredSize(
-                  preferredSize: const Size.fromHeight(12),
-                  child: state.isRefreshing
-                      ? const LinearProgressIndicator(minHeight: 2)
-                      : const SizedBox.shrink(),
-                ),
+    return Scaffold(
+      backgroundColor: AppColors.voidBlack,
+      body: Stack(
+        children: [
+          RefreshIndicator(
+            color: AppColors.acid,
+            backgroundColor: AppColors.raised,
+            onRefresh: onRefresh,
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
               ),
-
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                sliver: SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        state.total == 1
-                            ? '1 item in your wardrobe'
-                            : '${state.total} items in your wardrobe',
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: Colors.black54),
-                      ),
-                      const SizedBox(height: 16),
-                      TextField(
-                        controller: searchController,
-                        onChanged: onSearchChanged,
-                        textInputAction: TextInputAction.search,
-                        decoration: InputDecoration(
-                          hintText: 'Search your wardrobe',
-                          prefixIcon: const Icon(Icons.search_rounded),
-                          suffixIcon: searchController.text.isNotEmpty
-                              ? IconButton(
-                                  tooltip: 'Clear search',
-                                  onPressed: () {
-                                    searchController.clear();
-                                    onSearchChanged('');
-                                  },
-                                  icon: const Icon(Icons.close_rounded),
-                                )
-                              : null,
+              slivers: [
+                SliverAppBar.large(
+                  backgroundColor: AppColors.voidBlack,
+                  expandedHeight: 140,
+                  title: Text(
+                    context.l10n.myWardrobe,
+                    style: AppType.display(
+                      34,
+                      color: AppColors.bone,
+                    ),
+                  ),
+                  actions: [
+                    PopupMenuButton<_WardrobeSortOption>(
+                      icon: const Icon(Icons.sort_rounded, color: AppColors.bone),
+                      tooltip: context.l10n.sortWardrobeTooltip,
+                      color: AppColors.raised,
+                      onSelected: onSortSelected,
+                      itemBuilder: (context) => [
+                        CheckedPopupMenuItem(
+                          value: _WardrobeSortOption.recent,
+                          checked: state.sortBy == 'createdAt' &&
+                              state.sortOrder == 'desc',
+                          child: Text(_WardrobeSortOption.recent.localizedLabel(context.l10n), style: AppType.body(13)),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 48,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    scrollDirection: Axis.horizontal,
-                    itemCount: WardrobeCategory.values.length + 1,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      final category = index == 0
-                          ? null
-                          : WardrobeCategory.values[index - 1];
-
-                      return ChoiceChip(
-                        label: Text(
-                          category == null ? 'All' : _categoryLabel(category),
+                        CheckedPopupMenuItem(
+                          value: _WardrobeSortOption.mostWorn,
+                          checked: state.sortBy == 'wearCount' &&
+                              state.sortOrder == 'desc',
+                          child: Text(_WardrobeSortOption.mostWorn.localizedLabel(context.l10n), style: AppType.body(13)),
                         ),
-                        selected: selectedCategory == category,
-                        onSelected: (_) {
-                          onCategorySelected(category);
-                        },
-                      );
-                    },
+                        CheckedPopupMenuItem(
+                          value: _WardrobeSortOption.nameAsc,
+                          checked:
+                              state.sortBy == 'name' && state.sortOrder == 'asc',
+                          child: Text(_WardrobeSortOption.nameAsc.localizedLabel(context.l10n), style: AppType.body(13)),
+                        ),
+                        CheckedPopupMenuItem(
+                          value: _WardrobeSortOption.leastWorn,
+                          checked: state.sortBy == 'wearCount' &&
+                              state.sortOrder == 'asc',
+                          child: Text(_WardrobeSortOption.leastWorn.localizedLabel(context.l10n), style: AppType.body(13)),
+                        ),
+                      ],
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.add_rounded, color: AppColors.acid),
+                      tooltip: context.l10n.addGarment,
+                      onPressed: () => context.push('/wardrobe/add', extra: userId),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  bottom: PreferredSize(
+                    preferredSize: const Size.fromHeight(4),
+                    child: state.isRefreshing
+                        ? const LinearProgressIndicator(
+                            minHeight: 2,
+                            color: AppColors.acid,
+                            backgroundColor: Colors.transparent,
+                          )
+                        : const SizedBox.shrink(),
                   ),
                 ),
-              ),
 
-              const SliverToBoxAdapter(child: SizedBox(height: 20)),
-
-              if (!hasItems)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: _WardrobeEmptyView(
-                    onAddItem: () => context.push('/wardrobe/add', extra: userId),
-                  ),
-                )
-              else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-                  sliver: SliverGrid(
-                    delegate: SliverChildBuilderDelegate((context, index) {
-                      if (index >= state.items.length) {
-                        return null;
-                      }
-
-                      final item = state.items[index];
-
-                      return _WardrobeItemCard(item: item, userId: userId);
-                    }, childCount: state.items.length),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 0.72,
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          state.total == 1
+                              ? '1 ${context.l10n.itemInWardrobe}'
+                              : '${state.total} ${context.l10n.itemsInWardrobe}',
+                          style: AppType.label(
+                            size: 11,
+                            color: AppColors.muted,
+                            tracking: 0.5,
+                          ),
                         ),
-                  ),
-                ),
-
-              if (hasItems && state.hasMore)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 36),
-                    child: FilledButton.tonal(
-                      onPressed: state.isLoadingMore ? null : onLoadMore,
-                      child: state.isLoadingMore
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Load more'),
+                        const SizedBox(height: 14),
+                        GlassSurface(
+                          radius: 16,
+                          blur: 16,
+                          borderColor: AppColors.hairline,
+                          child: TextField(
+                            controller: searchController,
+                            onChanged: onSearchChanged,
+                            textInputAction: TextInputAction.search,
+                            style: AppType.body(14, color: AppColors.bone),
+                            decoration: InputDecoration(
+                              hintText: context.l10n.searchWardrobeHint,
+                              hintStyle: AppType.body(14, color: AppColors.muted),
+                              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.muted),
+                              suffixIcon: searchController.text.isNotEmpty
+                                   ? IconButton(
+                                      tooltip: context.l10n.clearSearch,
+                                      onPressed: () {
+                                        searchController.clear();
+                                        onSearchChanged('');
+                                      },
+                                      icon: const Icon(Icons.close_rounded, color: AppColors.muted),
+                                    )
+                                  : null,
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
 
-              if (state.operationError != null)
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                    child: _OperationError(message: state.operationError!),
+                  child: SizedBox(
+                    height: 42,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      itemCount: WardrobeCategory.values.length + 1,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final category = index == 0
+                            ? null
+                            : WardrobeCategory.values[index - 1];
+
+                        final label = category == null ? context.l10n.categoryAll : _categoryLabel(category, context.l10n);
+                        final isSelected = selectedCategory == category;
+
+                        return AppChip(
+                          label: label,
+                          selected: isSelected,
+                          onTap: () => onCategorySelected(category),
+                        );
+                      },
+                    ),
                   ),
                 ),
-            ],
+
+                const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+                if (!hasItems)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _WardrobeEmptyView(
+                      onAddItem: () => context.push('/wardrobe/add', extra: userId),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+                    sliver: SliverGrid(
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        if (index >= state.items.length) {
+                          return null;
+                        }
+
+                        final item = state.items[index];
+
+                        return _WardrobeItemCard(item: item, userId: userId);
+                      }, childCount: state.items.length),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 14,
+                            mainAxisSpacing: 16,
+                            childAspectRatio: 0.65,
+                          ),
+                    ),
+                  ),
+
+                if (hasItems && state.hasMore)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 36),
+                      child: AppButton(
+                        label: context.l10n.loadMore,
+                        variant: AppButtonVariant.outline,
+                        isLoading: state.isLoadingMore,
+                        onPressed: state.isLoadingMore ? null : onLoadMore,
+                      ),
+                    ),
+                  ),
+
+                if (state.operationError != null)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                      child: _OperationError(message: state.operationError!),
+                    ),
+                  ),
+
+                // Space for floating nav bar
+                const SliverToBoxAdapter(child: SizedBox(height: 110)),
+              ],
+            ),
           ),
-        ),
-        Positioned(
-          right: 20,
-          bottom: 24,
-          child: FloatingActionButton.extended(
-            heroTag: 'wardrobe_add_item_fab',
-            onPressed: () => context.push('/wardrobe/add', extra: userId),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Add Garment'),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  static String _categoryLabel(WardrobeCategory category) {
-    return category.name
-        .replaceAll('_', ' ')
-        .split(' ')
-        .map(
-          (word) => word.isEmpty
-              ? word
-              : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}',
-        )
-        .join(' ');
+  static String _categoryLabel(WardrobeCategory category, AppLocalizations l10n) {
+    return switch (category) {
+      WardrobeCategory.tops => l10n.categoryTops,
+      WardrobeCategory.bottoms => l10n.categoryBottoms,
+      WardrobeCategory.outerwear => l10n.categoryOuterwear,
+      WardrobeCategory.footwear => l10n.categoryFootwear,
+      WardrobeCategory.accessories => l10n.categoryAccessories,
+    };
   }
 }
 
@@ -425,17 +449,30 @@ class _WardrobeItemCard extends StatelessWidget {
                 extra: userId,
               );
             },
-      child: Card(
-        clipBehavior: Clip.antiAlias,
+      child: Pressable(
+        onTap: userId == null
+            ? null
+            : () {
+                context.push(
+                  '/wardrobe/${item.id}',
+                  extra: userId,
+                );
+              },
+        child: GlassSurface(
+        radius: 18,
+        blur: 16,
+        borderColor: AppColors.hairline,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Container(
                 width: double.infinity,
-                color: Theme.of(context)
-                    .colorScheme
-                    .surfaceContainerHighest,
+                decoration: const BoxDecoration(
+                  color: AppColors.overlay,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+                ),
+                clipBehavior: Clip.antiAlias,
                 child: imageUrl != null
                     ? Image.network(
                         imageUrl,
@@ -448,7 +485,7 @@ class _WardrobeItemCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 10, 14),
+              padding: const EdgeInsets.fromLTRB(12, 10, 10, 12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -460,27 +497,30 @@ class _WardrobeItemCard extends StatelessWidget {
                           item.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
+                          style: AppType.body(
+                            13,
+                            weight: FontWeight.w600,
+                            color: AppColors.bone,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 3),
                         Text(
                           _categoryLabel(item.category),
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: Colors.black54),
+                          style: AppType.label(
+                            size: 9.5,
+                            color: AppColors.muted,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   if (item.isFavorite)
                     const Padding(
-                      padding: EdgeInsets.only(left: 8),
+                      padding: EdgeInsets.only(left: 6),
                       child: Icon(
                         Icons.favorite_rounded,
-                        size: 18,
+                        color: AppColors.acid,
+                        size: 16,
                       ),
                     ),
                 ],
@@ -489,8 +529,9 @@ class _WardrobeItemCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   static String _categoryLabel(WardrobeCategory category) {
     return category.name
@@ -510,11 +551,11 @@ class _ImagePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return const Center(
       child: Icon(
         Icons.checkroom_outlined,
-        size: 42,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        size: 36,
+        color: AppColors.muted,
       ),
     );
   }
@@ -525,19 +566,25 @@ class _WardrobeLoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const CustomScrollView(
-      slivers: [
-        SliverAppBar.large(
-          title: Text(
-            'My Wardrobe',
-            style: TextStyle(fontWeight: FontWeight.w700),
+    return Scaffold(
+      backgroundColor: AppColors.voidBlack,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar.large(
+            backgroundColor: AppColors.voidBlack,
+            title: Text(
+              'My Wardrobe',
+              style: AppType.display(34, color: AppColors.bone),
+            ),
           ),
-        ),
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ],
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.acid),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -555,27 +602,40 @@ class _WardrobeEmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.checkroom_outlined, size: 56),
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppColors.overlay,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.hairline),
+              ),
+              child: const Icon(
+                Icons.checkroom_outlined,
+                size: 32,
+                color: AppColors.muted,
+              ),
+            ),
             const SizedBox(height: 20),
             Text(
-              'Your wardrobe is empty',
+              context.l10n.wardrobeEmptyTitle,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: AppType.display(24, color: AppColors.bone),
             ),
             const SizedBox(height: 8),
             Text(
-              'Add your first clothing item to start building your digital wardrobe.',
+              context.l10n.wardrobeEmptyDesc,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(color: Colors.black54, height: 1.5),
+              style: AppType.body(13, color: AppColors.muted, height: 1.5),
             ),
             if (onAddItem != null) ...[
               const SizedBox(height: 24),
-              FilledButton.icon(
+              AppButton(
                 onPressed: onAddItem,
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Add Garment'),
+                icon: Icons.add_rounded,
+                label: context.l10n.addGarment,
+                variant: AppButtonVariant.accent,
+                expand: false,
               ),
             ],
           ],
@@ -592,48 +652,56 @@ class _WardrobeErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        const SliverAppBar.large(
-          title: Text(
-            'My Wardrobe',
-            style: TextStyle(fontWeight: FontWeight.w700),
+    return Scaffold(
+      backgroundColor: AppColors.voidBlack,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar.large(
+            backgroundColor: AppColors.voidBlack,
+            title: Text(
+              context.l10n.myWardrobe,
+              style: AppType.display(34, color: AppColors.bone),
+            ),
           ),
-        ),
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.cloud_off_rounded, size: 56),
-                  const SizedBox(height: 20),
-                  Text(
-                    "Couldn't load your wardrobe",
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Check your connection and try again.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(color: Colors.black54),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: onRetry,
-                    child: const Text('Try again'),
-                  ),
-                ],
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.cloud_off_rounded,
+                      size: 56,
+                      color: AppColors.danger,
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      context.l10n.wardrobeErrorTitle,
+                      textAlign: TextAlign.center,
+                      style: AppType.display(22, color: AppColors.bone),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      context.l10n.wardrobeErrorDesc,
+                      textAlign: TextAlign.center,
+                      style: AppType.body(13, color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 24),
+                    AppButton(
+                      onPressed: onRetry,
+                      label: context.l10n.tryAgain,
+                      variant: AppButtonVariant.outline,
+                      expand: false,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -648,16 +716,17 @@ class _OperationError extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.red.withValues(alpha: 0.06),
+        color: const Color(0x26FF5555),
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0x4DFF5555)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info_outline_rounded, size: 20),
+          const Icon(Icons.info_outline_rounded, size: 20, color: AppColors.danger),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(message, style: Theme.of(context).textTheme.bodySmall),
+            child: Text(message, style: AppType.body(12, color: AppColors.bone)),
           ),
         ],
       ),
@@ -670,50 +739,58 @@ class _SessionRequiredView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        const SliverAppBar.large(
-          title: Text(
-            'My Wardrobe',
-            style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.6),
+    return Scaffold(
+      backgroundColor: AppColors.voidBlack,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar.large(
+            backgroundColor: AppColors.voidBlack,
+            title: Text(
+              context.l10n.myWardrobe,
+              style: AppType.display(34, color: AppColors.bone),
+            ),
           ),
-        ),
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.lock_outline_rounded, size: 56),
-                  const SizedBox(height: 20),
-                  Text(
-                    'Sign in to view your wardrobe',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Your wardrobe is private and will be connected to your authenticated account.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(color: Colors.black54, height: 1.5),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: () {
-                      context.go('/auth/login');
-                    },
-                    child: const Text('Go to sign in'),
-                  ),
-                ],
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.lock_outline_rounded,
+                      size: 56,
+                      color: AppColors.muted,
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      context.l10n.signInToViewWardrobe,
+                      textAlign: TextAlign.center,
+                      style: AppType.display(22, color: AppColors.bone),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      context.l10n.signInToViewWardrobeDesc,
+                      textAlign: TextAlign.center,
+                      style: AppType.body(13, color: AppColors.muted, height: 1.5),
+                    ),
+                    const SizedBox(height: 24),
+                    AppButton(
+                      onPressed: () {
+                        context.go('/auth/login');
+                      },
+                      label: context.l10n.goToSignIn,
+                      variant: AppButtonVariant.filled,
+                      expand: false,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

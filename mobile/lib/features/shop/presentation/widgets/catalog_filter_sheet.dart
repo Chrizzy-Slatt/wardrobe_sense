@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../design/design.dart';
 import '../providers/shop_providers.dart';
 
 class CatalogFilterSheet extends ConsumerWidget {
@@ -10,9 +11,9 @@ class CatalogFilterSheet extends ConsumerWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: AppColors.raised,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (context) => const CatalogFilterSheet(),
     );
@@ -20,8 +21,6 @@ class CatalogFilterSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final filter = ref.watch(productFilterProvider);
 
     final sortOptions = [
@@ -34,10 +33,10 @@ class CatalogFilterSheet extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        20,
+        24,
         16,
-        20,
-        MediaQuery.of(context).viewInsets.bottom + 24,
+        24,
+        MediaQuery.of(context).viewInsets.bottom + 28,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -46,87 +45,81 @@ class CatalogFilterSheet extends ConsumerWidget {
           // Drag handle
           Center(
             child: Container(
-              width: 36,
+              width: 38,
               height: 4,
               decoration: BoxDecoration(
-                color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                color: AppColors.hairlineStrong,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'FILTER & SORT',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
+                style: AppType.label(
+                  size: 13,
+                  weight: FontWeight.w800,
+                  color: AppColors.bone,
+                  tracking: 1.5,
                 ),
               ),
-              TextButton(
-                onPressed: () {
+              Pressable(
+                onTap: () {
                   ref.read(productFilterProvider.notifier).reset();
                   Navigator.of(context).pop();
                 },
-                child: const Text('Reset All'),
+                child: Text(
+                  'Reset All',
+                  style: AppType.label(
+                    size: 11,
+                    color: AppColors.acid,
+                    weight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 18),
 
           Text(
             'Sort By',
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w600,
+            style: AppType.body(
+              13.5,
+              weight: FontWeight.w600,
+              color: AppColors.boneDim,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
 
           Wrap(
             spacing: 8,
-            runSpacing: 8,
+            runSpacing: 10,
             children: sortOptions.map((opt) {
               final isSelected = filter.sort == opt.$1;
-              return ChoiceChip(
-                label: Text(opt.$2),
+              return AppChip(
+                label: opt.$2,
                 selected: isSelected,
-                selectedColor: colorScheme.primary,
-                labelStyle: theme.textTheme.bodySmall?.copyWith(
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected
-                      ? colorScheme.onPrimary
-                      : colorScheme.onSurface,
-                ),
-                onSelected: (selected) {
-                  if (selected) {
-                    ref.read(productFilterProvider.notifier).setSort(opt.$1);
-                  }
+                onTap: () {
+                  ref.read(productFilterProvider.notifier).setSort(opt.$1);
                 },
               );
             }).toList(),
           ),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
 
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              style: FilledButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text('Apply Filters'),
-            ),
+          AppButton(
+            label: 'Apply Filters',
+            variant: AppButtonVariant.filled,
+            expand: true,
+            onPressed: () => Navigator.of(context).pop(),
           ),
         ],
       ),
     );
   }
 }
-

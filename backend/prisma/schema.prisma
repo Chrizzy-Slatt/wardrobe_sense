@@ -41,6 +41,9 @@ model User {
   outfitWearHistory       OutfitWearHistory[]
   stylePreference         UserStylePreference?
   wishlistItems           WishlistItem[]
+  addresses               UserAddress[]
+  cart                    Cart?
+  orders                  Order[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -418,6 +421,8 @@ model Product {
   images           ProductImage[]
   variants         ProductVariant[]
   wishlistItems    WishlistItem[]
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
 
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
@@ -447,20 +452,23 @@ model ProductImage {
 }
 
 model ProductVariant {
-  id                String   @id @default(uuid()) @db.Uuid
-  productId         String   @db.Uuid
-  sku               String   @unique @db.VarChar(100)
-  size              String   @db.VarChar(40)
-  color             String?  @db.VarChar(80)
-  priceOverride     Decimal? @db.Decimal(12, 2)
-  inventoryQuantity Int      @default(0)
-  reservedQuantity  Int      @default(0)
-  isAvailable       Boolean  @default(true)
+  id                String              @id @default(uuid()) @db.Uuid
+  productId         String              @db.Uuid
+  sku               String              @unique @db.VarChar(100)
+  size              String              @db.VarChar(40)
+  color             String?             @db.VarChar(80)
+  priceOverride     Decimal?            @db.Decimal(12, 2)
+  inventoryQuantity Int                 @default(0)
+  reservedQuantity  Int                 @default(0)
+  isAvailable       Boolean             @default(true)
 
-  product           Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product            Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems          CartItem[]
+  orderItems         OrderItem[]
+  inventoryMovements InventoryMovement[]
 
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
 
   @@index([productId, size])
   @@index([sku])
@@ -479,6 +487,146 @@ model WishlistItem {
   @@unique([userId, productId])
   @@index([userId, createdAt])
   @@index([productId])
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum InventoryMovementType {
+  RESERVATION
+  RELEASE
+  FULFILLMENT
+  ADJUSTMENT
+  RETURN
+}
+
+model UserAddress {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @db.Uuid
+  label         String   @default("Home") @db.VarChar(60)
+  recipientName String   @db.VarChar(120)
+  phoneNumber   String   @db.VarChar(30)
+  streetAddress String   @db.VarChar(300)
+  city          String   @db.VarChar(100)
+  province      String   @db.VarChar(100)
+  postalCode    String   @db.VarChar(20)
+  country       String   @default("ID") @db.Char(2)
+  isDefault     Boolean  @default(false)
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId, isDefault])
+}
+
+model Cart {
+  id        String     @id @default(uuid()) @db.Uuid
+  userId    String     @unique @db.Uuid
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id        String         @id @default(uuid()) @db.Uuid
+  cartId    String         @db.Uuid
+  productId String         @db.Uuid
+  variantId String         @db.Uuid
+  quantity  Int            @default(1)
+
+  cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([cartId, variantId])
+  @@index([cartId])
+  @@index([productId])
+  @@index([variantId])
+}
+
+model Order {
+  id                      String              @id @default(uuid()) @db.Uuid
+  orderNumber             String              @unique @db.VarChar(40)
+  userId                  String              @db.Uuid
+  status                  OrderStatus         @default(PENDING_PAYMENT)
+  currency                String              @default("IDR") @db.Char(3)
+  subtotal                Decimal             @db.Decimal(12, 2)
+  shippingFee             Decimal             @db.Decimal(12, 2)
+  discountAmount          Decimal             @default(0) @db.Decimal(12, 2)
+  totalAmount             Decimal             @db.Decimal(12, 2)
+  shippingAddressSnapshot  Json
+  shippingProvider        String              @db.VarChar(60)
+  shippingService         String              @db.VarChar(60)
+  notes                   String?             @db.Text
+
+  user                    User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items                   OrderItem[]
+  inventoryMovements      InventoryMovement[]
+
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+
+  @@index([userId, status])
+  @@index([userId, createdAt])
+  @@index([orderNumber])
+}
+
+model OrderItem {
+  id                   String         @id @default(uuid()) @db.Uuid
+  orderId              String         @db.Uuid
+  productId            String         @db.Uuid
+  variantId            String         @db.Uuid
+  productNameSnapshot  String         @db.VarChar(200)
+  productSlugSnapshot  String         @db.VarChar(220)
+  variantSkuSnapshot   String         @db.VarChar(100)
+  variantSizeSnapshot  String         @db.VarChar(40)
+  variantColorSnapshot String?        @db.VarChar(80)
+  unitPrice            Decimal        @db.Decimal(12, 2)
+  quantity             Int
+  subtotal             Decimal        @db.Decimal(12, 2)
+  imageUrlSnapshot     String?        @db.VarChar(512)
+
+  order                Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product              Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant              ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  createdAt            DateTime       @default(now())
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([variantId])
+}
+
+model InventoryMovement {
+  id        String                @id @default(uuid()) @db.Uuid
+  variantId String                @db.Uuid
+  orderId   String?               @db.Uuid
+  type      InventoryMovementType
+  quantity  Int
+  reason    String?               @db.VarChar(200)
+
+  variant   ProductVariant        @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  order     Order?                @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime              @default(now())
+
+  @@index([variantId, type])
+  @@index([orderId])
 }
 
 

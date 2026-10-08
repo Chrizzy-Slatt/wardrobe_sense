@@ -13,6 +13,10 @@ import { WardrobeModule } from './wardrobe/wardrobe.module.js';
 import { AiModule } from './ai/ai.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { WishlistModule } from './wishlist/wishlist.module.js';
+import { AddressesModule } from './addresses/addresses.module.js';
+import { CartModule } from './cart/cart.module.js';
+import { CheckoutModule } from './checkout/checkout.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 
 @Module({
   imports: [
@@ -29,6 +33,10 @@ import { WishlistModule } from './wishlist/wishlist.module.js';
     AiModule,
     CatalogModule,
     WishlistModule,
+    AddressesModule,
+    CartModule,
+    CheckoutModule,
+    OrdersModule,
   ],
 })
 export class AppModule {}

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/design.dart';
+
 class ConfirmDialog {
   static Future<bool> show(
     BuildContext context, {
@@ -9,53 +11,82 @@ class ConfirmDialog {
     String cancelLabel = 'Cancel',
     bool isDestructive = false,
   }) async {
-    final result = await showDialog<bool>(
+    final result = await showGeneralDialog<bool>(
       context: context,
-      builder: (BuildContext context) {
-        final theme = Theme.of(context);
-        final colorScheme = theme.colorScheme;
-        
-        return AlertDialog(
-          backgroundColor: colorScheme.surface,
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Text(
-            title,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          content: message != null
-              ? Text(
-                  message,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+      barrierDismissible: true,
+      barrierLabel: 'Dismiss',
+      barrierColor: Colors.black.withValues(alpha: 0.72),
+      transitionDuration: AppMotion.base,
+      pageBuilder: (context, _, _) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Material(
+              color: Colors.transparent,
+              child: GlassSurface(
+                radius: 32,
+                tint: const Color(0xE6181819),
+                padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 380),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      MonoLabel(
+                        isDestructive ? 'Confirm action' : 'Please confirm',
+                        color: isDestructive
+                            ? AppColors.danger
+                            : AppColors.acid,
+                      ),
+                      const SizedBox(height: 14),
+                      Text(title, style: AppType.display(32)),
+                      if (message != null) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          message,
+                          style: AppType.body(14, color: AppColors.boneDim),
+                        ),
+                      ],
+                      const SizedBox(height: 28),
+                      AppButton(
+                        label: confirmLabel,
+                        showArrow: false,
+                        onPressed: () => Navigator.of(context).pop(true),
+                        variant: isDestructive
+                            ? AppButtonVariant.outline
+                            : AppButtonVariant.filled,
+                      ),
+                      const SizedBox(height: 8),
+                      AppButton(
+                        label: cancelLabel,
+                        showArrow: false,
+                        variant: AppButtonVariant.ghost,
+                        onPressed: () => Navigator.of(context).pop(false),
+                      ),
+                    ],
                   ),
-                )
-              : null,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              style: TextButton.styleFrom(
-                foregroundColor: colorScheme.onSurfaceVariant,
+                ),
               ),
-              child: Text(cancelLabel),
             ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: TextButton.styleFrom(
-                foregroundColor: isDestructive ? colorScheme.error : colorScheme.onSurface,
-                textStyle: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              child: Text(confirmLabel),
-            ),
-          ],
+          ),
+        );
+      },
+      transitionBuilder: (context, animation, _, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: AppMotion.expoOut,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.92, end: 1).animate(curved),
+            child: child,
+          ),
         );
       },
     );
-    
+
     return result ?? false;
   }
 }

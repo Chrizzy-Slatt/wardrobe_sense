@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/network/image_url_resolver.dart';
+import '../../../../design/design.dart';
 import '../../../../shared/widgets/dialogs/confirm_dialog.dart';
 import '../../../../shared/widgets/feedback/empty_state.dart';
 import '../../../../shared/widgets/feedback/loading_state.dart';
@@ -12,25 +14,44 @@ class SavedOutfitsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final savedState = ref.watch(savedOutfitsProvider);
     final notifier = ref.read(savedOutfitsProvider.notifier);
 
     return Scaffold(
+      backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
-        title: const Text('Saved Looks'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: GlassIconButton(
+          icon: Icons.arrow_back,
+          tooltip: 'Back',
+          size: 40,
+          onPressed: () => context.pop(),
+        ),
+        title: Text(
+          'Saved Looks',
+          style: AppType.display(
+            24,
+            color: AppColors.bone,
+          ),
+        ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
+          GlassIconButton(
+            icon: Icons.refresh,
+            tooltip: 'Refresh',
+            size: 40,
             onPressed: () => notifier.refresh(),
           ),
+          const SizedBox(width: 14),
         ],
       ),
       body: savedState.when(
         loading: () => const LoadingState(message: 'Loading saved looks...'),
         error: (err, _) => Center(
-          child: Text('Failed to load looks: $err'),
+          child: Text(
+            'Failed to load looks: $err',
+            style: AppType.body(13, color: AppColors.danger),
+          ),
         ),
         data: (outfits) {
           if (outfits.isEmpty) {
@@ -43,21 +64,17 @@ class SavedOutfitsScreen extends ConsumerWidget {
 
           return ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            physics: const BouncingScrollPhysics(),
             itemCount: outfits.length,
             separatorBuilder: (_, _) => const SizedBox(height: 16),
             itemBuilder: (context, index) {
               final outfit = outfits[index];
 
-              return Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest
-                      .withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.25),
-                  ),
-                ),
+              return GlassSurface(
+                radius: 20,
+                blur: 16,
+                borderColor: AppColors.hairline,
+                padding: const EdgeInsets.all(18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -67,33 +84,38 @@ class SavedOutfitsScreen extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             outfit.name ?? 'Custom Look',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
+                            style: AppType.body(
+                              16,
+                              weight: FontWeight.w700,
+                              color: AppColors.bone,
                             ),
                           ),
                         ),
-                        IconButton(
-                          icon: Icon(
+                        Pressable(
+                          onTap: () {
+                            notifier.toggleFavorite(
+                              outfit.id,
+                              !outfit.isFavorite,
+                            );
+                          },
+                          child: Icon(
                             outfit.isFavorite
                                 ? Icons.bookmark
                                 : Icons.bookmark_border,
                             color: outfit.isFavorite
-                                ? colorScheme.onSurface
-                                : colorScheme.onSurface.withValues(alpha: 0.5),
+                                ? AppColors.acid
+                                : AppColors.muted,
+                            size: 22,
                           ),
-                          onPressed: () {
-                            notifier.toggleFavorite(
-                                outfit.id, !outfit.isFavorite);
-                          },
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () async {
+                        const SizedBox(width: 12),
+                        Pressable(
+                          onTap: () async {
                             final confirmed = await ConfirmDialog.show(
                               context,
                               title: 'Delete Saved Look',
                               message:
-                                  'Are you sure you want to remove this look from your saved collection?',
+                                   'Are you sure you want to remove this look from your saved collection?',
                               confirmLabel: 'Delete',
                               isDestructive: true,
                             );
@@ -101,38 +123,42 @@ class SavedOutfitsScreen extends ConsumerWidget {
                               await notifier.deleteOutfit(outfit.id);
                             }
                           },
+                          child: const Icon(
+                            Icons.delete_outline,
+                            color: AppColors.muted,
+                            size: 20,
+                          ),
                         ),
                       ],
                     ),
                     if (outfit.explanation != null) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Text(
                         outfit.explanation!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurface.withValues(alpha: 0.7),
+                        style: AppType.body(
+                          13,
+                          color: AppColors.boneDim,
                         ),
                       ),
                     ],
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     // Horizontal Garment Thumbnails
                     SizedBox(
-                      height: 52,
+                      height: 58,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
                         itemCount: outfit.items.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 8),
+                        separatorBuilder: (_, _) => const SizedBox(width: 10),
                         itemBuilder: (context, iIndex) {
                           final item = outfit.items[iIndex];
                           return Container(
-                            width: 52,
-                            height: 52,
+                            width: 58,
+                            height: 58,
                             decoration: BoxDecoration(
-                              color: colorScheme.surface,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: colorScheme.outlineVariant
-                                    .withValues(alpha: 0.2),
-                              ),
+                              color: AppColors.overlay,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: AppColors.hairline),
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: resolveImageUrl(item.imageUrl) != null
@@ -143,11 +169,10 @@ class SavedOutfitsScreen extends ConsumerWidget {
                                       return Center(
                                         child: Text(
                                           item.slot.substring(0, 1),
-                                          style: theme.textTheme.labelMedium
-                                              ?.copyWith(
-                                            fontWeight: FontWeight.w700,
-                                            color: colorScheme.onSurface
-                                                .withValues(alpha: 0.5),
+                                          style: AppType.label(
+                                            size: 12,
+                                            weight: FontWeight.w700,
+                                            color: AppColors.muted,
                                           ),
                                         ),
                                       );
@@ -156,11 +181,10 @@ class SavedOutfitsScreen extends ConsumerWidget {
                                 : Center(
                                     child: Text(
                                       item.slot.substring(0, 1),
-                                      style: theme.textTheme.labelMedium
-                                          ?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        color: colorScheme.onSurface
-                                            .withValues(alpha: 0.5),
+                                      style: AppType.label(
+                                        size: 12,
+                                        weight: FontWeight.w700,
+                                        color: AppColors.muted,
                                       ),
                                     ),
                                   ),
@@ -168,18 +192,24 @@ class SavedOutfitsScreen extends ConsumerWidget {
                         },
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
                     // Wear stats & Wear Today button
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
                           'Worn ${outfit.wearCount} ${outfit.wearCount == 1 ? 'time' : 'times'}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurface.withValues(alpha: 0.5),
+                          style: AppType.label(
+                            size: 10.5,
+                            color: AppColors.muted,
                           ),
                         ),
-                        FilledButton.tonal(
+                        AppButton(
+                          label: 'Wear Today',
+                          variant: AppButtonVariant.accent,
+                          expand: false,
+                          height: 40,
+                          showArrow: false,
                           onPressed: () async {
                             await notifier.recordWear(outfit.id);
                             if (context.mounted) {
@@ -191,7 +221,6 @@ class SavedOutfitsScreen extends ConsumerWidget {
                               );
                             }
                           },
-                          child: const Text('Wear Today'),
                         ),
                       ],
                     ),

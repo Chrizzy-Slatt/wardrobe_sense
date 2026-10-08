@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../design/design.dart';
 import '../providers/shop_providers.dart';
 
 class CategoryChipBar extends ConsumerWidget {
@@ -8,8 +9,6 @@ class CategoryChipBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final categoriesAsync = ref.watch(categoriesProvider);
     final currentCategory = ref.watch(productFilterProvider).category;
 
@@ -18,10 +17,11 @@ class CategoryChipBar extends ConsumerWidget {
         if (categories.isEmpty) return const SizedBox.shrink();
 
         return SizedBox(
-          height: 38,
+          height: 40,
           child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
             itemCount: categories.length + 1,
             separatorBuilder: (context, index) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
@@ -33,28 +33,10 @@ class CategoryChipBar extends ConsumerWidget {
 
               final label = isAll ? 'All' : cat!.name;
 
-              return FilterChip(
-                label: Text(label),
+              return AppChip(
+                label: label,
                 selected: isSelected,
-                showCheckmark: false,
-                labelStyle: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected
-                      ? colorScheme.onPrimary
-                      : colorScheme.onSurface,
-                ),
-                backgroundColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                selectedColor: colorScheme.primary,
-                side: BorderSide(
-                  color: isSelected
-                      ? colorScheme.primary
-                      : colorScheme.outlineVariant.withValues(alpha: 0.3),
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
-                onSelected: (_) {
+                onTap: () {
                   ref
                       .read(productFilterProvider.notifier)
                       .setCategory(cat?.slug);
@@ -64,7 +46,7 @@ class CategoryChipBar extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const SizedBox(height: 38),
+      loading: () => const SizedBox(height: 40),
       error: (_, _) => const SizedBox.shrink(),
     );
   }

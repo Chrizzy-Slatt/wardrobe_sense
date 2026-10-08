@@ -92,7 +92,11 @@ class ProductFilterNotifier extends Notifier<ProductFilterState> {
   ProductFilterState build() => const ProductFilterState();
 
   void setCategory(String? category) {
-    if (state.category == category) {
+    if (category == null ||
+        category.trim().isEmpty ||
+        category.toLowerCase() == 'all') {
+      state = state.copyWith(clearCategory: true, page: 1);
+    } else if (state.category == category) {
       state = state.copyWith(clearCategory: true, page: 1);
     } else {
       state = state.copyWith(category: category, page: 1);

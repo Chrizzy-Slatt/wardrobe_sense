@@ -196,7 +196,7 @@ export class CatalogService {
         where: { userId, status: 'ACTIVE' },
         include: {
           images: {
-            where: { isPrimary: true },
+            orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
             take: 1,
           },
         },
@@ -217,16 +217,24 @@ export class CatalogService {
     // Fetch the specific paired owned items with image info
     const pairedItems = wardrobeItems
       .filter((it) => compatibility.pairedItemIds.includes(it.id))
-      .map((it) => ({
-        id: it.id,
-        name: it.name,
-        category: it.category,
-        subcategory: it.subcategory,
-        primaryColor: it.primaryColor,
-        imageUrl: it.images[0]?.objectKey
-          ? `/api/v1/storage/${it.images[0].objectKey}`
-          : null,
-      }));
+      .map((it) => {
+        const rawKey = it.images[0]?.objectKey;
+        let imageUrl: string | null = null;
+        if (rawKey) {
+          imageUrl =
+            rawKey.startsWith('http://') || rawKey.startsWith('https://')
+              ? rawKey
+              : `/uploads/${rawKey.replace(/^\/+/, '')}`;
+        }
+        return {
+          id: it.id,
+          name: it.name,
+          category: it.category,
+          subcategory: it.subcategory,
+          primaryColor: it.primaryColor,
+          imageUrl,
+        };
+      });
 
     return {
       ...compatibility,

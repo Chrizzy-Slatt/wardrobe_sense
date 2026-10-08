@@ -1,14 +1,19 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/l10n_extension.dart';
+import '../../../../core/network/image_url_resolver.dart';
+import '../../../../design/design.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../../shared/widgets/feedback/error_state.dart';
 import '../../../../shared/widgets/feedback/loading_state.dart';
 import '../../data/models/product_compatibility_model.dart';
 import '../../data/models/product_model.dart';
 import '../../data/models/product_variant_model.dart';
+import '../../../cart/presentation/providers/cart_providers.dart';
 import '../providers/shop_providers.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
@@ -37,27 +42,31 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final productAsync = ref.watch(productDetailProvider(widget.idOrSlug));
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        leading: GlassIconButton(
+          icon: Icons.arrow_back,
+          tooltip: context.l10n.backButton,
+          size: 40,
+          onPressed: () => context.pop(),
+        ),
         title: productAsync.maybeWhen(
           data: (p) => Text(
             p.brand?.name.toUpperCase() ?? 'WARDROBE SENSE',
-            style: theme.textTheme.labelMedium?.copyWith(
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w700,
+            style: AppType.label(
+              size: 11,
+              tracking: 1.5,
+              weight: FontWeight.w700,
+              color: AppColors.bone,
             ),
           ),
           orElse: () => const SizedBox.shrink(),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
         ),
         actions: [
           productAsync.maybeWhen(
@@ -68,17 +77,21 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     orElse: () => product.isWishlisted,
                   );
 
-              return IconButton(
-                icon: Icon(
-                  isWishlisted ? Icons.favorite : Icons.favorite_border_outlined,
-                  color: isWishlisted ? Colors.redAccent : colorScheme.onSurface,
+              return Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: GlassIconButton(
+                  icon: isWishlisted
+                      ? Icons.favorite
+                      : Icons.favorite_border_outlined,
+                  active: isWishlisted,
+                  tooltip: context.l10n.wishlistTooltip,
+                  size: 40,
+                  onPressed: () {
+                    ref
+                        .read(wishlistNotifierProvider.notifier)
+                        .toggleWishlist(product);
+                  },
                 ),
-                tooltip: 'Save to Wishlist',
-                onPressed: () {
-                  ref
-                      .read(wishlistNotifierProvider.notifier)
-                      .toggleWishlist(product);
-                },
               );
             },
             orElse: () => const SizedBox.shrink(),
@@ -107,9 +120,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   Widget _buildProductContent(BuildContext context, ProductModel product) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     // Default select first available variant if not set
     if (_selectedVariantId == null && product.variants.isNotEmpty) {
       final firstAvailable = product.variants
@@ -123,6 +133,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         : [product.primaryImageUrl];
 
     return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -130,7 +141,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           Stack(
             children: [
               SizedBox(
-                height: 380,
+                height: 420,
                 width: double.infinity,
                 child: PageView.builder(
                   controller: _imagePageController,
@@ -139,19 +150,23 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     setState(() => _activeImageIndex = index);
                   },
                   itemBuilder: (context, index) {
-                    return CachedNetworkImage(
-                      imageUrl: images[index],
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                        color: colorScheme.surfaceContainerHighest
-                            .withValues(alpha: 0.3),
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        color: colorScheme.surfaceContainerHighest
-                            .withValues(alpha: 0.3),
-                        child: const Icon(
-                          Icons.image_not_supported_outlined,
-                          size: 40,
+                    return Hero(
+                      tag: index == 0
+                          ? 'product-image-${product.id}'
+                          : 'product-image-${product.id}-$index',
+                      child: CachedNetworkImage(
+                        imageUrl: images[index],
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => Container(
+                          color: AppColors.raised,
+                        ),
+                        errorWidget: (context, url, error) => Container(
+                          color: AppColors.raised,
+                          child: const Icon(
+                            Icons.image_not_supported_outlined,
+                            size: 40,
+                            color: AppColors.muted,
+                          ),
                         ),
                       ),
                     );
@@ -162,7 +177,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               // Page Indicator
               if (images.length > 1)
                 Positioned(
-                  bottom: 12,
+                  bottom: 16,
                   left: 0,
                   right: 0,
                   child: Row(
@@ -170,15 +185,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     children: List.generate(images.length, (idx) {
                       final isActive = idx == _activeImageIndex;
                       return AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
+                        duration: AppMotion.fast,
                         margin: const EdgeInsets.symmetric(horizontal: 3),
-                        width: isActive ? 18 : 6,
-                        height: 6,
+                        width: isActive ? 22 : 6,
+                        height: 4,
                         decoration: BoxDecoration(
-                          color: isActive
-                              ? colorScheme.primary
-                              : colorScheme.onSurface.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(3),
+                          color: isActive ? AppColors.acid : AppColors.hairlineStrong,
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       );
                     }),
@@ -196,44 +209,49 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 if (product.brand != null)
                   Text(
                     product.brand!.name.toUpperCase(),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      letterSpacing: 1.5,
-                      fontWeight: FontWeight.w700,
-                      color: colorScheme.onSurfaceVariant,
+                    style: AppType.label(
+                      size: 11,
+                      tracking: 1.5,
+                      weight: FontWeight.w700,
+                      color: AppColors.acid,
                     ),
                   ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
                   product.name,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
+                  style: AppType.display(
+                    32,
+                    color: AppColors.bone,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
 
                 // 3. Price & Discount Badges
                 Row(
                   children: [
                     Expanded(
                       child: Wrap(
-                        spacing: 8,
+                        spacing: 10,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             product.formattedPrice,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: colorScheme.onSurface,
+                            style: AppType.label(
+                              size: 18,
+                              weight: FontWeight.w800,
+                              color: AppColors.bone,
+                              tracking: 0.5,
                             ),
                           ),
                           if (product.formattedCompareAtPrice != null)
                             Text(
                               product.formattedCompareAtPrice!,
-                              style: theme.textTheme.bodyMedium?.copyWith(
+                              style: AppType.label(
+                                size: 14,
+                                color: AppColors.muted,
+                              ).copyWith(
                                 decoration: TextDecoration.lineThrough,
-                                color: colorScheme.onSurfaceVariant
-                                    .withValues(alpha: 0.6),
+                                decorationColor: AppColors.muted,
                               ),
                             ),
                         ],
@@ -243,20 +261,23 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     if (product.rating > 0)
                       Row(
                         children: [
-                          const Icon(Icons.star, size: 16, color: Colors.amber),
+                          const Icon(Icons.star, size: 15, color: AppColors.acid),
                           const SizedBox(width: 4),
                           Text(
                             product.rating.toStringAsFixed(1),
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
+                            style: AppType.label(
+                              size: 12,
+                              weight: FontWeight.w700,
+                              color: AppColors.bone,
                             ),
                           ),
                           if (product.reviewCount > 0) ...[
                             const SizedBox(width: 2),
                             Text(
                               ' (${product.reviewCount})',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
+                              style: AppType.label(
+                                size: 11,
+                                color: AppColors.muted,
                               ),
                             ),
                           ],
@@ -264,19 +285,20 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
                 // 4. Variant / Size Selector
                 if (product.variants.isNotEmpty) ...[
                   Text(
                     'SELECT SIZE',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                      color: colorScheme.onSurfaceVariant,
+                    style: AppType.label(
+                      size: 10.5,
+                      weight: FontWeight.w700,
+                      tracking: 1.5,
+                      color: AppColors.muted,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Wrap(
                     spacing: 10,
                     runSpacing: 10,
@@ -285,30 +307,19 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       final isOutOfStock =
                           !v.isAvailable || v.inventoryQuantity <= 0;
 
-                      return ChoiceChip(
-                        label: Text(v.size),
+                      return AppChip(
+                        label: v.size,
                         selected: isSelected,
-                        onSelected: isOutOfStock
+                        onTap: isOutOfStock
                             ? null
-                            : (selected) {
-                                if (selected) {
-                                  setState(() => _selectedVariantId = v.id);
-                                }
+                            : () {
+                                setState(() => _selectedVariantId = v.id);
                               },
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          side: BorderSide(
-                            color: isSelected
-                                ? colorScheme.primary
-                                : colorScheme.outlineVariant
-                                    .withValues(alpha: 0.6),
-                          ),
-                        ),
                       );
                     }).toList(),
                   ),
                   _buildStockHint(product),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 28),
                 ],
 
                 // 5. Wardrobe Compatibility Engine Breakdown
@@ -318,21 +329,23 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 // 6. Product Description & Specifications
                 Text(
                   'ABOUT THIS PIECE',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                    color: colorScheme.onSurfaceVariant,
+                  style: AppType.label(
+                    size: 10.5,
+                    weight: FontWeight.w700,
+                    tracking: 1.5,
+                    color: AppColors.muted,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 Text(
                   product.description,
-                  style: theme.textTheme.bodyMedium?.copyWith(
+                  style: AppType.body(
+                    14,
                     height: 1.6,
-                    color: colorScheme.onSurface.withValues(alpha: 0.85),
+                    color: AppColors.boneDim,
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 20),
 
                 _buildSpecsGrid(context, product),
                 const SizedBox(height: 40),
@@ -353,17 +366,17 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     if (selectedVariant.inventoryQuantity <= 3 &&
         selectedVariant.inventoryQuantity > 0) {
       return Padding(
-        padding: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.only(top: 10),
         child: Row(
           children: [
-            const Icon(Icons.flash_on, size: 14, color: Colors.amber),
+            const Icon(Icons.flash_on, size: 14, color: AppColors.acid),
             const SizedBox(width: 4),
             Text(
               'Only ${selectedVariant.inventoryQuantity} left in stock — order soon',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.amber.shade900,
+              style: AppType.label(
+                size: 11,
+                weight: FontWeight.w600,
+                color: AppColors.acid,
               ),
             ),
           ],
@@ -376,33 +389,29 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   Widget _buildWardrobeCompatibilitySection(
       BuildContext context, ProductModel product) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final compatAsync = ref.watch(productCompatibilityProvider(product.id));
 
     return compatAsync.when(
       data: (compat) => _buildCompatibilityCard(context, product, compat),
-      loading: () => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-          ),
-        ),
+      loading: () => GlassSurface(
+        radius: 20,
+        blur: 16,
+        padding: const EdgeInsets.all(24),
         child: const Center(
           child: Column(
             children: [
               SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.acid,
+                ),
               ),
-              SizedBox(height: 10),
+              SizedBox(height: 12),
               Text(
                 'Analyzing compatibility with your wardrobe...',
-                style: TextStyle(fontSize: 13),
+                style: TextStyle(fontSize: 13, color: AppColors.boneDim),
               ),
             ],
           ),
@@ -414,22 +423,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   Widget _buildCompatibilityCard(BuildContext context, ProductModel product,
       ProductCompatibilityModel compat) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    final scoreColor = compat.overallScore >= 80
-        ? Colors.green.shade700
-        : (compat.overallScore >= 60 ? Colors.blue.shade700 : colorScheme.onSurface);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-        ),
-      ),
-      padding: const EdgeInsets.all(18),
+    return GlassSurface(
+      radius: 20,
+      blur: 20,
+      borderColor: AppColors.hairlineStrong,
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -442,16 +440,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   children: [
                     const Icon(
                       Icons.auto_awesome,
-                      size: 18,
-                      color: Colors.amber,
+                      size: 16,
+                      color: AppColors.acid,
                     ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
                         'WARDROBE COMPATIBILITY',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.0,
+                        style: AppType.label(
+                          size: 11,
+                          weight: FontWeight.w800,
+                          tracking: 1.0,
+                          color: AppColors.bone,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -464,92 +464,97 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: scoreColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.acid,
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   '${compat.overallScore}% MATCH',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: scoreColor,
-                    letterSpacing: 0.5,
+                  style: AppType.label(
+                    size: 10,
+                    weight: FontWeight.w800,
+                    color: AppColors.voidBlack,
+                    tracking: 0.5,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
           // Natural Language Rationale
           Text(
             compat.explanation,
-            style: theme.textTheme.bodyMedium?.copyWith(
+            style: AppType.body(
+              13.5,
               height: 1.5,
-              fontWeight: FontWeight.w500,
+              weight: FontWeight.w500,
+              color: AppColors.bone,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
 
           // Wardrobe Gap Recommendation Pill (if applicable)
           if (compat.gapRecommendation != null) ...[
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.green.withValues(alpha: 0.1),
+                color: const Color(0x1AD2FF4D),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: Colors.green.withValues(alpha: 0.25),
+                  color: const Color(0x40D2FF4D),
                 ),
               ),
               child: Row(
                 children: [
                   const Icon(Icons.check_circle_outline,
-                      size: 16, color: Colors.green),
+                      size: 16, color: AppColors.acid),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Fills Gap: ${compat.gapRecommendation!}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.green.shade800,
+                      style: AppType.body(
+                        12,
+                        weight: FontWeight.w600,
+                        color: AppColors.bone,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
           ],
 
           // Duplicate Penalty Warning (if applicable)
           if (compat.duplicatePenalty > 0) ...[
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.amber.withValues(alpha: 0.1),
+                color: const Color(0x26FF5555),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: Colors.amber.withValues(alpha: 0.3),
+                  color: const Color(0x4DFF5555),
                 ),
               ),
               child: Row(
                 children: [
                   const Icon(Icons.info_outline,
-                      size: 16, color: Colors.amber),
+                      size: 16, color: AppColors.danger),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Duplicate Silhouette: You already own several similar ${product.primaryColor.toLowerCase()} items (-${compat.duplicatePenalty}%)',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.amber.shade900,
+                      style: AppType.body(
+                        12,
+                        weight: FontWeight.w600,
+                        color: AppColors.bone,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
           ],
 
           // 3 Metric Breakdown Bars
@@ -557,7 +562,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             children: [
               Expanded(
                 child: _buildMetricTile(
-                  context,
                   title: 'Color Harmony',
                   score: compat.colorScore,
                 ),
@@ -565,7 +569,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: _buildMetricTile(
-                  context,
                   title: 'Style Fit',
                   score: compat.styleScore,
                 ),
@@ -573,7 +576,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: _buildMetricTile(
-                  context,
                   title: 'Occasion',
                   score: compat.occasionScore,
                 ),
@@ -583,35 +585,34 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
           // Pairs With Your Owned Items Horizontal Rail
           if (compat.pairedItems.isNotEmpty) ...[
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             Text(
               'PAIRS SEAMLESSLY WITH YOUR CLOSET',
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.0,
-                color: colorScheme.onSurfaceVariant,
+              style: AppType.label(
+                size: 10,
+                weight: FontWeight.w700,
+                tracking: 1.0,
+                color: AppColors.muted,
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             SizedBox(
-              height: 110,
+              height: 116,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
                 itemCount: compat.pairedItems.length,
                 separatorBuilder: (context, index) => const SizedBox(width: 10),
                 itemBuilder: (context, index) {
                   final owned = compat.pairedItems[index];
-                  return GestureDetector(
+                  return Pressable(
                     onTap: () => context.push('/wardrobe/${owned.id}'),
                     child: Container(
-                      width: 90,
+                      width: 92,
                       decoration: BoxDecoration(
-                        color: colorScheme.surface,
+                        color: AppColors.overlay,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: colorScheme.outlineVariant
-                              .withValues(alpha: 0.4),
-                        ),
+                        border: Border.all(color: AppColors.hairline),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -621,22 +622,35 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               borderRadius: const BorderRadius.vertical(
                                 top: Radius.circular(11),
                               ),
-                              child: owned.imageUrl != null
+                              child: resolveImageUrl(owned.imageUrl) != null
                                   ? CachedNetworkImage(
-                                      imageUrl: owned.imageUrl!,
+                                      imageUrl:
+                                          resolveImageUrl(owned.imageUrl)!,
                                       fit: BoxFit.cover,
                                       width: double.infinity,
+                                      placeholder: (_, _) => Container(
+                                        color: AppColors.raised,
+                                        child: const Center(
+                                          child: Icon(
+                                            Icons.checkroom_outlined,
+                                            size: 20,
+                                            color: AppColors.faint,
+                                          ),
+                                        ),
+                                      ),
                                       errorWidget: (_, _, _) => const Icon(
                                         Icons.checkroom_outlined,
                                         size: 24,
+                                        color: AppColors.muted,
                                       ),
                                     )
                                   : Container(
-                                      color: colorScheme.surfaceContainerHighest,
+                                      color: AppColors.raised,
                                       child: const Center(
                                         child: Icon(
                                           Icons.checkroom_outlined,
                                           size: 24,
+                                          color: AppColors.muted,
                                         ),
                                       ),
                                     ),
@@ -644,17 +658,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 4,
-                              vertical: 4,
+                              horizontal: 6,
+                              vertical: 5,
                             ),
                             child: Text(
                               owned.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.center,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
+                              style: AppType.label(
+                                size: 9.5,
+                                weight: FontWeight.w600,
+                                color: AppColors.bone,
                               ),
                             ),
                           ),
@@ -671,34 +686,33 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     );
   }
 
-  Widget _buildMetricTile(
-    BuildContext context, {
+  Widget _buildMetricTile({
     required String title,
     required int score,
   }) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
       decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
+        color: AppColors.overlay,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.hairline),
       ),
       child: Column(
         children: [
           Text(
             '$score%',
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
+            style: AppType.label(
+              size: 14,
+              weight: FontWeight.w800,
+              color: AppColors.bone,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 3),
           Text(
             title,
-            style: theme.textTheme.labelSmall?.copyWith(
-              fontSize: 10,
-              color: colorScheme.onSurfaceVariant,
+            style: AppType.label(
+              size: 9.5,
+              color: AppColors.muted,
             ),
             textAlign: TextAlign.center,
           ),
@@ -708,9 +722,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   Widget _buildSpecsGrid(BuildContext context, ProductModel product) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     final specs = <MapEntry<String, String>>[
       MapEntry('Category', product.wardrobeCategory),
       if (product.subcategory != null)
@@ -724,25 +735,24 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         MapEntry('Occasions', product.occasions.join(', ')),
     ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      padding: const EdgeInsets.all(16),
+    return GlassSurface(
+      radius: 16,
+      blur: 16,
+      padding: const EdgeInsets.all(18),
       child: Column(
         children: specs.map((entry) {
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: 7),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   entry.key,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
+                  style: AppType.body(
+                    12.5,
+                    color: AppColors.muted,
+                    weight: FontWeight.w500,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -750,8 +760,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   child: Text(
                     entry.value,
                     textAlign: TextAlign.right,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                    style: AppType.body(
+                      12.5,
+                      weight: FontWeight.w700,
+                      color: AppColors.bone,
                     ),
                   ),
                 ),
@@ -764,9 +776,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   }
 
   Widget _buildBottomActionBar(BuildContext context, ProductModel product) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     ProductVariantModel? selectedVariant;
     if (_selectedVariantId != null && product.variants.isNotEmpty) {
       selectedVariant = product.variants
@@ -774,17 +783,15 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           .firstOrNull;
     }
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 10,
-            offset: const Offset(0, -4),
-          ),
-        ],
+    return GlassSurface(
+      radius: 0,
+      blur: 24,
+      borderColor: AppColors.hairlineStrong,
+      padding: EdgeInsets.fromLTRB(
+        20,
+        14,
+        20,
+        MediaQuery.paddingOf(context).bottom + 14,
       ),
       child: Row(
         children: [
@@ -794,37 +801,73 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             children: [
               Text(
                 'TOTAL',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  letterSpacing: 1.0,
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
+                style: AppType.label(
+                  size: 9.5,
+                  tracking: 1.2,
+                  color: AppColors.muted,
+                  weight: FontWeight.w700,
                 ),
               ),
+              const SizedBox(height: 2),
               Text(
                 product.formattedPrice,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
+                style: AppType.label(
+                  size: 16,
+                  weight: FontWeight.w800,
+                  color: AppColors.bone,
                 ),
               ),
             ],
           ),
-          const SizedBox(width: 20),
+          const SizedBox(width: 24),
           Expanded(
             child: PrimaryButton(
-              label: 'Add to Bag',
+              label: context.l10n.addToBag,
               icon: Icons.shopping_bag_outlined,
-              onPressed: () {
-                final sizeLabel = selectedVariant != null
-                    ? ' (Size ${selectedVariant.size})'
-                    : '';
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Added "${product.name}"$sizeLabel to bag.',
-                    ),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
+              onPressed: () async {
+                HapticFeedback.mediumImpact();
+                final variant =
+                    selectedVariant ?? product.variants.firstOrNull;
+                if (variant == null) {
+                  EditorialToast.show(
+                    context,
+                    isError: true,
+                    title: 'Select Size',
+                    message: 'Please select an available size.',
+                    icon: Icons.info_outline_rounded,
+                  );
+                  return;
+                }
+
+                try {
+                  await ref.read(cartNotifierProvider.notifier).addItem(
+                        productId: product.id,
+                        variantId: variant.id,
+                        quantity: 1,
+                      );
+
+                  if (context.mounted) {
+                    EditorialToast.show(
+                      context,
+                      title: 'Added to Bag',
+                      message:
+                          'Added "${product.name}" (Size ${variant.size}) to bag.',
+                      icon: Icons.shopping_bag_outlined,
+                      actionLabel: 'VIEW BAG',
+                      onAction: () => context.push('/cart'),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    EditorialToast.show(
+                      context,
+                      isError: true,
+                      title: 'Error',
+                      message: 'Failed to add to bag: $e',
+                      icon: Icons.error_outline_rounded,
+                    );
+                  }
+                }
               },
             ),
           ),

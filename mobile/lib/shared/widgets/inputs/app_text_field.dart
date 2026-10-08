@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/design.dart';
+
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -32,20 +34,15 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: theme.textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: MonoLabel(label, color: AppColors.boneDim),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         TextFormField(
           controller: controller,
           obscureText: obscureText,
@@ -55,47 +52,17 @@ class AppTextField extends StatelessWidget {
           enabled: enabled,
           autofillHints: autofillHints,
           textInputAction: textInputAction,
-          style: theme.textTheme.bodyLarge,
+          cursorColor: AppColors.acid,
+          style: AppType.body(16),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: theme.textTheme.bodyLarge?.copyWith(
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
-            ),
             prefixIcon: prefixIcon != null
-                ? Icon(prefixIcon, color: colorScheme.onSurfaceVariant)
+                ? Icon(prefixIcon, color: AppColors.muted, size: 20)
                 : null,
             suffixIcon: suffixIcon,
-            filled: true,
-            fillColor: colorScheme.surface,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 16,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.2),
-              ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.2),
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colorScheme.onSurface),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: colorScheme.error),
-            ),
             disabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.1),
-              ),
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: AppColors.hairline),
             ),
           ),
         ),

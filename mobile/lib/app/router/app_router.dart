@@ -17,6 +17,10 @@ import '../../features/shop/presentation/screens/wishlist_screen.dart';
 import '../../features/stylist/presentation/screens/saved_outfits_screen.dart';
 import '../../features/stylist/presentation/screens/stylist_chat_screen.dart';
 import '../../features/stylist/presentation/screens/stylist_screen.dart';
+import '../../features/cart/presentation/screens/cart_screen.dart';
+import '../../features/checkout/data/models/order_model.dart';
+import '../../features/checkout/presentation/screens/checkout_screen.dart';
+import '../../features/checkout/presentation/screens/order_confirmation_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_add_item_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_item_detail_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_screen.dart';
@@ -68,8 +72,9 @@ class _RouterAuthNotifier extends ChangeNotifier {
         return isGoingToOnboarding ? null : '/onboarding';
       }
 
-      // If user is onboarded but trying to access auth/splash/onboarding, send to home.
-      if (isGoingToAuth || isGoingToSplash || isGoingToOnboarding) {
+      // If user is onboarded but trying to access auth or splash, send to home.
+      // (Do not redirect /onboarding, so users can re-tune their style preferences from Profile).
+      if (isGoingToAuth || isGoingToSplash) {
         return '/home';
       }
 
@@ -108,6 +113,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/auth/forgot-password',
         builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/cart',
+        builder: (context, state) => const CartScreen(),
+      ),
+      GoRoute(
+        path: '/checkout',
+        builder: (context, state) => const CheckoutScreen(),
+      ),
+      GoRoute(
+        path: '/order-confirmation',
+        builder: (context, state) {
+          final order =
+              state.extra is OrderModel ? state.extra as OrderModel : null;
+          return OrderConfirmationScreen(order: order);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

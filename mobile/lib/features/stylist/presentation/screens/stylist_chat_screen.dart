@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/localization/l10n_extension.dart';
+import '../../../../design/design.dart';
 import '../../../ai/presentation/providers/ai_providers.dart';
 
 class StylistChatScreen extends ConsumerStatefulWidget {
@@ -57,8 +60,6 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final chatState = ref.watch(stylistChatNotifierProvider);
 
     // Auto-scroll on new message
@@ -67,7 +68,16 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
     });
 
     return Scaffold(
+      backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: GlassIconButton(
+          icon: Icons.arrow_back,
+          tooltip: context.l10n.backButton,
+          size: 40,
+          onPressed: () => context.pop(),
+        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -75,55 +85,61 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
               children: [
                 const Icon(
                   Icons.auto_awesome,
-                  size: 15,
-                  color: Colors.amber,
+                  size: 13,
+                  color: AppColors.acid,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   'AI PERSONAL STYLIST',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    letterSpacing: 1.4,
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.onSurface.withValues(alpha: 0.6),
+                  style: AppType.label(
+                    size: 9.5,
+                    tracking: 1.4,
+                    weight: FontWeight.w700,
+                    color: AppColors.acid,
                   ),
                 ),
               ],
             ),
+            const SizedBox(height: 2),
             Text(
-              'Styling Consultation',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+              context.l10n.aiStylistConsultation,
+              style: AppType.display(
+                22,
+                color: AppColors.bone,
               ),
             ),
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_outlined),
+          GlassIconButton(
+            icon: Icons.refresh_outlined,
             tooltip: 'New Consultation',
+            size: 40,
             onPressed: () {
               ref.read(stylistChatNotifierProvider.notifier).clearConversation();
             },
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 14),
         ],
       ),
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             // Messages List
             Expanded(
               child: ListView.builder(
                 controller: _scrollController,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 itemCount: chatState.messages.length + (chatState.isLoading ? 1 : 0),
                 itemBuilder: (context, index) {
                   if (index == chatState.messages.length && chatState.isLoading) {
-                    return _buildTypingIndicator(theme, colorScheme);
+                    return _buildTypingIndicator();
                   }
 
                   final message = chatState.messages[index];
-                  return _buildMessageBubble(context, theme, colorScheme, message);
+                  return _buildMessageBubble(context, message);
                 },
               ),
             ),
@@ -131,22 +147,21 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
             // Error Notice if any
             if (chatState.error != null)
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: colorScheme.errorContainer.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(8),
+                  color: const Color(0x26FF5555),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0x4DFF5555)),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: colorScheme.error),
+                    const Icon(Icons.info_outline, size: 16, color: AppColors.danger),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         chatState.error!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onErrorContainer,
-                        ),
+                        style: AppType.body(12, color: AppColors.bone),
                       ),
                     ),
                   ],
@@ -154,10 +169,10 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
               ),
 
             // Quick Starter Chips
-            _buildQuickPrompts(theme, colorScheme),
+            _buildQuickPrompts(),
 
             // Input Bar
-            _buildInputBar(theme, colorScheme, chatState.isLoading),
+            _buildInputBar(chatState.isLoading),
           ],
         ),
       ),
@@ -166,14 +181,12 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
 
   Widget _buildMessageBubble(
     BuildContext context,
-    ThemeData theme,
-    ColorScheme colorScheme,
     ChatMessage message,
   ) {
     final isUser = message.isUser;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         mainAxisAlignment:
             isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
@@ -181,94 +194,105 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
         children: [
           if (!isUser) ...[
             Container(
-              margin: const EdgeInsets.only(top: 2, right: 8),
-              padding: const EdgeInsets.all(6),
+              margin: const EdgeInsets.only(top: 2, right: 10),
+              width: 32,
+              height: 32,
               decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest,
-                shape: BoxShape.circle,
+                color: AppColors.acid,
+                borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
                 Icons.auto_awesome,
-                size: 14,
-                color: Colors.amber,
+                size: 16,
+                color: AppColors.voidBlack,
               ),
             ),
           ],
           Flexible(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: isUser
-                    ? colorScheme.primary
-                    : colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(16),
-                  topRight: const Radius.circular(16),
-                  bottomLeft: Radius.circular(isUser ? 16 : 4),
-                  bottomRight: Radius.circular(isUser ? 4 : 16),
-                ),
-                border: isUser
-                    ? null
-                    : Border.all(
-                        color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+            child: isUser
+                ? Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+                    decoration: BoxDecoration(
+                      color: AppColors.bone,
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(20),
+                        topRight: Radius.circular(20),
+                        bottomLeft: Radius.circular(20),
+                        bottomRight: Radius.circular(4),
                       ),
-              ),
-              child: Column(
-                crossAxisAlignment:
-                    isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    message.text,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: isUser ? colorScheme.onPrimary : colorScheme.onSurface,
-                      height: 1.45,
+                    ),
+                    child: Text(
+                      message.text,
+                      style: AppType.body(
+                        14,
+                        color: AppColors.voidBlack,
+                        weight: FontWeight.w500,
+                        height: 1.45,
+                      ),
+                    ),
+                  )
+                : GlassSurface(
+                    radius: 20,
+                    blur: 16,
+                    borderColor: AppColors.hairline,
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          message.text,
+                          style: AppType.body(
+                            14,
+                            color: AppColors.bone,
+                            height: 1.5,
+                          ),
+                        ),
+
+                        // Referenced Items or Gaps Chips
+                        if (message.referencedGaps.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: message.referencedGaps.map((gap) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0x1AD2FF4D),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: const Color(0x40D2FF4D),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      Icons.lightbulb_outline,
+                                      size: 12,
+                                      color: AppColors.acid,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      gap,
+                                      style: AppType.label(
+                                        size: 10,
+                                        weight: FontWeight.w600,
+                                        color: AppColors.acid,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-
-                  // Referenced Items or Gaps Chips
-                  if (!isUser && message.referencedGaps.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: message.referencedGaps.map((gap) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.amber.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: Colors.amber.withValues(alpha: 0.4),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.lightbulb_outline,
-                                size: 12,
-                                color: Colors.amber,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                gap,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ],
-                ],
-              ),
-            ),
           ),
           if (isUser) const SizedBox(width: 4),
         ],
@@ -276,48 +300,48 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
     );
   }
 
-  Widget _buildTypingIndicator(ThemeData theme, ColorScheme colorScheme) {
+  Widget _buildTypingIndicator() {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            margin: const EdgeInsets.only(right: 8),
-            padding: const EdgeInsets.all(6),
+            margin: const EdgeInsets.only(right: 10),
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerHighest,
-              shape: BoxShape.circle,
+              color: AppColors.acid,
+              borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.auto_awesome,
-              size: 14,
-              color: Colors.amber,
+              size: 16,
+              color: AppColors.voidBlack,
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(16),
-            ),
+          GlassSurface(
+            radius: 16,
+            blur: 16,
+            borderColor: AppColors.hairline,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(
-                  width: 12,
-                  height: 12,
+                const SizedBox(
+                  width: 14,
+                  height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: colorScheme.primary,
+                    color: AppColors.acid,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Text(
                   'Consulting wardrobe intelligence...',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontStyle: FontStyle.italic,
-                    color: colorScheme.onSurfaceVariant,
+                  style: AppType.body(
+                    13,
+                    color: AppColors.boneDim,
                   ),
                 ),
               ],
@@ -328,94 +352,85 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
     );
   }
 
-  Widget _buildQuickPrompts(ThemeData theme, ColorScheme colorScheme) {
+  Widget _buildQuickPrompts() {
     return SizedBox(
-      height: 38,
+      height: 42,
       child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
         itemCount: _quickPrompts.length,
         separatorBuilder: (context, index) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final prompt = _quickPrompts[index];
-          return ActionChip(
-            label: Text(
-              prompt,
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            side: BorderSide(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-            ),
-            onPressed: () => _sendMessage(prompt),
+          return AppChip(
+            label: prompt,
+            selected: false,
+            onTap: () => _sendMessage(prompt),
           );
         },
       ),
     );
   }
 
-  Widget _buildInputBar(
-    ThemeData theme,
-    ColorScheme colorScheme,
-    bool isLoading,
-  ) {
+  Widget _buildInputBar(bool isLoading) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        border: Border(
-          top: BorderSide(
-            color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        10,
+        20,
+        MediaQuery.paddingOf(context).bottom + 12,
+      ),
+      child: GlassSurface(
+        radius: 28,
+        blur: 24,
+        borderColor: AppColors.hairlineStrong,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 4, 6, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _textController,
+                  focusNode: _focusNode,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.send,
+                  style: AppType.body(14, color: AppColors.bone),
+                  onSubmitted: (_) => _sendMessage(),
+                  decoration: InputDecoration(
+                    hintText: context.l10n.chatInputHint,
+                    hintStyle: AppType.body(
+                      14,
+                      color: AppColors.muted,
+                    ),
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Pressable(
+                onTap: isLoading ? null : () => _sendMessage(),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: isLoading ? AppColors.raised : AppColors.acid,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Icon(
+                      Icons.arrow_upward,
+                      size: 20,
+                      color: isLoading ? AppColors.muted : AppColors.voidBlack,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-                ),
-              ),
-              child: TextField(
-                controller: _textController,
-                focusNode: _focusNode,
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => _sendMessage(),
-                decoration: InputDecoration(
-                  hintText: 'Ask your stylist...',
-                  hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 12,
-                  ),
-                  border: InputBorder.none,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          IconButton.filled(
-            icon: const Icon(Icons.arrow_upward, size: 20),
-            onPressed: isLoading ? null : () => _sendMessage(),
-            style: IconButton.styleFrom(
-              backgroundColor: colorScheme.primary,
-              foregroundColor: colorScheme.onPrimary,
-              padding: const EdgeInsets.all(12),
-            ),
-          ),
-        ],
       ),
     );
   }
