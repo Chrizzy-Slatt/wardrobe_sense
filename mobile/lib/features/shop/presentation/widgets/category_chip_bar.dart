@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../design/design.dart';
@@ -37,9 +38,15 @@ class CategoryChipBar extends ConsumerWidget {
                 label: label,
                 selected: isSelected,
                 onTap: () {
-                  ref
-                      .read(productFilterProvider.notifier)
-                      .setCategory(cat?.slug);
+                  HapticFeedback.selectionClick();
+                  if (isAll) {
+                    ref.read(productFilterProvider.notifier).setCategory(null);
+                    ref.read(productFilterProvider.notifier).setSearch('');
+                  } else {
+                    ref
+                        .read(productFilterProvider.notifier)
+                        .setCategory(cat?.slug);
+                  }
                 },
               );
             },

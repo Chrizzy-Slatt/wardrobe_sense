@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,296 +48,375 @@ class HomeScreen extends ConsumerWidget {
 
     final gapsAsync = ref.watch(wardrobeGapsProvider);
 
+    final topPadding = MediaQuery.paddingOf(context).top;
+
     return Scaffold(
       backgroundColor: AppColors.voidBlack,
       body: Stack(
         children: [
           const Positioned.fill(child: AuroraBackground(opacity: 0.65)),
-          SafeArea(
-            bottom: false,
-            child: RefreshIndicator(
-              color: AppColors.acid,
-              backgroundColor: AppColors.raised,
-              onRefresh: () async {
-                if (userId != null) {
-                  await Future.wait([
-                    ref
-                        .read(wardrobeListControllerProvider(userId).notifier)
-                        .refresh(),
-                    ref.refresh(wardrobeGapsProvider.future),
-                  ]);
-                }
-              },
-              child: CustomScrollView(
-                physics: const BouncingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics(),
+          RefreshIndicator(
+            color: AppColors.acid,
+            backgroundColor: AppColors.raised,
+            edgeOffset: topPadding + 52,
+            onRefresh: () async {
+              if (userId != null) {
+                await Future.wait([
+                  ref
+                      .read(wardrobeListControllerProvider(userId).notifier)
+                      .refresh(),
+                  ref.refresh(wardrobeGapsProvider.future),
+                ]);
+              }
+            },
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
+              slivers: [
+                // Pinned Sticky Editorial Masthead (frosted glass blur & safe-area protected)
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _StickyHomeMastheadDelegate(
+                    topPadding: topPadding,
+                    onNotification: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('No new notifications.'),
+                        ),
+                      );
+                    },
+                    onProfile: () => context.go('/profile'),
+                  ),
                 ),
-                slivers: [
-                  // Luxury Editorial Masthead
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Column(
+
+                // Sculptural Muse & Kinetic ChromeOrb Hero
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'WARDROBE SENSE',
-                                style: AppType.label(
-                                  size: 11.5,
-                                  weight: FontWeight.w800,
-                                  color: AppColors.bone,
-                                  tracking: 2.4,
+                              Reveal(
+                                child: Text(
+                                  _getGreeting(l10n).toUpperCase(),
+                                  style: AppType.label(
+                                    size: 10.5,
+                                    color: AppColors.muted,
+                                    tracking: 2.0,
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'AUTUMN / WINTER 26 · ATELIER',
-                                style: AppType.label(
-                                  size: 9,
-                                  color: AppColors.muted,
-                                  tracking: 1.2,
+                              const SizedBox(height: 4),
+                              Reveal(
+                                delay: const Duration(milliseconds: 100),
+                                child: Text(
+                                  displayName,
+                                  style: AppType.display(
+                                    40,
+                                    italic: true,
+                                    color: AppColors.bone,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ],
                           ),
-                          Row(
-                            children: [
-                              GlassIconButton(
-                                icon: Icons.notifications_none_outlined,
-                                tooltip: 'Notifications',
-                                size: 40,
-                                onPressed: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('No new notifications.'),
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(width: 10),
-                              GlassIconButton(
-                                icon: Icons.person_outline_rounded,
-                                tooltip: 'Profile',
-                                size: 40,
-                                onPressed: () => context.go('/profile'),
-                              ),
-                            ],
+                        ),
+                        const SizedBox(width: 14),
+                        Reveal(
+                          delay: const Duration(milliseconds: 200),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.acid.withValues(
+                                    alpha: 0.18,
+                                  ),
+                                  blurRadius: 28,
+                                  spreadRadius: -4,
+                                ),
+                              ],
+                            ),
+                            child: const ChromeOrb(size: 80),
                           ),
-                        ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Poetic Haute-Couture Marquee
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 24),
+                    child: Marquee(
+                      text:
+                          'TIMELESS ESSENTIALS  ✦  INTENTIONAL SILHOUETTES  ✦  THE MODERN ROTATION  ✦  EFFORTLESS PROPORTIONS  ✦  CURATED DRESSING  ✦  ',
+                      style: AppType.label(
+                        size: 9.5,
+                        color: AppColors.muted,
+                        tracking: 1.8,
                       ),
                     ),
                   ),
+                ),
 
-                  // Sculptural Muse & Kinetic ChromeOrb Hero
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Reveal(
-                                  child: Text(
-                                    _getGreeting(l10n).toUpperCase(),
-                                    style: AppType.label(
-                                      size: 10.5,
-                                      color: AppColors.muted,
-                                      tracking: 2.0,
+                // Today's Look Highlight Card (3D Tilt)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Reveal(
+                      delay: const Duration(milliseconds: 250),
+                      child: _buildTodaysLookCard(context, l10n),
+                    ),
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+
+                // Wardrobe Gap & Intelligence Banner
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Reveal(
+                      delay: const Duration(milliseconds: 300),
+                      child: _buildWardrobeInsightBanner(
+                        context,
+                        totalCount,
+                        gapsAsync,
+                        l10n,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 34)),
+
+                // Digital Wardrobe Header (Editorial Luxury - Mobbin/Dribbble level)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 22,
+                                    height: 22,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.acid
+                                          .withValues(alpha: 0.14),
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color: AppColors.acid
+                                            .withValues(alpha: 0.35),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.checkroom_outlined,
+                                      size: 13,
+                                      color: AppColors.acid,
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 4),
-                                Reveal(
-                                  delay: const Duration(milliseconds: 100),
-                                  child: Text(
-                                    displayName,
-                                    style: AppType.display(
-                                      40,
-                                      italic: true,
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    l10n?.digitalWardrobeTitle.toUpperCase() ??
+                                        'DIGITAL WARDROBE',
+                                    style: AppType.label(
+                                      size: 11,
+                                      weight: FontWeight.w800,
+                                      tracking: 2.0,
                                       color: AppColors.bone,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
+                                ],
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                totalCount == 0
+                                    ? 'Your digital archive is waiting'
+                                    : '$totalCount ${totalCount == 1 ? 'piece' : 'pieces'} indexed in active rotation',
+                                style: AppType.body(
+                                  12,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Pressable(
+                          scale: 0.94,
+                          onTap: () => context.go('/wardrobe'),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: AppColors.hairlineStrong,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  l10n?.viewAll ?? 'View all',
+                                  style: AppType.label(
+                                    size: 10.5,
+                                    weight: FontWeight.w700,
+                                    color: AppColors.acid,
+                                    tracking: 0.4,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                const Icon(
+                                  Icons.arrow_forward_rounded,
+                                  size: 12,
+                                  color: AppColors.acid,
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(width: 14),
-                          Reveal(
-                            delay: const Duration(milliseconds: 200),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.acid.withValues(
-                                      alpha: 0.18,
-                                    ),
-                                    blurRadius: 28,
-                                    spreadRadius: -4,
-                                  ),
-                                ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 16)),
+
+                // Wardrobe Carousel / Empty State (starts flush, zero left gap)
+                SliverToBoxAdapter(
+                  child: _DigitalWardrobeCarousel(
+                    items: items,
+                    userId: userId,
+                    isLoading: wardrobeState?.isLoading ?? false,
+                    l10n: l10n,
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 36)),
+
+                // Quick Actions Section (Editorial Luxury)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: AppColors.acid.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: AppColors.acid.withValues(alpha: 0.35),
+                              width: 0.8,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.bolt_rounded,
+                            size: 14,
+                            color: AppColors.acid,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n?.directAccess.toUpperCase() ??
+                                    'DIRECT ACCESS',
+                                style: AppType.label(
+                                  size: 11,
+                                  weight: FontWeight.w800,
+                                  tracking: 2.0,
+                                  color: AppColors.bone,
+                                ),
                               ),
-                              child: const ChromeOrb(size: 80),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // Poetic Haute-Couture Marquee
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 24),
-                      child: Marquee(
-                        text: 'TIMELESS ESSENTIALS  ✦  INTENTIONAL SILHOUETTES  ✦  THE MODERN ROTATION  ✦  EFFORTLESS PROPORTIONS  ✦  CURATED DRESSING  ✦  ',
-                        style: AppType.label(
-                          size: 9.5,
-                          color: AppColors.muted,
-                          tracking: 1.8,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Today's Look Highlight Card (3D Tilt)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Reveal(
-                        delay: const Duration(milliseconds: 250),
-                        child: _buildTodaysLookCard(context, l10n),
-                      ),
-                    ),
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 24)),
-
-                  // Wardrobe Gap & Intelligence Banner
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Reveal(
-                        delay: const Duration(milliseconds: 300),
-                        child: _buildWardrobeInsightBanner(
-                          context,
-                          totalCount,
-                          gapsAsync,
-                          l10n,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 32)),
-
-                  // Digital Wardrobe Header (Restored 01)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: SectionLabel(
-                        title:
-                            l10n?.digitalWardrobeTitle.toUpperCase() ??
-                            'DIGITAL WARDROBE',
-                        index: '01',
-                        trailing: Pressable(
-                          onTap: () => context.go('/wardrobe'),
-                          child: Text(
-                            '${l10n?.viewAll ?? 'View all'} ($totalCount)',
-                            style: AppType.label(
-                              size: 11,
-                              color: AppColors.acid,
-                              weight: FontWeight.w600,
-                              tracking: 0.5,
-                            ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Atelier workflows & utilities',
+                                style: AppType.body(
+                                  12,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ),
+                ),
 
-                  const SliverToBoxAdapter(child: SizedBox(height: 14)),
+                const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
-                  // Wardrobe Carousel / Empty State
-                  SliverToBoxAdapter(
-                    child: _DigitalWardrobeCarousel(
-                      items: items,
-                      userId: userId,
-                      isLoading: wardrobeState?.isLoading ?? false,
-                      l10n: l10n,
-                    ),
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 32)),
-
-                  // Quick Actions Section (Restored 02)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: SectionLabel(
-                        title: l10n?.directAccess ?? 'DIRECT ACCESS',
-                        index: '02',
-                      ),
-                    ),
-                  ),
-
-                  const SliverToBoxAdapter(child: SizedBox(height: 14)),
-
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _buildActionTile(
-                              context,
-                              index: '01',
-                              icon: Icons.add_a_photo_outlined,
-                              title: l10n?.addGarment ?? 'Add Garment',
-                              subtitle: l10n?.digitizeItem ?? 'Digitize item',
-                              onTap: () =>
-                                  context.push('/wardrobe/add', extra: userId),
-                            ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _buildActionTile(
+                            context,
+                            icon: Icons.add_a_photo_outlined,
+                            title: l10n?.addGarment ?? 'Add Garment',
+                            subtitle: l10n?.digitizeItem ?? 'Digitize item',
+                            onTap: () =>
+                                context.push('/wardrobe/add', extra: userId),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _buildActionTile(
-                              context,
-                              index: '02',
-                              icon: Icons.auto_awesome_outlined,
-                              title: l10n?.askAiStylist ?? 'AI Stylist',
-                              subtitle: l10n?.generateLooks ?? 'Generate looks',
-                              onTap: () => context.go('/stylist'),
-                            ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _buildActionTile(
+                            context,
+                            icon: Icons.auto_awesome_outlined,
+                            title: l10n?.askAiStylist ?? 'AI Stylist',
+                            subtitle: l10n?.generateLooks ?? 'Generate looks',
+                            onTap: () => context.go('/stylist'),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _buildActionTile(
-                              context,
-                              index: '03',
-                              icon: Icons.shopping_bag_outlined,
-                              title: l10n?.shopSense ?? 'Shop Sense',
-                              subtitle: l10n?.complement ?? 'Complement',
-                              onTap: () => context.go('/shop'),
-                            ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _buildActionTile(
+                            context,
+                            icon: Icons.shopping_bag_outlined,
+                            title: l10n?.shopSense ?? 'Shop Sense',
+                            subtitle: l10n?.complement ?? 'Complement',
+                            onTap: () => context.go('/shop'),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
+                ),
 
-                  // Space for floating nav bar
-                  const SliverToBoxAdapter(child: SizedBox(height: 110)),
-                ],
-              ),
+                // Space for floating nav bar with ample breathing room
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 140 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -526,17 +607,19 @@ class HomeScreen extends ConsumerWidget {
 
   Widget _buildActionTile(
     BuildContext context, {
-    required String index,
     required IconData icon,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
   }) {
     return Pressable(
+      scale: 0.95,
+      haptic: true,
       onTap: onTap,
       child: GlassSurface(
         radius: 18,
         blur: 16,
+        borderColor: AppColors.hairlineStrong,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
@@ -545,13 +628,33 @@ class HomeScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(icon, size: 20, color: AppColors.acid),
-                  Text(
-                    index,
-                    style: AppType.label(
-                      size: 9,
-                      color: AppColors.faint,
-                      weight: FontWeight.w700,
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(
+                        color: AppColors.hairline,
+                        width: 0.8,
+                      ),
+                    ),
+                    child: Icon(icon, size: 16, color: AppColors.acid),
+                  ),
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.overlay,
+                      border: Border.all(
+                        color: AppColors.hairline.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.arrow_outward_rounded,
+                      size: 12,
+                      color: AppColors.muted,
                     ),
                   ),
                 ],
@@ -572,7 +675,11 @@ class HomeScreen extends ConsumerWidget {
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppType.label(size: 10, color: AppColors.muted),
+                style: AppType.label(
+                  size: 9.5,
+                  color: AppColors.muted,
+                  tracking: 0.2,
+                ),
               ),
             ],
           ),
@@ -583,7 +690,7 @@ class HomeScreen extends ConsumerWidget {
 
 }
 
-class _DigitalWardrobeCarousel extends StatefulWidget {
+class _DigitalWardrobeCarousel extends StatelessWidget {
   const _DigitalWardrobeCarousel({
     required this.items,
     required this.userId,
@@ -597,93 +704,70 @@ class _DigitalWardrobeCarousel extends StatefulWidget {
   final AppLocalizations? l10n;
 
   @override
-  State<_DigitalWardrobeCarousel> createState() =>
-      _DigitalWardrobeCarouselState();
-}
-
-class _DigitalWardrobeCarouselState extends State<_DigitalWardrobeCarousel> {
-  late final PageController _pageController;
-
-  @override
-  void initState() {
-    super.initState();
-    _pageController = PageController(viewportFraction: 0.62);
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (widget.isLoading && widget.items.isEmpty) {
+    if (isLoading && items.isEmpty) {
       return SizedBox(
-        height: 240,
-        child: PageView.builder(
-          controller: PageController(viewportFraction: 0.62),
-          clipBehavior: Clip.none,
+        height: 236,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
           physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           itemCount: 3,
+          separatorBuilder: (_, _) => const SizedBox(width: 14),
           itemBuilder: (context, index) {
-            return Center(
-              child: SizedBox(
-                height: 226,
+            return SizedBox(
+              width: 175,
+              height: 236,
+              child: GlassSurface(
+                radius: 20,
+                blur: 16,
+                tint: const Color(0x5518181D),
+                borderColor: AppColors.hairline,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: GlassSurface(
-                    radius: 20,
-                    blur: 16,
-                    tint: const Color(0x5518181D),
-                    borderColor: AppColors.hairline,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Container(
-                                width: 60,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  color: AppColors.overlay,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              Container(
-                                width: 24,
-                                height: 20,
-                                decoration: BoxDecoration(
-                                  color: AppColors.overlay,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Spacer(),
                           Container(
-                            width: 120,
-                            height: 12,
+                            width: 60,
+                            height: 20,
                             decoration: BoxDecoration(
                               color: AppColors.overlay,
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          const SizedBox(height: 6),
                           Container(
-                            width: 70,
-                            height: 9,
+                            width: 24,
+                            height: 20,
                             decoration: BoxDecoration(
-                              color: AppColors.raised,
-                              borderRadius: BorderRadius.circular(5),
+                              color: AppColors.overlay,
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                         ],
                       ),
-                    ),
+                      const Spacer(),
+                      Container(
+                        width: 120,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: AppColors.overlay,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        width: 70,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          color: AppColors.raised,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -693,7 +777,7 @@ class _DigitalWardrobeCarouselState extends State<_DigitalWardrobeCarousel> {
       );
     }
 
-    if (widget.items.isEmpty) {
+    if (items.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: GlassSurface(
@@ -719,24 +803,24 @@ class _DigitalWardrobeCarouselState extends State<_DigitalWardrobeCarousel> {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  widget.l10n?.noItemsAddedYet ?? 'No items added yet',
+                  l10n?.noItemsAddedYet ?? 'No items added yet',
                   style: AppType.display(18, color: AppColors.bone),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  widget.l10n?.startDigitizingPrompt ??
+                  l10n?.startDigitizingPrompt ??
                       'Start digitizing your wardrobe to receive smart styling ideas.',
                   textAlign: TextAlign.center,
                   style: AppType.body(12.5, color: AppColors.muted),
                 ),
                 const SizedBox(height: 18),
                 AppButton(
-                  label: widget.l10n?.addFirstGarment ?? 'Add First Garment',
+                  label: l10n?.addFirstGarment ?? 'Add First Garment',
                   icon: Icons.add_rounded,
                   variant: AppButtonVariant.accent,
                   onPressed: () => context.push(
                     '/wardrobe/add',
-                    extra: widget.userId,
+                    extra: userId,
                   ),
                 ),
               ],
@@ -746,78 +830,158 @@ class _DigitalWardrobeCarouselState extends State<_DigitalWardrobeCarousel> {
       );
     }
 
-    final displayItems = widget.items.length > 10
-        ? widget.items.sublist(0, 10)
-        : widget.items;
+    final displayItems =
+        items.length > 10 ? items.sublist(0, 10) : items;
 
     return SizedBox(
-      height: 240,
-      child: PageView.builder(
-        controller: _pageController,
-        clipBehavior: Clip.none,
+      height: 236,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         itemCount: displayItems.length,
-        onPageChanged: (index) {
-          HapticFeedback.selectionClick();
-        },
+        separatorBuilder: (_, _) => const SizedBox(width: 14),
         itemBuilder: (context, index) {
           final item = displayItems[index];
 
-          return AnimatedBuilder(
-            animation: _pageController,
-            builder: (context, child) {
-              double page = 0.0;
-              if (_pageController.position.haveDimensions) {
-                page = _pageController.page ??
-                    _pageController.initialPage.toDouble();
-              } else {
-                page = _pageController.initialPage.toDouble();
-              }
-
-              final diff = index - page;
-              final absDiff = diff.abs().clamp(0.0, 1.5);
-
-              // Dynamic Matrix4 Y-rotation
-              final rotateY = (-diff * 0.22).clamp(-0.4, 0.4);
-
-              // Scaling
-              final scale = (1.0 - absDiff * 0.12).clamp(0.86, 1.0);
-
-              // Depth falloff (opacity)
-              final opacity = (1.0 - absDiff * 0.35).clamp(0.45, 1.0);
-
-              final matrix = Matrix4.identity()
-                ..setEntry(3, 2, 0.0012)
-                ..rotateY(rotateY);
-
-              return Center(
-                child: Opacity(
-                  opacity: opacity,
-                  child: Transform(
-                    alignment: Alignment.center,
-                    transform: matrix,
-                    child: Transform.scale(
-                      scale: scale,
-                      child: child,
-                    ),
-                  ),
-                ),
-              );
-            },
-            child: SizedBox(
-              height: 226,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: _WardrobeCarouselCard(
-                  item: item,
-                  userId: widget.userId,
-                ),
+          return SizedBox(
+            width: 175,
+            height: 236,
+            child: TiltCard(
+              maxAngle: 0.16,
+              borderRadius: BorderRadius.circular(20),
+              child: _WardrobeCarouselCard(
+                item: item,
+                userId: userId,
               ),
             ),
           );
         },
       ),
     );
+  }
+}
+
+class _StickyHomeMastheadDelegate extends SliverPersistentHeaderDelegate {
+  const _StickyHomeMastheadDelegate({
+    required this.topPadding,
+    required this.onNotification,
+    required this.onProfile,
+  });
+
+  final double topPadding;
+  final VoidCallback onNotification;
+  final VoidCallback onProfile;
+
+  @override
+  double get minExtent => topPadding + 52.0;
+
+  @override
+  double get maxExtent => topPadding + 52.0;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final isScrolled = overlapsContent || shrinkOffset > 0;
+
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: isScrolled ? 18.0 : 0.001,
+          sigmaY: isScrolled ? 18.0 : 0.001,
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            color: isScrolled
+                ? AppColors.voidBlack.withValues(alpha: 0.88)
+                : Colors.transparent,
+            border: Border(
+              bottom: BorderSide(
+                color: isScrolled
+                    ? AppColors.hairline.withValues(alpha: 0.45)
+                    : Colors.transparent,
+                width: 0.8,
+              ),
+            ),
+          ),
+          padding: EdgeInsets.only(top: topPadding),
+          alignment: Alignment.center,
+          child: SizedBox(
+            height: 52,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'WARDROBE SENSE',
+                        style: AppType.label(
+                          size: 11,
+                          weight: FontWeight.w800,
+                          color: AppColors.bone,
+                          tracking: 2.2,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.overlay,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: AppColors.hairline),
+                        ),
+                        child: Text(
+                          'ATELIER',
+                          style: AppType.label(
+                            size: 8,
+                            weight: FontWeight.w700,
+                            tracking: 1.2,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GlassIconButton(
+                        icon: Icons.notifications_none_outlined,
+                        tooltip: 'Notifications',
+                        size: 38,
+                        onPressed: onNotification,
+                      ),
+                      const SizedBox(width: 8),
+                      GlassIconButton(
+                        icon: Icons.person_outline_rounded,
+                        tooltip: 'Profile',
+                        size: 38,
+                        onPressed: onProfile,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _StickyHomeMastheadDelegate oldDelegate) {
+    return oldDelegate.topPadding != topPadding;
   }
 }
 
