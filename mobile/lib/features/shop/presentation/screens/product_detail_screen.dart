@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -129,7 +128,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     }
 
     final images = product.images.isNotEmpty
-        ? product.images.map((img) => img.imageUrl).toList()
+        ? product.images
+            .map((img) => resolveImageUrl(img.imageUrl) ?? img.imageUrl)
+            .toList()
         : [product.primaryImageUrl];
 
     return SingleChildScrollView(
@@ -154,13 +155,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       tag: index == 0
                           ? 'product-image-${product.id}'
                           : 'product-image-${product.id}-$index',
-                      child: CachedNetworkImage(
-                        imageUrl: images[index],
+                      child: AppNetworkImage(
+                        rawUrl: images[index],
                         fit: BoxFit.cover,
-                        placeholder: (context, url) => Container(
-                          color: AppColors.raised,
-                        ),
-                        errorWidget: (context, url, error) => Container(
+                        placeholder: Container(
                           color: AppColors.raised,
                           child: const Icon(
                             Icons.image_not_supported_outlined,
@@ -622,38 +620,23 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               borderRadius: const BorderRadius.vertical(
                                 top: Radius.circular(11),
                               ),
-                              child: resolveImageUrl(owned.imageUrl) != null
-                                  ? CachedNetworkImage(
-                                      imageUrl:
-                                          resolveImageUrl(owned.imageUrl)!,
-                                      fit: BoxFit.cover,
-                                      width: double.infinity,
-                                      placeholder: (_, _) => Container(
-                                        color: AppColors.raised,
-                                        child: const Center(
-                                          child: Icon(
-                                            Icons.checkroom_outlined,
-                                            size: 20,
-                                            color: AppColors.faint,
-                                          ),
-                                        ),
-                                      ),
-                                      errorWidget: (_, _, _) => const Icon(
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: AppNetworkImage(
+                                  rawUrl: owned.imageUrl,
+                                  fit: BoxFit.cover,
+                                  placeholder: Container(
+                                    color: AppColors.raised,
+                                    child: const Center(
+                                      child: Icon(
                                         Icons.checkroom_outlined,
                                         size: 24,
                                         color: AppColors.muted,
                                       ),
-                                    )
-                                  : Container(
-                                      color: AppColors.raised,
-                                      child: const Center(
-                                        child: Icon(
-                                          Icons.checkroom_outlined,
-                                          size: 24,
-                                          color: AppColors.muted,
-                                        ),
-                                      ),
                                     ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                           Padding(

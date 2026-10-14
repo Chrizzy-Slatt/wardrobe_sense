@@ -15,6 +15,12 @@ backend/dist/
 backend/coverage/
 backend/.nest/
 backend/.cache/
+*.tsbuildinfo
+
+# Uploads (ignore runtime user uploads, keep seed assets)
+backend/uploads/*
+!backend/uploads/seed/
+!backend/uploads/.gitkeep
 
 # Prisma generated client
 backend/src/generated/prisma/
@@ -51,3 +57,7 @@ yarn-error.log*
 *.temp
 *.swp
 *.swo
+
+# Local developer scripts & utilities
+start_dev.bat
+tools/

@@ -32,9 +32,17 @@ final class DioAiRemoteDataSource implements AiRemoteDataSource {
     required String filePath,
     String? filename,
   }) async {
+    final effectiveName = (filename ?? filePath).toLowerCase();
+    final contentType = effectiveName.endsWith('.png')
+        ? DioMediaType('image', 'png')
+        : effectiveName.endsWith('.webp')
+            ? DioMediaType('image', 'webp')
+            : DioMediaType('image', 'jpeg');
+
     final multipartFile = await MultipartFile.fromFile(
       filePath,
       filename: filename,
+      contentType: contentType,
     );
 
     final formData = FormData.fromMap({

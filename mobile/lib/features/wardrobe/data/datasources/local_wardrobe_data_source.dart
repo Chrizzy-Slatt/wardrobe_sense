@@ -72,6 +72,47 @@ final class DriftLocalWardrobeDataSource
     await _database.transaction(() async {
       for (final item in page.items) {
         await _upsertItemMetadataWithoutTransaction(item);
+        if (item.images.isNotEmpty) {
+          await (_database.delete(
+            _database.wardrobeItemImages,
+          )..where(
+              (table) =>
+                  table.wardrobeItemId.equals(item.id),
+            ))
+              .go();
+
+          await _database.batch((batch) {
+            batch.insertAll(
+              _database.wardrobeItemImages,
+              item.images
+                  .map(
+                    (image) =>
+                        WardrobeItemImagesCompanion.insert(
+                      id: image.id,
+                      wardrobeItemId:
+                          image.wardrobeItemId,
+                      objectKey: image.objectKey,
+                      mimeType: image.mimeType,
+                      byteSize: image.byteSize,
+                      width: image.width,
+                      height: image.height,
+                      checksumSha256: Value(
+                        image.checksumSha256,
+                      ),
+                      isPrimary: Value(
+                        image.isPrimary,
+                      ),
+                      sortOrder: Value(
+                        image.sortOrder,
+                      ),
+                      createdAt: image.createdAt,
+                      updatedAt: image.updatedAt,
+                    ),
+                  )
+                  .toList(growable: false),
+            );
+          });
+        }
       }
     });
   }

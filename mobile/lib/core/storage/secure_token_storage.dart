@@ -22,6 +22,7 @@ final class SecureTokenStorage implements LocalStorage {
   static const String _userIdKey = 'user_id';
   static const String _languageCodeKey = 'user_language_code';
   static const String _hasChosenLanguageKey = 'user_has_chosen_language';
+  static const String _devHostKey = 'dev_custom_host';
 
   @override
   Future<void> initialize() async {
@@ -119,5 +120,16 @@ final class SecureTokenStorage implements LocalStorage {
       key: _hasChosenLanguageKey,
       value: chosen ? 'true' : 'false',
     );
+  }
+
+  Future<String?> getDevHost() {
+    return _storage.read(key: _devHostKey);
+  }
+
+  Future<void> setDevHost(String? host) {
+    if (host == null || host.trim().isEmpty) {
+      return _storage.delete(key: _devHostKey);
+    }
+    return _storage.write(key: _devHostKey, value: host.trim());
   }
 }

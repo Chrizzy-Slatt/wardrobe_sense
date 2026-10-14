@@ -503,14 +503,9 @@ class _HeroGalleryState extends State<_HeroGallery> {
   List<String> get _imageUrls {
     return widget.item.images
         .map((image) {
-          final objectKey = image.objectKey;
-
-          final rawUrl =
-              image.url ??
-              ((objectKey.startsWith('http://') ||
-                      objectKey.startsWith('https://'))
-                  ? objectKey
-                  : null);
+          final rawUrl = (image.url != null && image.url!.trim().isNotEmpty)
+              ? image.url
+              : image.objectKey;
 
           return resolveImageUrl(rawUrl);
         })
@@ -721,40 +716,11 @@ class _PerspectiveImageState extends State<_PerspectiveImage>
         transform: transform,
         child: Hero(
           tag: widget.heroTag,
-          child: Image.network(
-            widget.imageUrl,
+          child: AppNetworkImage(
+            rawUrl: widget.imageUrl,
             fit: BoxFit.cover,
             alignment: widget.alignment,
-            filterQuality: FilterQuality.high,
-            errorBuilder: (_, _, _) {
-              return const _HeroPlaceholder();
-            },
-            loadingBuilder: (context, child, loadingProgress) {
-              if (loadingProgress == null) {
-                return child;
-              }
-
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  const _HeroPlaceholder(),
-                  Center(
-                    child: SizedBox(
-                      height: 26,
-                      width: 26,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        value: loadingProgress.expectedTotalBytes == null
-                            ? null
-                            : loadingProgress.cumulativeBytesLoaded /
-                                  loadingProgress.expectedTotalBytes!,
-                        color: AppColors.acid,
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
+            placeholder: const _HeroPlaceholder(),
           ),
         ),
       ),

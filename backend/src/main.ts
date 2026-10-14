@@ -10,6 +10,7 @@ import fastifyMultipart from '@fastify/multipart';
 import fastifyStatic from '@fastify/static';
 import * as path from 'node:path';
 import { promises as fs } from 'node:fs';
+import * as dgram from 'node:dgram';
 
 import { AppModule } from './app.module.js';
 
@@ -57,6 +58,24 @@ async function bootstrap(): Promise<void> {
   const port = configService.getOrThrow<number>('PORT');
 
   await app.listen(port, '0.0.0.0');
+
+  // Lightweight UDP responder so mobile devices (Wireless Debugging on any Wi-Fi)
+  // can auto-discover the backend's current LAN IP in <15ms without hardcoding IPs.
+  try {
+    const udpServer = dgram.createSocket({ type: 'udp4', reuseAddr: true });
+    udpServer.on('message', (msg, rinfo) => {
+      if (msg.toString().trim() === 'WARDROBE_SENSE_DISCOVER') {
+        const reply = Buffer.from(`WARDROBE_SENSE_OK:${port}`);
+        udpServer.send(reply, rinfo.port, rinfo.address);
+      }
+    });
+    udpServer.on('error', () => {
+      // Ignore UDP bind errors in restricted environments
+    });
+    udpServer.bind(port, '0.0.0.0');
+  } catch {
+    // Non-fatal if UDP is unavailable
+  }
 }
 
 void bootstrap();

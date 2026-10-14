@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/localization/widgets/language_selection_sheet.dart';
 import '../../../../core/localization/widgets/language_selector_button.dart';
 import '../../../../core/providers/core_providers.dart';
+import '../../../../core/widgets/dev_host_selection_sheet.dart';
 import '../../../../design/design.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/dialogs/confirm_dialog.dart';
@@ -224,19 +226,53 @@ class ProfileScreen extends ConsumerWidget {
                   _buildDivider(),
                   ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-                    leading: const Icon(Icons.api_outlined, color: AppColors.boneDim, size: 22),
-                    title: Text(
-                      l10n?.apiBaseUrlLabel ?? 'API Base URL',
-                      style: AppType.body(14, weight: FontWeight.w600, color: AppColors.bone),
+                    leading: const Icon(Icons.api_outlined, color: AppColors.acid, size: 22),
+                    title: Row(
+                      children: [
+                        Text(
+                          l10n?.apiBaseUrlLabel ?? 'API Base URL',
+                          style: AppType.body(14, weight: FontWeight.w600, color: AppColors.bone),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppColors.acid.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: AppColors.acid.withValues(alpha: 0.3)),
+                          ),
+                          child: Text(
+                            'CHANGE',
+                            style: AppType.label(
+                              size: 8.5,
+                              weight: FontWeight.w800,
+                              color: AppColors.acid,
+                              tracking: 0.8,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    subtitle: Text(
-                      appConfig.apiBaseUrl,
-                      style: AppType.label(
-                        size: 10.5,
-                        color: AppColors.muted,
-                        tracking: 0.5,
-                      ),
+                    subtitle: ValueListenableBuilder<String?>(
+                      valueListenable: AppConfig.runtimeBaseUrlNotifier,
+                      builder: (context, runtimeUrl, _) {
+                        final display = runtimeUrl ?? appConfig.effectiveApiBaseUrl;
+                        return Text(
+                          display,
+                          style: AppType.label(
+                            size: 10.5,
+                            color: AppColors.muted,
+                            tracking: 0.5,
+                          ),
+                        );
+                      },
                     ),
+                    trailing: const Icon(
+                      Icons.tune,
+                      size: 20,
+                      color: AppColors.boneDim,
+                    ),
+                    onTap: () => DevHostSelectionSheet.show(context),
                   ),
                 ],
               ),

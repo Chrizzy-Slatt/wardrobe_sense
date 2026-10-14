@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/network/image_url_resolver.dart';
 import 'brand_model.dart';
 import 'category_model.dart';
 import 'product_image_model.dart';
@@ -82,9 +83,11 @@ abstract class ProductModel with _$ProductModel {
 
   String get primaryImageUrl {
     final primary = images.where((img) => img.isPrimary).firstOrNull;
-    if (primary != null) return primary.imageUrl;
-    if (images.isNotEmpty) return images.first.imageUrl;
-    return 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=800&q=80';
+    final raw = primary?.imageUrl ??
+        (images.isNotEmpty
+            ? images.first.imageUrl
+            : '/uploads/seed/product-065f44cd-70ff-4ffb-a06f-9ac857bc50b8.jpg');
+    return resolveImageUrl(raw) ?? raw;
   }
 }
 

@@ -1,7 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/image_url_resolver.dart';
 import '../../../../design/design.dart';
 import '../../data/models/product_model.dart';
 import '../providers/shop_providers.dart';
@@ -49,15 +49,10 @@ class ProductCard extends ConsumerWidget {
                   clipBehavior: Clip.antiAlias,
                   child: Hero(
                     tag: 'product-image-${product.id}',
-                    child: CachedNetworkImage(
-                      imageUrl: product.primaryImageUrl,
-                      width: double.infinity,
-                      height: double.infinity,
+                    child: AppNetworkImage(
+                      rawUrl: product.primaryImageUrl,
                       fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                        color: AppColors.raised,
-                      ),
-                      errorWidget: (context, url, error) => Container(
+                      placeholder: Container(
                         color: AppColors.raised,
                         child: const Center(
                           child: Icon(

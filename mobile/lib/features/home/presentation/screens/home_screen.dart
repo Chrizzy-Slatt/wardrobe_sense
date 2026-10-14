@@ -1017,14 +1017,11 @@ class _WardrobeCarouselCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             // Image Backdrop
-            if (resolved != null)
-              Image.network(
-                resolved,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => _buildFallbackBackground(),
-              )
-            else
-              _buildFallbackBackground(),
+            AppNetworkImage(
+              rawUrl: resolved,
+              fit: BoxFit.cover,
+              placeholder: _buildFallbackBackground(),
+            ),
 
             // Haute Couture Vignette / Gradient
             DecoratedBox(

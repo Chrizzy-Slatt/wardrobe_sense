@@ -252,6 +252,14 @@ export class WardrobeService {
         id: itemId,
       },
       data,
+      include: {
+        images: {
+          orderBy: [
+            { isPrimary: 'desc' },
+            { sortOrder: 'asc' },
+          ],
+        },
+      },
     });
 
     return this.toResponse(item);
@@ -335,6 +343,14 @@ export class WardrobeService {
             increment: 1,
           },
           lastWornAt: wornAt,
+        },
+        include: {
+          images: {
+            orderBy: [
+              { isPrimary: 'desc' },
+              { sortOrder: 'asc' },
+            ],
+          },
         },
       });
 
@@ -423,16 +439,37 @@ export class WardrobeService {
     await this.ensureOwnedItem(userId, itemId);
 
     const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!allowedMimeTypes.includes(file.mimetype)) {
+    let normalizedMime = (file.mimetype || '').toLowerCase();
+    if (normalizedMime === 'image/jpg') {
+      normalizedMime = 'image/jpeg';
+    }
+    if (!allowedMimeTypes.includes(normalizedMime)) {
+      const lowerName = (file.filename || '').toLowerCase();
+      if (lowerName.endsWith('.png')) {
+        normalizedMime = 'image/png';
+      } else if (lowerName.endsWith('.webp')) {
+        normalizedMime = 'image/webp';
+      } else if (
+        lowerName.endsWith('.jpg') ||
+        lowerName.endsWith('.jpeg') ||
+        lowerName.endsWith('.heic') ||
+        lowerName.endsWith('.heif') ||
+        normalizedMime === 'application/octet-stream'
+      ) {
+        normalizedMime = 'image/jpeg';
+      }
+    }
+
+    if (!allowedMimeTypes.includes(normalizedMime)) {
       throw new BadRequestException(
         `Invalid file type ${file.mimetype}. Allowed types: ${allowedMimeTypes.join(', ')}`,
       );
     }
 
     const ext =
-      file.mimetype === 'image/png'
+      normalizedMime === 'image/png'
         ? 'png'
-        : file.mimetype === 'image/webp'
+        : normalizedMime === 'image/webp'
           ? 'webp'
           : 'jpg';
     const objectKey = `wardrobe/${userId}/${itemId}/${randomUUID()}.${ext}`;
@@ -440,7 +477,7 @@ export class WardrobeService {
     const stored = await this.storageService.storeFile(
       file.buffer,
       objectKey,
-      file.mimetype,
+      normalizedMime,
     );
 
     const existingImagesCount = await this.prisma.wardrobeItemImage.count({

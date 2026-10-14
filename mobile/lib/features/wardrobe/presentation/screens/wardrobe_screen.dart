@@ -616,11 +616,9 @@ class _WardrobeItemCard extends StatelessWidget {
       return null;
     }
     final image = item.images.first;
-    final rawUrl = image.url ??
-        ((image.objectKey.startsWith('http://') ||
-                image.objectKey.startsWith('https://'))
-            ? image.objectKey
-            : null);
+    final rawUrl = (image.url != null && image.url!.trim().isNotEmpty)
+        ? image.url
+        : image.objectKey;
     return resolveImageUrl(rawUrl);
   }
 
@@ -655,14 +653,11 @@ class _WardrobeItemCard extends StatelessWidget {
                     children: [
                       ColoredBox(
                         color: AppColors.voidBlack,
-                        child: imageUrl != null
-                            ? Image.network(
-                                imageUrl,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) =>
-                                    const _ImagePlaceholder(),
-                              )
-                            : const _ImagePlaceholder(),
+                        child: AppNetworkImage(
+                          rawUrl: imageUrl,
+                          fit: BoxFit.cover,
+                          placeholder: const _ImagePlaceholder(),
+                        ),
                       ),
                       const Positioned.fill(
                         child: DecoratedBox(
