@@ -13,9 +13,14 @@ final class SecureTokenStorage implements LocalStorage {
             iOptions: IOSOptions(
               accessibility: KeychainAccessibility.first_unlock_this_device,
             ),
+            webOptions: WebOptions(
+              dbName: 'WardrobeSenseEncryptedStorage',
+              publicKey: 'WardrobeSenseSecureStorage',
+            ),
           );
 
   final FlutterSecureStorage _storage;
+  static final Map<String, String> _memoryFallback = <String, String>{};
 
   static const String _accessTokenKey = 'access_token';
   static const String _refreshTokenKey = 'refresh_token';
@@ -31,7 +36,10 @@ final class SecureTokenStorage implements LocalStorage {
 
   @override
   Future<void> clear() async {
-    await _storage.deleteAll();
+    _memoryFallback.clear();
+    try {
+      await _storage.deleteAll();
+    } catch (_) {}
   }
 
   @override
@@ -39,40 +47,73 @@ final class SecureTokenStorage implements LocalStorage {
     // No-op for secure storage.
   }
 
+  Future<String?> _safeRead(String key) async {
+    try {
+      final value = await _storage.read(key: key);
+      if (value != null) {
+        _memoryFallback[key] = value;
+      }
+      return value ?? _memoryFallback[key];
+    } catch (_) {
+      return _memoryFallback[key];
+    }
+  }
+
+  Future<void> _safeWrite(String key, String value) async {
+    _memoryFallback[key] = value;
+    try {
+      await _storage.write(key: key, value: value);
+    } catch (_) {
+      try {
+        await _storage.delete(key: key);
+        await _storage.write(key: key, value: value);
+      } catch (_) {
+        // Fallback gracefully to memory store on web crypto/permission failures
+      }
+    }
+  }
+
+  Future<void> _safeDelete(String key) async {
+    _memoryFallback.remove(key);
+    try {
+      await _storage.delete(key: key);
+    } catch (_) {}
+  }
+
   Future<String?> getAccessToken() {
-    return _storage.read(key: _accessTokenKey);
+    return _safeRead(_accessTokenKey);
   }
 
   Future<void> setAccessToken(String token) {
-    return _storage.write(key: _accessTokenKey, value: token);
+    return _safeWrite(_accessTokenKey, token);
   }
 
   Future<void> deleteAccessToken() {
-    return _storage.delete(key: _accessTokenKey);
+    return _safeDelete(_accessTokenKey);
   }
 
   Future<String?> getRefreshToken() {
-    return _storage.read(key: _refreshTokenKey);
+    return _safeRead(_refreshTokenKey);
   }
 
   Future<void> setRefreshToken(String token) {
-    return _storage.write(key: _refreshTokenKey, value: token);
+    return _safeWrite(_refreshTokenKey, token);
   }
 
   Future<void> deleteRefreshToken() {
-    return _storage.delete(key: _refreshTokenKey);
+    return _safeDelete(_refreshTokenKey);
   }
 
   Future<String?> getUserId() {
-    return _storage.read(key: _userIdKey);
+    return _safeRead(_userIdKey);
   }
 
   Future<void> setUserId(String userId) {
-    return _storage.write(key: _userIdKey, value: userId);
+    return _safeWrite(_userIdKey, userId);
   }
 
   Future<void> deleteUserId() {
-    return _storage.delete(key: _userIdKey);
+    return _safeDelete(_userIdKey);
   }
 
   Future<void> storeSession({
@@ -103,33 +144,33 @@ final class SecureTokenStorage implements LocalStorage {
   }
 
   Future<String?> getLanguageCode() {
-    return _storage.read(key: _languageCodeKey);
+    return _safeRead(_languageCodeKey);
   }
 
   Future<void> setLanguageCode(String code) {
-    return _storage.write(key: _languageCodeKey, value: code);
+    return _safeWrite(_languageCodeKey, code);
   }
 
   Future<bool> hasChosenLanguage() async {
-    final value = await _storage.read(key: _hasChosenLanguageKey);
+    final value = await _safeRead(_hasChosenLanguageKey);
     return value == 'true';
   }
 
   Future<void> setHasChosenLanguage(bool chosen) {
-    return _storage.write(
-      key: _hasChosenLanguageKey,
-      value: chosen ? 'true' : 'false',
+    return _safeWrite(
+      _hasChosenLanguageKey,
+      chosen ? 'true' : 'false',
     );
   }
 
   Future<String?> getDevHost() {
-    return _storage.read(key: _devHostKey);
+    return _safeRead(_devHostKey);
   }
 
   Future<void> setDevHost(String? host) {
     if (host == null || host.trim().isEmpty) {
-      return _storage.delete(key: _devHostKey);
+      return _safeDelete(_devHostKey);
     }
-    return _storage.write(key: _devHostKey, value: host.trim());
+    return _safeWrite(_devHostKey, host.trim());
   }
 }

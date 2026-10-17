@@ -15,7 +15,7 @@ class AddAddressSheet extends ConsumerStatefulWidget {
     return showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.canvasLight,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -117,7 +117,7 @@ class _AddAddressSheetState extends ConsumerState<AddAddressSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.hairline,
+                    color: const Color(0xFFE4E4E0),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -127,7 +127,7 @@ class _AddAddressSheetState extends ConsumerState<AddAddressSheet> {
               // Title
               Text(
                 l10n?.addNewAddress ?? 'Add Shipping Address',
-                style: AppType.heading(18, color: AppColors.pureWhite),
+                style: AppType.display(22, color: AppColors.primaryInkLight),
               ),
               const SizedBox(height: 16),
 
@@ -197,10 +197,10 @@ class _AddAddressSheetState extends ConsumerState<AddAddressSheet> {
               // Default Switch
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                activeThumbColor: AppColors.acid,
+                activeThumbColor: AppColors.primaryInkLight,
                 title: Text(
                   l10n?.setAsDefault ?? 'Set as Default Address',
-                  style: AppType.body(13.5, color: AppColors.boneDim),
+                  style: AppType.body(13.5, color: AppColors.primaryInkLight),
                 ),
                 value: _isDefault,
                 onChanged: (val) => setState(() => _isDefault = val),
@@ -209,6 +209,7 @@ class _AddAddressSheetState extends ConsumerState<AddAddressSheet> {
 
               PrimaryButton(
                 label: l10n?.saveAddress.toUpperCase() ?? 'SAVE ADDRESS',
+                useMonoArrow: true,
                 isLoading: _isLoading,
                 onPressed: _submit,
               ),

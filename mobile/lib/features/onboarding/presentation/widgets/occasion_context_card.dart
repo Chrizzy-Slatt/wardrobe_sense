@@ -28,114 +28,159 @@ class OccasionContextCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Pressable(
       onTap: onTap,
-      scale: 0.97,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: AppMotion.expoOut,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.surface.withValues(alpha: 0.95)
-              : AppColors.raised.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? AppColors.acid : AppColors.hairline,
-            width: isSelected ? 1.5 : 1.0,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.acid.withValues(alpha: 0.12),
-                    blurRadius: 16,
-                    spreadRadius: -2,
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
+      scale: 0.98,
+      child: AnimatedScale(
+        scale: isSelected ? 1.02 : 1.0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? Colors.white.withValues(alpha: 0.95)
+                : Colors.white.withValues(alpha: 0.65),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: isSelected
+                  ? AppColors.primaryInkLight
+                  : AppColors.subtleBorder.withValues(alpha: 0.4),
+              width: isSelected ? 1.5 : 0.8,
+            ),
+            boxShadow: [
+              BoxShadow(
                 color: isSelected
-                    ? AppColors.acid.withValues(alpha: 0.15)
-                    : AppColors.voidBlack,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
+                    ? Colors.black.withValues(alpha: 0.08)
+                    : Colors.black.withValues(alpha: 0.03),
+                blurRadius: isSelected ? 18 : 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Minimalist Square Icon Pill
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.acid.withValues(alpha: 0.5)
-                      : AppColors.hairlineStrong,
+                      ? AppColors.aiSlate
+                      : AppColors.canvasLight,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: isSelected
+                      ? AppColors.acidVolt
+                      : AppColors.secondaryMutedText,
                 ),
               ),
-              child: Icon(
-                icon,
-                size: 22,
-                color: isSelected ? AppColors.acid : AppColors.boneDim,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        contextVibe.toUpperCase(),
-                        style: AppType.label(
-                          size: 9,
-                          weight: FontWeight.w700,
-                          color: isSelected ? AppColors.acid : AppColors.muted,
-                          tracking: 1.6,
-                        ),
-                      ),
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isSelected ? AppColors.acid : Colors.transparent,
-                          border: Border.all(
-                            color: isSelected ? AppColors.acid : AppColors.faint,
-                            width: 1.5,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Minimalist Square Vibe Pill
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppColors.subtleBorder.withValues(alpha: 0.35)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                          child: Text(
+                            contextVibe.toUpperCase(),
+                            style: AppType.label(
+                              size: 9,
+                              weight: FontWeight.w700,
+                              color: isSelected
+                                  ? AppColors.primaryInkLight
+                                  : AppColors.secondaryMutedText,
+                              tracking: 1.2,
+                            ),
                           ),
                         ),
-                        child: isSelected
-                            ? const Icon(
-                                Icons.check,
-                                size: 13,
-                                color: AppColors.voidBlack,
-                              )
-                            : null,
+                        // [SELECTED] Badge in JetBrains Mono
+                        if (isSelected)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.aiSlate,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                            child: Text(
+                              '[SELECTED]',
+                              style: AppType.label(
+                                size: 9,
+                                weight: FontWeight.w700,
+                                tracking: 0.8,
+                                color: AppColors.acidVolt,
+                              ),
+                            ),
+                          )
+                        else
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.transparent,
+                              borderRadius: BorderRadius.circular(2),
+                              border: Border.all(
+                                color: AppColors.subtleBorder.withValues(alpha: 0.6),
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Text(
+                              '+ ADD',
+                              style: AppType.label(
+                                size: 8.5,
+                                weight: FontWeight.w500,
+                                tracking: 0.8,
+                                color: AppColors.secondaryMutedText,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      title,
+                      style: AppType.body(
+                        15,
+                        weight: FontWeight.w700,
+                        color: AppColors.primaryInkLight,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    title,
-                    style: AppType.body(
-                      15,
-                      weight: FontWeight.w700,
-                      color: isSelected ? AppColors.bone : AppColors.boneDim,
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    description,
-                    style: AppType.body(
-                      12,
-                      color: AppColors.muted,
-                      height: 1.35,
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      style: AppType.body(
+                        12,
+                        color: AppColors.secondaryMutedText,
+                        height: 1.35,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

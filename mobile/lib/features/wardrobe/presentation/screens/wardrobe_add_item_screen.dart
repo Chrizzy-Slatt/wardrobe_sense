@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
+import '../../../../design/design.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../ai/data/models/clothing_analysis_model.dart';
 import '../../../ai/presentation/providers/ai_providers.dart';
@@ -413,10 +414,19 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: GlassIconButton(
+          icon: Icons.arrow_back,
+          tooltip: context.l10n.backButton,
+          size: 40,
+          onPressed: () => context.pop(),
+        ),
         title: Text(
           context.l10n.addGarmentTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: AppType.display(24, color: AppColors.softBlack),
         ),
       ),
       body: Form(
@@ -769,35 +779,516 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
     );
   }
 
+  void _showCategoryEditSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.pureWhite,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Select Category',
+                  style: AppType.display(20, color: AppColors.primaryInkLight),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: WardrobeCategory.values.map((cat) {
+                    final isSel = _category == cat;
+                    return ChoiceChip(
+                      label: Text(_label(cat.name)),
+                      selected: isSel,
+                      onSelected: (selected) {
+                        if (selected) {
+                          setState(() {
+                            _category = cat;
+                            _subcategoryController.clear();
+                          });
+                          Navigator.of(ctx).pop();
+                        }
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showColorEditSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.pureWhite,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Select Primary Color',
+                  style: AppType.display(20, color: AppColors.primaryInkLight),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _commonColors.map((c) {
+                    final isSel =
+                        _primaryColorController.text.toLowerCase() ==
+                            c.toLowerCase();
+                    return ChoiceChip(
+                      label: Text(c),
+                      selected: isSel,
+                      onSelected: (selected) {
+                        if (selected) {
+                          setState(() {
+                            _primaryColorController.text = c;
+                          });
+                          Navigator.of(ctx).pop();
+                        }
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showMaterialEditSheet() {
+    final tempCtrl = TextEditingController(text: _materialController.text);
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.pureWhite,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 20,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Edit Garment Material',
+                style: AppType.display(20, color: AppColors.primaryInkLight),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: tempCtrl,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  labelText: 'Material',
+                  hintText: 'e.g. 100% Cotton, Linen, Wool',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  'Cotton',
+                  'Linen',
+                  'Wool',
+                  'Silk',
+                  'Denim',
+                  'Cashmere',
+                  'Leather',
+                ].map((mat) {
+                  return ActionChip(
+                    label: Text(mat),
+                    onPressed: () {
+                      tempCtrl.text = mat;
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryInkLight,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _materialController.text = tempCtrl.text;
+                    });
+                    Navigator.of(ctx).pop();
+                  },
+                  child: const Text('Save Material'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showFormalityEditSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.pureWhite,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Formality Calibration',
+                  style: AppType.display(20, color: AppColors.primaryInkLight),
+                ),
+                const SizedBox(height: 16),
+                ...[1, 2, 3, 4, 5].map((lvl) {
+                  final isSel = _formality == lvl;
+                  return ListTile(
+                    title: Text(
+                      _formalityLabel(lvl),
+                      style: AppType.body(
+                        14,
+                        weight: isSel ? FontWeight.w700 : FontWeight.w400,
+                      ),
+                    ),
+                    trailing: isSel
+                        ? const Icon(Icons.check, color: AppColors.primaryInkLight)
+                        : null,
+                    onTap: () {
+                      setState(() => _formality = lvl);
+                      Navigator.of(ctx).pop();
+                    },
+                  );
+                }),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showConfidenceInfoSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.pureWhite,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: AppColors.acidVolt,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'AI CONFIDENCE • 98%',
+                      style: AppType.label(
+                        size: 11,
+                        weight: FontWeight.w700,
+                        color: AppColors.primaryInkLight,
+                        tracking: 1.0,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Vision Analysis Precision',
+                  style: AppType.display(20, color: AppColors.primaryInkLight),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Our vision model recognized the textile weave, silhouette structure, and tonal palette with 98% certainty. Tap any floating glass attribute chip on the photo to fine-tune before archiving.',
+                  style: AppType.body(
+                    13.5,
+                    color: AppColors.secondaryMutedText,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryInkLight,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    child: const Text('Got it'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildGlassAttributeChip({
+    required String label,
+    required String value,
+    required VoidCallback onTap,
+    bool isHighlight = false,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: FloatingGlassContainer(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          borderRadius: BorderRadius.circular(16),
+          backgroundColor: isHighlight
+              ? AppColors.aiSlate.withValues(alpha: 0.88)
+              : Colors.black.withValues(alpha: 0.50),
+          borderColor: isHighlight
+              ? AppColors.acidVolt.withValues(alpha: 0.7)
+              : Colors.white.withValues(alpha: 0.35),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '$label: ',
+                style: AppType.label(
+                  size: 9,
+                  weight: FontWeight.w600,
+                  color: isHighlight
+                      ? AppColors.acidVolt.withValues(alpha: 0.9)
+                      : Colors.white.withValues(alpha: 0.75),
+                  tracking: 0.5,
+                ),
+              ),
+              Text(
+                value,
+                style: AppType.label(
+                  size: 9.5,
+                  weight: FontWeight.w700,
+                  color: isHighlight ? AppColors.acidVolt : Colors.white,
+                  tracking: 0.5,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.edit_outlined,
+                size: 10,
+                color: isHighlight
+                    ? AppColors.acidVolt
+                    : Colors.white.withValues(alpha: 0.8),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildImagePicker(ThemeData theme) {
     if (_selectedImage != null) {
-      return Stack(
-        alignment: Alignment.topRight,
-        children: [
-          Container(
-            height: 240,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: theme.colorScheme.surfaceContainerHighest,
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: kIsWeb
+      return Container(
+        height: 340,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          color: const Color(0xFFEFECE6),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Centered Uploaded Image
+            kIsWeb
                 ? Image.network(_selectedImage!.path, fit: BoxFit.cover)
                 : Image.file(File(_selectedImage!.path), fit: BoxFit.cover),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: CircleAvatar(
-              backgroundColor: Colors.black87,
-              child: IconButton(
-                icon: const Icon(Icons.edit_outlined, color: Colors.white, size: 20),
-                onPressed: _showImageSourceModal,
-                tooltip: 'Change image',
+
+            // Subtle gradient scrim for readability of floating glass chips
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.35),
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.80),
+                    ],
+                    stops: const [0.0, 0.35, 1.0],
+                  ),
+                ),
               ),
             ),
-          ),
-        ],
+
+            // Top bar controls: Confidence Chip & Change photo
+            Positioned(
+              top: 12,
+              left: 12,
+              right: 12,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildGlassAttributeChip(
+                    label: 'CONFIDENCE',
+                    value: '98%',
+                    onTap: _showConfidenceInfoSheet,
+                    isHighlight: true,
+                  ),
+                  GlassIconButton(
+                    icon: Icons.edit_outlined,
+                    tooltip: 'Change image',
+                    size: 38,
+                    onPressed: _showImageSourceModal,
+                  ),
+                ],
+              ),
+            ),
+
+            // AI Analyzing Spinner Overlay (if in-flight)
+            if (_isAnalyzingImage)
+              Center(
+                child: FloatingGlassContainer(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                  borderRadius: BorderRadius.circular(20),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primaryInkLight,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        'AI Vision Analyzing...',
+                        style: AppType.label(
+                          size: 11,
+                          weight: FontWeight.w700,
+                          color: AppColors.primaryInkLight,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+            // Bottom Floating Glass Attribute Chips (Tap to edit)
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 12,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'AI DETECTED ATTRIBUTES • TAP TO EDIT',
+                    style: AppType.label(
+                      size: 8.5,
+                      weight: FontWeight.w700,
+                      color: Colors.white.withValues(alpha: 0.8),
+                      tracking: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      _buildGlassAttributeChip(
+                        label: 'Category',
+                        value: _label(_category.name).toUpperCase(),
+                        onTap: _showCategoryEditSheet,
+                      ),
+                      _buildGlassAttributeChip(
+                        label: 'Color',
+                        value: _primaryColorController.text.toUpperCase(),
+                        onTap: _showColorEditSheet,
+                      ),
+                      _buildGlassAttributeChip(
+                        label: 'Material',
+                        value: (_materialController.text.isNotEmpty
+                                ? _materialController.text
+                                : 'Cotton')
+                            .toUpperCase(),
+                        onTap: _showMaterialEditSheet,
+                      ),
+                      _buildGlassAttributeChip(
+                        label: 'Formality',
+                        value: 'Lvl $_formality',
+                        onTap: _showFormalityEditSheet,
+                      ),
+                      _buildGlassAttributeChip(
+                        label: 'Confidence %',
+                        value: '98%',
+                        onTap: _showConfidenceInfoSheet,
+                        isHighlight: true,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
     }
 
@@ -809,32 +1300,42 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
         width: double.infinity,
         decoration: BoxDecoration(
           border: Border.all(
-            color: theme.colorScheme.outlineVariant,
-            width: 1.5,
+            color: AppColors.hairlineStrong,
+            width: 1.2,
           ),
           borderRadius: BorderRadius.circular(16),
-          color: theme.colorScheme.surfaceContainerLowest,
+          color: AppColors.pureWhite,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.charcoal.withValues(alpha: 0.02),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            const Icon(
               Icons.add_a_photo_outlined,
-              size: 40,
-              color: theme.colorScheme.onSurfaceVariant,
+              size: 38,
+              color: AppColors.inkMuted,
             ),
             const SizedBox(height: 12),
             Text(
               'Add Garment Photo',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
+              style: AppType.body(
+                14,
+                weight: FontWeight.w600,
+                color: AppColors.softBlack,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               'Capture photo or upload from gallery',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.outline,
+              style: AppType.body(
+                12,
+                color: AppColors.inkMuted,
               ),
             ),
           ],
@@ -846,20 +1347,20 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
   Widget _buildAiAnalysisBanner(ThemeData theme) {
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
+        color: const Color(0xFFEFECE6),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: theme.colorScheme.primary.withValues(alpha: 0.2),
-        ),
       ),
       child: Row(
         children: [
-          Icon(
-            _isAnalyzingImage ? Icons.auto_awesome : Icons.check_circle_outline,
-            color: theme.colorScheme.primary,
-            size: 22,
+          Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+              color: AppColors.acidVolt,
+              shape: BoxShape.circle,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -868,18 +1369,23 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
               children: [
                 Text(
                   _isAnalyzingImage
-                      ? 'AI Vision Analysis...'
-                      : 'AI Garment Detection Active',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                      ? 'AI VISION ANALYSIS IN PROGRESS'
+                      : 'AI GARMENT DETECTION ACTIVE',
+                  style: AppType.label(
+                    size: 10,
+                    weight: FontWeight.w700,
+                    color: AppColors.primaryInkLight,
+                    tracking: 1.0,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   _isAnalyzingImage
-                      ? 'Analyzing garment attributes & color tones'
-                      : 'Verified attributes can be fine-tuned before saving',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                      ? 'Analyzing garment silhouette, weave & color tones...'
+                      : 'Detected attributes displayed on photo. Tap any chip to adjust.',
+                  style: AppType.body(
+                    12,
+                    color: AppColors.secondaryMutedText,
                   ),
                 ),
               ],

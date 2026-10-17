@@ -49,18 +49,18 @@ void main() {
   vec2 pp = (uPointer - 0.5) * vec2(aspect, 1.0) * 2.0;
   float glow = exp(-dot(p - pp, p - pp) * 2.2);
 
-  vec3 base = vec3(0.039, 0.039, 0.042);
-  vec3 graphite = vec3(0.115, 0.108, 0.100);
-  vec3 champagne = vec3(0.78, 0.69, 0.55);
-  vec3 acid = vec3(0.82, 1.0, 0.30);
+  vec3 base = vec3(0.957, 0.941, 0.910); // Warm Ivory #F4F0E8
+  vec3 paper = vec3(0.922, 0.902, 0.863); // Paper Surface #EBE6DC
+  vec3 olive = vec3(0.486, 0.502, 0.392); // Muted Olive #7C8064
+  vec3 terracotta = vec3(0.714, 0.424, 0.314); // Terracotta #B66C50
 
-  vec3 col = mix(base, graphite, smoothstep(0.25, 0.85, f));
-  col = mix(col, champagne * 0.32, smoothstep(0.58, 1.0, q.x) * 0.5);
-  col += acid * 0.13 * smoothstep(0.55, 0.95, q.y * f * 2.2);
-  col += acid * 0.08 * glow;
+  vec3 col = mix(base, paper, smoothstep(0.2, 0.8, f));
+  col = mix(col, terracotta, smoothstep(0.75, 1.0, q.x) * 0.08);
+  col = mix(col, olive, smoothstep(0.70, 1.0, q.y * f * 1.5) * 0.06);
+  col += olive * 0.03 * glow;
 
-  float vig = smoothstep(1.7, 0.15, length(uv - 0.5) * 1.7);
-  col *= mix(0.5, 1.0, vig);
+  float vig = smoothstep(1.7, 0.2, length(uv - 0.5) * 1.4);
+  col = mix(paper, col, vig);
 
   fragColor = vec4(col, 1.0);
 }

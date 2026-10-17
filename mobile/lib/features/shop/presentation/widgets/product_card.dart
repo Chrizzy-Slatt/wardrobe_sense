@@ -42,9 +42,8 @@ class ProductCard extends ConsumerWidget {
                   width: double.infinity,
                   height: double.infinity,
                   decoration: BoxDecoration(
-                    color: AppColors.overlay,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.hairline),
+                    color: const Color(0xFFEFECE6),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Hero(
@@ -53,11 +52,11 @@ class ProductCard extends ConsumerWidget {
                       rawUrl: product.primaryImageUrl,
                       fit: BoxFit.cover,
                       placeholder: Container(
-                        color: AppColors.raised,
+                        color: const Color(0xFFEFECE6),
                         child: const Center(
                           child: Icon(
                             Icons.image_not_supported_outlined,
-                            color: AppColors.muted,
+                            color: AppColors.secondaryMutedText,
                             size: 24,
                           ),
                         ),
@@ -66,60 +65,42 @@ class ProductCard extends ConsumerWidget {
                   ),
                 ),
 
-                // Creative Compatibility Stamp (tilted -2.5° sticker)
+                // Monospace AI Compatibility Stamp
                 if (score != null && score > 60)
                   Positioned(
                     top: 10,
                     left: 10,
-                    child: Transform.rotate(
-                      angle: -0.045,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: score >= 85 ? AppColors.acid : AppColors.raised,
-                          borderRadius: BorderRadius.circular(7),
-                          border: Border.all(
-                            color: score >= 85
-                                ? Colors.transparent
-                                : AppColors.hairlineStrong,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.aiSlate.withValues(alpha: 0.90),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 4,
+                            height: 4,
+                            decoration: const BoxDecoration(
+                              color: AppColors.acidVolt,
+                              shape: BoxShape.circle,
+                            ),
                           ),
-                          boxShadow: score >= 85
-                              ? [
-                                  BoxShadow(
-                                    color: AppColors.acid.withValues(alpha: 0.32),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.auto_awesome,
-                              size: 11,
-                              color: score >= 85
-                                  ? AppColors.voidBlack
-                                  : AppColors.acid,
+                          const SizedBox(width: 5),
+                          Text(
+                            '[$score% MATCH]',
+                            style: AppType.label(
+                              size: 8.5,
+                              weight: FontWeight.w700,
+                              tracking: 0.8,
+                              color: AppColors.acidVolt,
                             ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '$score% MATCH',
-                              style: AppType.label(
-                                size: 9.5,
-                                weight: FontWeight.w800,
-                                tracking: 0.8,
-                                color: score >= 85
-                                    ? AppColors.voidBlack
-                                    : AppColors.bone,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -134,20 +115,22 @@ class ProductCard extends ConsumerWidget {
                           .read(wishlistNotifierProvider.notifier)
                           .toggleWishlist(product);
                     },
-                    child: GlassSurface(
-                      radius: 20,
-                      blur: 16,
-                      child: SizedBox(
-                        width: 34,
-                        height: 34,
-                        child: Center(
-                          child: Icon(
-                            isWishlisted
-                                ? Icons.favorite
-                                : Icons.favorite_border_outlined,
-                            size: 17,
-                            color: isWishlisted ? AppColors.danger : AppColors.bone,
-                          ),
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: AppColors.warmIvory.withValues(alpha: 0.92),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          isWishlisted
+                              ? Icons.favorite
+                              : Icons.favorite_border_outlined,
+                          size: 16,
+                          color: isWishlisted
+                              ? AppColors.terracotta
+                              : AppColors.primaryInkLight,
                         ),
                       ),
                     ),
@@ -158,7 +141,7 @@ class ProductCard extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
 
-          // Brand tag (deterministic height & baseline)
+          // Brand tag
           SizedBox(
             height: 14,
             child: Text(
@@ -174,7 +157,7 @@ class ProductCard extends ConsumerWidget {
               style: AppType.label(
                 size: 9.5,
                 weight: FontWeight.w600,
-                color: AppColors.muted,
+                color: AppColors.secondaryMutedText,
                 tracking: 1.2,
               ),
             ),
@@ -182,7 +165,7 @@ class ProductCard extends ConsumerWidget {
 
           const SizedBox(height: 3),
 
-          // Name (deterministic 1-line height)
+          // Name
           SizedBox(
             height: 18,
             child: Text(
@@ -190,16 +173,16 @@ class ProductCard extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppType.body(
-                13,
+                13.5,
                 weight: FontWeight.w600,
-                color: AppColors.bone,
+                color: AppColors.primaryInkLight,
               ),
             ),
           ),
 
           const SizedBox(height: 4),
 
-          // Price & Discount (deterministic row height with scale-down to prevent overflow)
+          // Price & Discount in JetBrains Mono
           SizedBox(
             height: 16,
             child: FittedBox(
@@ -212,9 +195,9 @@ class ProductCard extends ConsumerWidget {
                   Text(
                     product.formattedPrice,
                     style: AppType.label(
-                      size: 12,
+                      size: 12.5,
                       weight: FontWeight.w700,
-                      color: AppColors.bone,
+                      color: AppColors.primaryInkLight,
                       tracking: 0.5,
                     ),
                   ),
@@ -224,10 +207,10 @@ class ProductCard extends ConsumerWidget {
                       product.formattedCompareAtPrice!,
                       style: AppType.label(
                         size: 10.5,
-                        color: AppColors.muted,
+                        color: AppColors.secondaryMutedText,
                       ).copyWith(
                         decoration: TextDecoration.lineThrough,
-                        decorationColor: AppColors.muted,
+                        decorationColor: AppColors.secondaryMutedText,
                       ),
                     ),
                   ],

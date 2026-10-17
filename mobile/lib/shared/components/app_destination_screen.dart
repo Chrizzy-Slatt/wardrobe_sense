@@ -17,26 +17,36 @@ class AppDestinationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.warmIvory,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
           SliverAppBar.large(
-            backgroundColor: AppColors.voidBlack,
+            backgroundColor: AppColors.warmIvory,
             title: Text(
               title,
               style: AppType.display(
                 32,
-                color: AppColors.bone,
+                color: AppColors.softBlack,
               ),
             ),
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             sliver: SliverToBoxAdapter(
-              child: GlassSurface(
-                radius: 24,
-                borderColor: AppColors.hairlineStrong,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.pureWhite,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.hairlineStrong),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.charcoal.withValues(alpha: 0.03),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
                 padding: const EdgeInsets.all(28),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,18 +54,18 @@ class AppDestinationScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.raised,
+                        color: AppColors.paperRaised,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.hairline),
+                        border: Border.all(color: AppColors.hairlineStrong),
                       ),
-                      child: Icon(icon, size: 32, color: AppColors.acid),
+                      child: Icon(icon, size: 32, color: AppColors.mutedOlive),
                     ),
                     const SizedBox(height: 24),
                     Text(
                       title,
                       style: AppType.display(
                         24,
-                        color: AppColors.bone,
+                        color: AppColors.softBlack,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -63,7 +73,7 @@ class AppDestinationScreen extends StatelessWidget {
                       subtitle,
                       style: AppType.body(
                         14,
-                        color: AppColors.muted,
+                        color: AppColors.inkSecondary,
                         height: 1.5,
                       ),
                     ),
@@ -74,7 +84,7 @@ class AppDestinationScreen extends StatelessWidget {
                         size: 10,
                         weight: FontWeight.w700,
                         tracking: 2.0,
-                        color: AppColors.acid,
+                        color: AppColors.mutedOlive,
                       ),
                     ),
                   ],

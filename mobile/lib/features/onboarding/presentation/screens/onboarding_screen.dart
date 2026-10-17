@@ -382,7 +382,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ? '${l10n.stylePreferencesTitle} ${l10n.save.toLowerCase()}'
                     : 'Style preferences updated',
               ),
-              backgroundColor: AppColors.voidBlack,
+              backgroundColor: AppColors.charcoal,
             ),
           );
         } else {
@@ -429,7 +429,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -538,9 +538,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 : 'SAVE PREFERENCES')
                             : (l10n?.initializeWardrobe ?? 'INITIALIZE WARDROBE'))
                         : (l10n?.continueButton ?? 'CONTINUE'),
-                    icon: _currentPage == 4
-                        ? Icons.auto_awesome
-                        : Icons.arrow_forward_rounded,
+                    useMonoArrow: true,
                     isLoading: _isSubmitting,
                     onPressed: _nextPage,
                   ),
@@ -764,9 +762,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     String title,
     String description,
   ) {
-    return GlassSurface(
-      radius: 18,
-      borderColor: AppColors.hairline,
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.pureWhite,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairlineStrong),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.charcoal.withValues(alpha: 0.02),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       padding: const EdgeInsets.all(16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -774,11 +782,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.raised,
+              color: AppColors.paperRaised,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.hairlineStrong),
             ),
-            child: Icon(icon, size: 20, color: AppColors.acid),
+            child: Icon(icon, size: 20, color: AppColors.mutedOlive),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -790,7 +798,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   style: AppType.body(
                     13.5,
                     weight: FontWeight.w700,
-                    color: AppColors.bone,
+                    color: AppColors.softBlack,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -798,7 +806,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   description,
                   style: AppType.body(
                     12.5,
-                    color: AppColors.muted,
+                    color: AppColors.inkSecondary,
                     height: 1.35,
                   ),
                 ),
@@ -1171,9 +1179,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           const SizedBox(height: 20),
 
           // Summary Specification Surface
-          GlassSurface(
-            radius: 20,
-            borderColor: AppColors.hairline,
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.pureWhite,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.hairlineStrong),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.charcoal.withValues(alpha: 0.02),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1187,13 +1205,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         size: 9.5,
                         weight: FontWeight.w700,
                         tracking: 2.0,
-                        color: AppColors.acid,
+                        color: AppColors.mutedOlive,
                       ),
                     ),
                     const Icon(
                       Icons.verified_outlined,
                       size: 16,
-                      color: AppColors.acid,
+                      color: AppColors.mutedOlive,
                     ),
                   ],
                 ),

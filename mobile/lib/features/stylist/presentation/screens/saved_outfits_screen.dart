@@ -18,7 +18,7 @@ class SavedOutfitsScreen extends ConsumerWidget {
     final notifier = ref.read(savedOutfitsProvider.notifier);
 
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -32,7 +32,7 @@ class SavedOutfitsScreen extends ConsumerWidget {
           'Saved Looks',
           style: AppType.display(
             24,
-            color: AppColors.bone,
+            color: AppColors.softBlack,
           ),
         ),
         actions: [
@@ -70,10 +70,19 @@ class SavedOutfitsScreen extends ConsumerWidget {
             itemBuilder: (context, index) {
               final outfit = outfits[index];
 
-              return GlassSurface(
-                radius: 20,
-                blur: 16,
-                borderColor: AppColors.hairline,
+              return Container(
+                decoration: BoxDecoration(
+                  color: AppColors.pureWhite,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.hairlineStrong),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.charcoal.withValues(alpha: 0.03),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
                 padding: const EdgeInsets.all(18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,7 +96,7 @@ class SavedOutfitsScreen extends ConsumerWidget {
                             style: AppType.body(
                               16,
                               weight: FontWeight.w700,
-                              color: AppColors.bone,
+                              color: AppColors.softBlack,
                             ),
                           ),
                         ),
@@ -103,8 +112,8 @@ class SavedOutfitsScreen extends ConsumerWidget {
                                 ? Icons.bookmark
                                 : Icons.bookmark_border,
                             color: outfit.isFavorite
-                                ? AppColors.acid
-                                : AppColors.muted,
+                                ? AppColors.terracotta
+                                : AppColors.inkMuted,
                             size: 22,
                           ),
                         ),
@@ -115,7 +124,7 @@ class SavedOutfitsScreen extends ConsumerWidget {
                               context,
                               title: 'Delete Saved Look',
                               message:
-                                   'Are you sure you want to remove this look from your saved collection?',
+                                  'Are you sure you want to remove this look from your saved collection?',
                               confirmLabel: 'Delete',
                               isDestructive: true,
                             );
@@ -125,7 +134,7 @@ class SavedOutfitsScreen extends ConsumerWidget {
                           },
                           child: const Icon(
                             Icons.delete_outline,
-                            color: AppColors.muted,
+                            color: AppColors.inkMuted,
                             size: 20,
                           ),
                         ),
@@ -137,7 +146,7 @@ class SavedOutfitsScreen extends ConsumerWidget {
                         outfit.explanation!,
                         style: AppType.body(
                           13,
-                          color: AppColors.boneDim,
+                          color: AppColors.inkSecondary,
                         ),
                       ),
                     ],
@@ -156,9 +165,9 @@ class SavedOutfitsScreen extends ConsumerWidget {
                             width: 58,
                             height: 58,
                             decoration: BoxDecoration(
-                              color: AppColors.overlay,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.hairline),
+                              color: AppColors.paperRaised,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppColors.hairlineStrong),
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: resolveImageUrl(item.imageUrl) != null
@@ -172,7 +181,7 @@ class SavedOutfitsScreen extends ConsumerWidget {
                                           style: AppType.label(
                                             size: 12,
                                             weight: FontWeight.w700,
-                                            color: AppColors.muted,
+                                            color: AppColors.inkMuted,
                                           ),
                                         ),
                                       );
@@ -184,7 +193,7 @@ class SavedOutfitsScreen extends ConsumerWidget {
                                       style: AppType.label(
                                         size: 12,
                                         weight: FontWeight.w700,
-                                        color: AppColors.muted,
+                                        color: AppColors.inkMuted,
                                       ),
                                     ),
                                   ),
@@ -200,15 +209,16 @@ class SavedOutfitsScreen extends ConsumerWidget {
                         Text(
                           'Worn ${outfit.wearCount} ${outfit.wearCount == 1 ? 'time' : 'times'}',
                           style: AppType.label(
-                            size: 10.5,
-                            color: AppColors.muted,
+                            size: 11,
+                            color: AppColors.inkMuted,
+                            tracking: 0.5,
                           ),
                         ),
                         AppButton(
                           label: 'Wear Today',
-                          variant: AppButtonVariant.accent,
+                          variant: AppButtonVariant.filled,
                           expand: false,
-                          height: 40,
+                          height: 38,
                           showArrow: false,
                           onPressed: () async {
                             await notifier.recordWear(outfit.id);

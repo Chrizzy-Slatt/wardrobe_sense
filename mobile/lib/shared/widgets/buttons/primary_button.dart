@@ -10,12 +10,16 @@ class PrimaryButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.icon,
+    this.showArrow = true,
+    this.useMonoArrow = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool isLoading;
   final IconData? icon;
+  final bool showArrow;
+  final bool useMonoArrow;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +28,8 @@ class PrimaryButton extends StatelessWidget {
       onPressed: onPressed,
       isLoading: isLoading,
       icon: icon,
+      showArrow: showArrow,
+      useMonoArrow: useMonoArrow,
     );
   }
 }

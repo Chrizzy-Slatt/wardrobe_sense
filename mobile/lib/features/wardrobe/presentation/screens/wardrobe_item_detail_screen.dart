@@ -80,18 +80,18 @@ class _WardrobeItemDetailScreenState
     return asyncItem.when(
       loading: () {
         return const Scaffold(
-          backgroundColor: AppColors.voidBlack,
+          backgroundColor: AppColors.warmIvory,
           body: Center(
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: AppColors.acid,
+              color: AppColors.mutedOlive,
             ),
           ),
         );
       },
       error: (error, stackTrace) {
         return Scaffold(
-          backgroundColor: AppColors.voidBlack,
+          backgroundColor: AppColors.warmIvory,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
@@ -118,7 +118,7 @@ class _WardrobeItemDetailScreenState
     required WardrobeItemDetailArgs args,
   }) {
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.warmIvory,
       body: Stack(
         children: [
           ListView(
@@ -812,13 +812,14 @@ class _CategoryPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.bone,
+        color: AppColors.pureWhite,
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.hairlineStrong),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
+            color: AppColors.charcoal.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -830,7 +831,7 @@ class _CategoryPill extends StatelessWidget {
             size: 10,
             weight: FontWeight.w900,
             tracking: 1.1,
-            color: AppColors.voidBlack,
+            color: AppColors.softBlack,
           ),
         ),
       ),
@@ -938,28 +939,26 @@ class _FavoriteBadge extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 260),
       curve: Curves.easeOutBack,
-      height: 52,
-      width: 52,
+      height: 48,
+      width: 48,
       decoration: BoxDecoration(
-        color: favorite ? AppColors.acid : AppColors.surface,
+        color: favorite ? AppColors.terracotta : AppColors.pureWhite,
         shape: BoxShape.circle,
         border: Border.all(
-          color: favorite ? AppColors.acid : AppColors.hairlineStrong,
+          color: favorite ? AppColors.terracotta : AppColors.hairlineStrong,
         ),
-        boxShadow: favorite
-            ? [
-                BoxShadow(
-                  color: AppColors.acid.withValues(alpha: 0.18),
-                  blurRadius: 24,
-                  spreadRadius: 2,
-                ),
-              ]
-            : null,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.charcoal.withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Icon(
         favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-        color: favorite ? AppColors.voidBlack : AppColors.bone,
-        size: 22,
+        color: favorite ? AppColors.pureWhite : AppColors.charcoal,
+        size: 20,
       ),
     );
   }
@@ -1028,14 +1027,24 @@ class _QuickStatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassSurface(
-      radius: 18,
-      borderColor: AppColors.hairline,
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.pureWhite,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairlineStrong),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.charcoal.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
       padding: const EdgeInsets.fromLTRB(14, 15, 14, 15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: AppColors.acid),
+          Icon(icon, size: 18, color: AppColors.olive),
           const SizedBox(height: 18),
           Text(
             eyebrow,
@@ -1043,7 +1052,7 @@ class _QuickStatTile extends StatelessWidget {
               size: 9,
               weight: FontWeight.w800,
               tracking: 1.4,
-              color: AppColors.muted,
+              color: AppColors.inkMuted,
             ),
           ),
           const SizedBox(height: 5),
@@ -1054,7 +1063,7 @@ class _QuickStatTile extends StatelessWidget {
             style: AppType.body(
               13,
               weight: FontWeight.w700,
-              color: AppColors.bone,
+              color: AppColors.charcoal,
             ),
           ),
         ],
@@ -1111,38 +1120,38 @@ class _WearActionCardState extends State<_WearActionCard> {
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: disabled
-                  ? [AppColors.surface, AppColors.raised]
-                  : [AppColors.acid, AppColors.bone],
+            borderRadius: BorderRadius.circular(16),
+            color: disabled ? AppColors.paperRaised : AppColors.charcoal,
+            border: Border.all(
+              color: disabled
+                  ? AppColors.hairlineStrong
+                  : AppColors.charcoal,
             ),
             boxShadow: disabled
                 ? null
                 : [
                     BoxShadow(
-                      color: AppColors.acid.withValues(alpha: 0.14),
-                      blurRadius: 32,
-                      offset: const Offset(0, 16),
+                      color: AppColors.charcoal.withValues(alpha: 0.12),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
                     ),
                   ],
           ),
           child: Row(
             children: [
               Container(
-                height: 48,
-                width: 48,
+                height: 44,
+                width: 44,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: disabled
-                      ? AppColors.raised
-                      : AppColors.voidBlack.withValues(alpha: 0.12),
+                      ? AppColors.paperSurface
+                      : AppColors.warmIvory.withValues(alpha: 0.14),
                 ),
                 child: Icon(
                   Icons.check_rounded,
-                  color: disabled ? AppColors.muted : AppColors.voidBlack,
+                  color: disabled ? AppColors.inkMuted : AppColors.warmIvory,
+                  size: 20,
                 ),
               ),
               const SizedBox(width: 14),
@@ -1151,25 +1160,27 @@ class _WearActionCardState extends State<_WearActionCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      disabled ? 'ARCHIVED ITEM' : 'READY TO WEAR?',
+                      disabled ? 'ARCHIVED PIECE' : 'ACTIVE ROTATION',
                       style: AppType.label(
                         size: 9,
-                        weight: FontWeight.w900,
+                        weight: FontWeight.w800,
                         tracking: 1.6,
                         color: disabled
-                            ? AppColors.muted
-                            : AppColors.voidBlack.withValues(alpha: 0.62),
+                            ? AppColors.inkMuted
+                            : AppColors.olive,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
                       disabled
-                          ? 'Restore it to wear this piece'
+                          ? 'Restore to wear this piece'
                           : 'Mark this piece as worn',
                       style: AppType.body(
-                        15,
-                        weight: FontWeight.w800,
-                        color: disabled ? AppColors.muted : AppColors.voidBlack,
+                        14.5,
+                        weight: FontWeight.w700,
+                        color: disabled
+                            ? AppColors.inkMuted
+                            : AppColors.warmIvory,
                       ),
                     ),
                   ],
@@ -1177,7 +1188,8 @@ class _WearActionCardState extends State<_WearActionCard> {
               ),
               Icon(
                 Icons.arrow_forward_rounded,
-                color: disabled ? AppColors.muted : AppColors.voidBlack,
+                color: disabled ? AppColors.inkMuted : AppColors.warmIvory,
+                size: 20,
               ),
             ],
           ),
@@ -1277,9 +1289,19 @@ class _DetailsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassSurface(
-      radius: 24,
-      borderColor: AppColors.hairline,
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.pureWhite,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.hairlineStrong),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.charcoal.withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
@@ -1328,7 +1350,7 @@ class _DetailsCard extends StatelessWidget {
             value: _enumLabel(item.status.name),
             valueColor: item.status == WardrobeItemStatus.archived
                 ? AppColors.danger
-                : AppColors.acid,
+                : AppColors.olive,
             isLast: true,
           ),
         ],
@@ -1376,11 +1398,11 @@ class _DetailRow extends StatelessWidget {
             height: 34,
             width: 34,
             decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(11),
-              border: Border.all(color: AppColors.hairline),
+              color: AppColors.paperRaised,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.hairlineStrong, width: 0.8),
             ),
-            child: Icon(icon, size: 16, color: AppColors.muted),
+            child: Icon(icon, size: 16, color: AppColors.charcoal),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1389,7 +1411,7 @@ class _DetailRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: AppType.body(12, color: AppColors.muted)),
+                  Text(label, style: AppType.label(size: 9.5, color: AppColors.inkMuted)),
                   const SizedBox(height: 3),
                   Text(
                     value,
@@ -1398,7 +1420,7 @@ class _DetailRow extends StatelessWidget {
                     style: AppType.body(
                       14,
                       weight: FontWeight.w700,
-                      color: valueColor ?? AppColors.bone,
+                      color: valueColor ?? AppColors.charcoal,
                     ),
                   ),
                 ],
@@ -1418,9 +1440,12 @@ class _NotesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassSurface(
-      radius: 24,
-      borderColor: AppColors.hairline,
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.paperRaised,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.hairlineStrong),
+      ),
       padding: const EdgeInsets.all(20),
       child: Stack(
         children: [
@@ -1430,7 +1455,7 @@ class _NotesCard extends StatelessWidget {
             child: Icon(
               Icons.format_quote_rounded,
               size: 56,
-              color: AppColors.acid.withValues(alpha: 0.10),
+              color: AppColors.charcoal.withValues(alpha: 0.06),
             ),
           ),
           Column(
@@ -1439,16 +1464,16 @@ class _NotesCard extends StatelessWidget {
               Text(
                 'NOTE',
                 style: AppType.label(
-                  size: 10,
+                  size: 9.5,
                   weight: FontWeight.w900,
                   tracking: 1.8,
-                  color: AppColors.acid,
+                  color: AppColors.terracotta,
                 ),
               ),
               const SizedBox(height: 12),
               Text(
                 notes.trim(),
-                style: AppType.body(15, color: AppColors.bone, height: 1.55),
+                style: AppType.body(14.5, color: AppColors.charcoal, height: 1.55),
               ),
             ],
           ),
@@ -1904,8 +1929,8 @@ class _DetailErrorView extends StatelessWidget {
             const SizedBox(height: 24),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.bone,
-                foregroundColor: AppColors.voidBlack,
+                backgroundColor: AppColors.charcoal,
+                foregroundColor: AppColors.pureWhite,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 22,
                   vertical: 14,
@@ -1930,7 +1955,7 @@ class _SessionRequiredView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.warmIvory,
       body: SafeArea(
         child: Center(
           child: Padding(

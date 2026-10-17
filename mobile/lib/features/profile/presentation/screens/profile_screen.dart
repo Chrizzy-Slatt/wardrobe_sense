@@ -33,7 +33,7 @@ class ProfileScreen extends ConsumerWidget {
     final activeLanguage = AppLanguage.fromLocale(activeLocale);
 
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -41,7 +41,7 @@ class ProfileScreen extends ConsumerWidget {
           l10n?.navProfile ?? 'Profile',
           style: AppType.display(
             28,
-            color: AppColors.bone,
+            color: AppColors.charcoal,
           ),
         ),
         centerTitle: false,
@@ -54,33 +54,33 @@ class ProfileScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // User Identity Header Card
-              GlassSurface(
-                radius: 24,
-                borderColor: AppColors.hairlineStrong,
-                padding: const EdgeInsets.all(22),
+              // User Identity Header Card (Editorial Dossier)
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.pureWhite,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.hairline),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.charcoal.withValues(alpha: 0.04),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.all(20),
                 child: Row(
                   children: [
                     Container(
-                      width: 64,
-                      height: 64,
+                      width: 60,
+                      height: 60,
                       decoration: BoxDecoration(
+                        color: AppColors.paperRaised,
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          colors: [
-                            AppColors.acid,
-                            AppColors.bone,
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+                        border: Border.all(
+                          color: AppColors.hairlineStrong,
+                          width: 1.5,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.acid.withValues(alpha: 0.25),
-                            blurRadius: 16,
-                            spreadRadius: 2,
-                          ),
-                        ],
                       ),
                       child: Center(
                         child: Text(
@@ -88,13 +88,13 @@ class ProfileScreen extends ConsumerWidget {
                               ? displayName[0].toUpperCase()
                               : 'W',
                           style: AppType.display(
-                            28,
-                            color: AppColors.voidBlack,
+                            30,
+                            color: AppColors.charcoal,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 18),
+                    const SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +107,7 @@ class ProfileScreen extends ConsumerWidget {
                                   style: AppType.body(
                                     17,
                                     weight: FontWeight.w700,
-                                    color: AppColors.bone,
+                                    color: AppColors.charcoal,
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -119,7 +119,7 @@ class ProfileScreen extends ConsumerWidget {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.raised,
+                                  color: AppColors.paperRaised,
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(color: AppColors.hairline),
                                 ),
@@ -128,14 +128,14 @@ class ProfileScreen extends ConsumerWidget {
                                   style: AppType.label(
                                     size: 9,
                                     weight: FontWeight.w700,
-                                    color: AppColors.acid,
+                                    color: AppColors.olive,
                                     tracking: 1.2,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 5),
+                          const SizedBox(height: 4),
                           Text(
                             email,
                             style: AppType.body(
@@ -208,45 +208,53 @@ class ProfileScreen extends ConsumerWidget {
                 children: [
                   ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-                    leading: const Icon(Icons.cloud_outlined, color: AppColors.boneDim, size: 22),
+                    leading: const Icon(Icons.cloud_outlined, color: AppColors.charcoal, size: 22),
                     title: Text(
                       l10n?.environmentLabel ?? 'Environment',
-                      style: AppType.body(14, weight: FontWeight.w600, color: AppColors.bone),
+                      style: AppType.body(14, weight: FontWeight.w600, color: AppColors.charcoal),
                     ),
-                    trailing: Text(
-                      appConfig.environment.name.toUpperCase(),
-                      style: AppType.label(
-                        size: 11,
-                        weight: FontWeight.w700,
-                        color: AppColors.acid,
-                        tracking: 1.2,
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.paperRaised,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppColors.hairline),
+                      ),
+                      child: Text(
+                        appConfig.environment.name.toUpperCase(),
+                        style: AppType.label(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          color: AppColors.charcoal,
+                          tracking: 1.2,
+                        ),
                       ),
                     ),
                   ),
                   _buildDivider(),
                   ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-                    leading: const Icon(Icons.api_outlined, color: AppColors.acid, size: 22),
+                    leading: const Icon(Icons.api_outlined, color: AppColors.olive, size: 22),
                     title: Row(
                       children: [
                         Text(
                           l10n?.apiBaseUrlLabel ?? 'API Base URL',
-                          style: AppType.body(14, weight: FontWeight.w600, color: AppColors.bone),
+                          style: AppType.body(14, weight: FontWeight.w600, color: AppColors.charcoal),
                         ),
                         const SizedBox(width: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppColors.acid.withValues(alpha: 0.15),
+                            color: AppColors.paperRaised,
                             borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: AppColors.acid.withValues(alpha: 0.3)),
+                            border: Border.all(color: AppColors.hairline),
                           ),
                           child: Text(
                             'CHANGE',
                             style: AppType.label(
                               size: 8.5,
                               weight: FontWeight.w800,
-                              color: AppColors.acid,
+                              color: AppColors.olive,
                               tracking: 0.8,
                             ),
                           ),
@@ -270,7 +278,7 @@ class ProfileScreen extends ConsumerWidget {
                     trailing: const Icon(
                       Icons.tune,
                       size: 20,
-                      color: AppColors.boneDim,
+                      color: AppColors.muted,
                     ),
                     onTap: () => DevHostSelectionSheet.show(context),
                   ),
@@ -278,7 +286,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 32),
 
-              // Logout Button
+              // Logout Button (Archival Destructive Action)
               Pressable(
                 onTap: () async {
                   final confirmed = await ConfirmDialog.show(
@@ -293,9 +301,19 @@ class ProfileScreen extends ConsumerWidget {
                     await ref.read(authControllerProvider.notifier).logout();
                   }
                 },
-                child: GlassSurface(
-                  radius: 16,
-                  borderColor: const Color(0x33FF5555),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.pureWhite,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.terracotta.withValues(alpha: 0.35)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.charcoal.withValues(alpha: 0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -303,7 +321,7 @@ class ProfileScreen extends ConsumerWidget {
                       const Icon(
                         Icons.logout,
                         size: 18,
-                        color: AppColors.danger,
+                        color: AppColors.terracotta,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -311,7 +329,7 @@ class ProfileScreen extends ConsumerWidget {
                         style: AppType.body(
                           14,
                           weight: FontWeight.w700,
-                          color: AppColors.danger,
+                          color: AppColors.terracotta,
                         ),
                       ),
                     ],
@@ -337,16 +355,26 @@ class ProfileScreen extends ConsumerWidget {
           size: 10,
           weight: FontWeight.w700,
           tracking: 2.0,
-          color: AppColors.boneDim,
+          color: AppColors.muted,
         ),
       ),
     );
   }
 
   Widget _buildSettingsCard({required List<Widget> children}) {
-    return GlassSurface(
-      radius: 20,
-      borderColor: AppColors.hairline,
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.pureWhite,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.hairline),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.charcoal.withValues(alpha: 0.03),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
       child: Column(
         children: children,
       ),
@@ -363,13 +391,13 @@ class ProfileScreen extends ConsumerWidget {
   }) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-      leading: Icon(icon, color: AppColors.acid, size: 22),
+      leading: Icon(icon, color: AppColors.charcoal, size: 22),
       title: Text(
         title,
         style: AppType.body(
           14,
           weight: FontWeight.w600,
-          color: AppColors.bone,
+          color: AppColors.charcoal,
         ),
       ),
       subtitle: Text(
@@ -383,7 +411,7 @@ class ProfileScreen extends ConsumerWidget {
           const Icon(
             Icons.chevron_right,
             size: 20,
-            color: AppColors.boneDim,
+            color: AppColors.muted,
           ),
       onTap: onTap,
     );

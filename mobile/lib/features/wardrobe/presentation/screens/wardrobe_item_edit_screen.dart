@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:wardrobe_sense/design/design.dart';
 import 'package:wardrobe_sense/features/wardrobe/data/models/wardrobe_enums.dart';
 import 'package:wardrobe_sense/features/wardrobe/data/models/wardrobe_item_model.dart';
 import 'package:wardrobe_sense/features/wardrobe/presentation/providers/wardrobe_providers.dart';
@@ -95,8 +96,20 @@ class _WardrobeItemEditScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
-        title: const Text('Edit Item'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: GlassIconButton(
+          icon: Icons.arrow_back,
+          tooltip: 'Back',
+          size: 40,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        title: Text(
+          'Edit Item',
+          style: AppType.display(24, color: AppColors.softBlack),
+        ),
       ),
       body: Form(
         key: _formKey,

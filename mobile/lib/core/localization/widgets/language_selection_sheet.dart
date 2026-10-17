@@ -194,11 +194,11 @@ class LanguageSelectionSheet extends ConsumerWidget {
                               width: 38,
                               height: 38,
                               decoration: BoxDecoration(
-                                color: AppColors.voidBlack,
+                                color: AppColors.paperRaised,
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
                                   color: isSelected
-                                      ? AppColors.acid.withValues(alpha: 0.4)
+                                      ? AppColors.charcoal
                                       : AppColors.hairlineStrong,
                                 ),
                               ),
@@ -271,7 +271,7 @@ class LanguageSelectionSheet extends ConsumerWidget {
                                   ? const Icon(
                                       Icons.check,
                                       size: 13,
-                                      color: AppColors.voidBlack,
+                                      color: AppColors.pureWhite,
                                     )
                                   : null,
                             ),

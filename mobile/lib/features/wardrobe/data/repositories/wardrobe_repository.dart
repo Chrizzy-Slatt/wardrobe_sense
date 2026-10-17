@@ -112,7 +112,11 @@ final class DefaultWardrobeRepository implements WardrobeRepository {
         sortOrder: sortOrder,
       );
 
-      await _local.upsertPage(remotePage);
+      try {
+        await _local.upsertPage(remotePage);
+      } catch (_) {
+        // Local offline cache failure (e.g. web platform) should never prevent live backend data from returning
+      }
 
       return remotePage;
     } on DioException catch (error) {
@@ -160,7 +164,9 @@ final class DefaultWardrobeRepository implements WardrobeRepository {
     try {
       final item = await _remote.getItem(itemId);
 
-      await _local.upsertItem(item);
+      try {
+        await _local.upsertItem(item);
+      } catch (_) {}
 
       return item;
     } on DioException catch (error) {
@@ -186,7 +192,9 @@ final class DefaultWardrobeRepository implements WardrobeRepository {
   }) async {
     final item = await _remote.updateItem(itemId: itemId, changes: changes);
 
-    await _local.upsertItemMetadata(item);
+    try {
+      await _local.upsertItemMetadata(item);
+    } catch (_) {}
 
     return item;
   }
@@ -198,21 +206,23 @@ final class DefaultWardrobeRepository implements WardrobeRepository {
   }) async {
     await _remote.archiveItem(itemId);
 
-    final cached = await _local.getItem(userId: userId, itemId: itemId);
+    try {
+      final cached = await _local.getItem(userId: userId, itemId: itemId);
 
-    if (cached == null) {
-      return;
-    }
+      if (cached == null) {
+        return;
+      }
 
-    final now = DateTime.now().toUtc();
+      final now = DateTime.now().toUtc();
 
-    await _local.upsertItemMetadata(
-      cached.copyWith(
-        status: WardrobeItemStatus.archived,
-        archivedAt: now,
-        updatedAt: now,
-      ),
-    );
+      await _local.upsertItemMetadata(
+        cached.copyWith(
+          status: WardrobeItemStatus.archived,
+          archivedAt: now,
+          updatedAt: now,
+        ),
+      );
+    } catch (_) {}
   }
 
   @override
@@ -222,7 +232,9 @@ final class DefaultWardrobeRepository implements WardrobeRepository {
   }) async {
     final item = await _remote.restoreItem(itemId);
 
-    await _local.upsertItem(item);
+    try {
+      await _local.upsertItem(item);
+    } catch (_) {}
 
     return item;
   }
@@ -242,8 +254,10 @@ final class DefaultWardrobeRepository implements WardrobeRepository {
       notes: notes,
     );
 
-    await _local.upsertItemMetadata(result.item);
-    await _local.upsertWearHistory(result.wear);
+    try {
+      await _local.upsertItemMetadata(result.item);
+      await _local.upsertWearHistory(result.wear);
+    } catch (_) {}
 
     return result;
   }
@@ -256,9 +270,11 @@ final class DefaultWardrobeRepository implements WardrobeRepository {
     try {
       final history = await _remote.getWearHistory(itemId);
 
-      for (final wear in history) {
-        await _local.upsertWearHistory(wear);
-      }
+      try {
+        for (final wear in history) {
+          await _local.upsertWearHistory(wear);
+        }
+      } catch (_) {}
 
       return history;
     } on DioException catch (error) {

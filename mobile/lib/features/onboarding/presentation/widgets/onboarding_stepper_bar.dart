@@ -43,20 +43,11 @@ class OnboardingStepperBar extends StatelessWidget {
                     height: isCurrent ? 4 : 3,
                     decoration: BoxDecoration(
                       color: isCurrent
-                          ? AppColors.acid
+                          ? AppColors.primaryInkLight
                           : isPassed
-                              ? AppColors.bone.withValues(alpha: 0.6)
-                              : AppColors.hairlineStrong,
+                              ? AppColors.aiSlate
+                              : AppColors.subtleBorder.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(2),
-                      boxShadow: isCurrent
-                          ? [
-                              BoxShadow(
-                                color: AppColors.acid.withValues(alpha: 0.45),
-                                blurRadius: 8,
-                                spreadRadius: 0.5,
-                              ),
-                            ]
-                          : null,
                     ),
                   ),
                 ),
@@ -72,23 +63,22 @@ class OnboardingStepperBar extends StatelessWidget {
                 style: AppType.label(
                   size: 10,
                   weight: FontWeight.w700,
-                  color: AppColors.muted,
+                  color: AppColors.secondaryMutedText,
                   tracking: 1.8,
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.raised,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppColors.hairline),
+                  color: AppColors.aiSlate,
+                  borderRadius: BorderRadius.circular(2),
                 ),
                 child: Text(
                   label.toUpperCase(),
                   style: AppType.label(
                     size: 9.5,
                     weight: FontWeight.w700,
-                    color: AppColors.acid,
+                    color: AppColors.acidVolt,
                     tracking: 1.5,
                   ),
                 ),

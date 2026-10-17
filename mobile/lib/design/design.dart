@@ -18,4 +18,6 @@ export 'widgets/editorial.dart';
 export 'widgets/floating_nav_bar.dart';
 export 'widgets/primitives.dart';
 export 'widgets/toast.dart';
+export '../shared/widgets/floating_glass_container.dart';
+
 

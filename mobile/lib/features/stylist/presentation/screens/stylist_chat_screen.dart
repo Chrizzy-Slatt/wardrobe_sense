@@ -68,7 +68,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
     });
 
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -86,7 +86,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                 const Icon(
                   Icons.auto_awesome,
                   size: 13,
-                  color: AppColors.acid,
+                  color: AppColors.mutedOlive,
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -95,7 +95,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                     size: 9.5,
                     tracking: 1.4,
                     weight: FontWeight.w700,
-                    color: AppColors.acid,
+                    color: AppColors.mutedOlive,
                   ),
                 ),
               ],
@@ -105,7 +105,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
               context.l10n.aiStylistConsultation,
               style: AppType.display(
                 22,
-                color: AppColors.bone,
+                color: AppColors.softBlack,
               ),
             ),
           ],
@@ -161,7 +161,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                     Expanded(
                       child: Text(
                         chatState.error!,
-                        style: AppType.body(12, color: AppColors.bone),
+                        style: AppType.body(12, color: AppColors.softBlack),
                       ),
                     ),
                   ],
@@ -198,23 +198,26 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: AppColors.acid,
+                color: AppColors.charcoal,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
                 Icons.auto_awesome,
                 size: 16,
-                color: AppColors.voidBlack,
+                color: AppColors.warmIvory,
               ),
             ),
           ],
           Flexible(
             child: isUser
                 ? Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-                    decoration: BoxDecoration(
-                      color: AppColors.bone,
-                      borderRadius: const BorderRadius.only(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 13,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: AppColors.charcoal,
+                      borderRadius: BorderRadius.only(
                         topLeft: Radius.circular(20),
                         topRight: Radius.circular(20),
                         bottomLeft: Radius.circular(20),
@@ -225,17 +228,34 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                       message.text,
                       style: AppType.body(
                         14,
-                        color: AppColors.voidBlack,
+                        color: AppColors.warmIvory,
                         weight: FontWeight.w500,
                         height: 1.45,
                       ),
                     ),
                   )
-                : GlassSurface(
-                    radius: 20,
-                    blur: 16,
-                    borderColor: AppColors.hairline,
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                : Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.pureWhite,
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(4),
+                        topRight: Radius.circular(20),
+                        bottomLeft: Radius.circular(20),
+                        bottomRight: Radius.circular(20),
+                      ),
+                      border: Border.all(color: AppColors.hairlineStrong),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.charcoal.withValues(alpha: 0.03),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -243,7 +263,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                           message.text,
                           style: AppType.body(
                             14,
-                            color: AppColors.bone,
+                            color: AppColors.charcoal,
                             height: 1.5,
                           ),
                         ),
@@ -261,10 +281,12 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0x1AD2FF4D),
+                                  color: AppColors.paperRaised,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
-                                    color: const Color(0x40D2FF4D),
+                                    color: AppColors.olive.withValues(
+                                      alpha: 0.4,
+                                    ),
                                   ),
                                 ),
                                 child: Row(
@@ -273,15 +295,15 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                                     const Icon(
                                       Icons.lightbulb_outline,
                                       size: 12,
-                                      color: AppColors.acid,
+                                      color: AppColors.olive,
                                     ),
                                     const SizedBox(width: 5),
                                     Text(
                                       gap,
                                       style: AppType.label(
                                         size: 10,
-                                        weight: FontWeight.w600,
-                                        color: AppColors.acid,
+                                        weight: FontWeight.w700,
+                                        color: AppColors.olive,
                                       ),
                                     ),
                                   ],
@@ -311,19 +333,28 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: AppColors.acid,
+              color: AppColors.charcoal,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.auto_awesome,
               size: 16,
-              color: AppColors.voidBlack,
+              color: AppColors.warmIvory,
             ),
           ),
-          GlassSurface(
-            radius: 16,
-            blur: 16,
-            borderColor: AppColors.hairline,
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.pureWhite,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.hairlineStrong),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.charcoal.withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -333,7 +364,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                   height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: AppColors.acid,
+                    color: AppColors.mutedOlive,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -341,7 +372,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                   'Consulting wardrobe intelligence...',
                   style: AppType.body(
                     13,
-                    color: AppColors.boneDim,
+                    color: AppColors.charcoal,
                   ),
                 ),
               ],
@@ -381,55 +412,65 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
         20,
         MediaQuery.paddingOf(context).bottom + 12,
       ),
-      child: GlassSurface(
-        radius: 28,
-        blur: 24,
-        borderColor: AppColors.hairlineStrong,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 4, 6, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _textController,
-                  focusNode: _focusNode,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.send,
-                  style: AppType.body(14, color: AppColors.bone),
-                  onSubmitted: (_) => _sendMessage(),
-                  decoration: InputDecoration(
-                    hintText: context.l10n.chatInputHint,
-                    hintStyle: AppType.body(
-                      14,
-                      color: AppColors.muted,
-                    ),
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.pureWhite,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: AppColors.hairlineStrong),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.charcoal.withValues(alpha: 0.04),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.fromLTRB(18, 4, 6, 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _textController,
+                focusNode: _focusNode,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.send,
+                style: AppType.body(14, color: AppColors.charcoal),
+                onSubmitted: (_) => _sendMessage(),
+                decoration: InputDecoration(
+                  hintText: context.l10n.chatInputHint,
+                  hintStyle: AppType.body(
+                    14,
+                    color: AppColors.inkMuted,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Pressable(
+              onTap: isLoading ? null : () => _sendMessage(),
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: isLoading ? AppColors.paperRaised : AppColors.charcoal,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Icon(
+                    Icons.arrow_upward,
+                    size: 18,
+                    color: isLoading ? AppColors.inkMuted : AppColors.warmIvory,
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Pressable(
-                onTap: isLoading ? null : () => _sendMessage(),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: isLoading ? AppColors.raised : AppColors.acid,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Icon(
-                      Icons.arrow_upward,
-                      size: 20,
-                      color: isLoading ? AppColors.muted : AppColors.voidBlack,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

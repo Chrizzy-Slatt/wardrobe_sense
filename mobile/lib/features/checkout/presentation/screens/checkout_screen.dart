@@ -105,204 +105,279 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.canvasLight,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: GlassIconButton(
-            icon: Icons.arrow_back,
-            tooltip: 'Back',
-            size: 38,
-            onPressed: () => context.pop(),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.pureWhite,
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFFE4E4E0)),
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.primaryInkLight, size: 20),
+              tooltip: 'Back',
+              onPressed: () => context.pop(),
+            ),
           ),
         ),
         title: Text(
           'CHECKOUT',
           style: AppType.label(
             size: 11,
-            color: AppColors.muted,
+            color: AppColors.primaryInkLight,
             weight: FontWeight.w700,
             tracking: 2.0,
           ),
         ),
         centerTitle: true,
       ),
-      body: Stack(
-        children: [
-          const Positioned.fill(
-            child: AuroraBackground(opacity: 0.3),
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Section 1: Shipping Address
-                        _buildSectionHeader(
-                          icon: Icons.location_on_outlined,
-                          title: l10n?.shippingAddress.toUpperCase() ??
-                              'SHIPPING ADDRESS',
-                        ),
-                        const SizedBox(height: 10),
-                        addressesAsync.when(
-                          loading: () => const LoadingState(),
-                          error: (err, stack) => _buildAddAddressPrompt(),
-                          data: (addresses) {
-                            if (addresses.isEmpty) {
-                              return _buildAddAddressPrompt();
-                            }
-                            final selected = addresses.firstWhere(
-                              (a) => a.id == selectedAddressId,
-                              orElse: () => addresses.first,
-                            );
-                            return _buildSelectedAddressCard(
-                              selected,
-                              addresses,
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 24),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Section 1: Shipping Address
+                    _buildSectionHeader(
+                      icon: Icons.location_on_outlined,
+                      title: l10n?.shippingAddress.toUpperCase() ??
+                          'SHIPPING ADDRESS',
+                    ),
+                    const SizedBox(height: 10),
+                    addressesAsync.when(
+                      loading: () => const LoadingState(),
+                      error: (err, stack) => _buildAddAddressPrompt(),
+                      data: (addresses) {
+                        if (addresses.isEmpty) {
+                          return _buildAddAddressPrompt();
+                        }
+                        final selected = addresses.firstWhere(
+                          (a) => a.id == selectedAddressId,
+                          orElse: () => addresses.first,
+                        );
+                        return _buildSelectedAddressCard(
+                          selected,
+                          addresses,
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 24),
 
-                        // Section 2: Delivery Courier
-                        _buildSectionHeader(
-                          icon: Icons.local_shipping_outlined,
-                          title: l10n?.deliveryCourier.toUpperCase() ??
-                              'DELIVERY COURIER',
-                        ),
-                        const SizedBox(height: 10),
-                        if (selectedAddressId != null)
-                          Consumer(
-                            builder: (context, ref, _) {
-                              final optionsAsync = ref.watch(
-                                shippingOptionsProvider(selectedAddressId),
-                              );
-                              return optionsAsync.when(
-                                loading: () => const LoadingState(),
-                                error: (e, _) => Text(
-                                  'Unable to load shipping rates: $e',
-                                  style: AppType.body(13, color: AppColors.danger),
-                                ),
-                                data: (options) {
-                                  if (options.isEmpty) {
-                                    return Text(
-                                      'No couriers available for this address.',
-                                      style: AppType.body(13,
-                                          color: AppColors.boneDim),
-                                    );
-                                  }
+                    // Section 2: Delivery Courier
+                    _buildSectionHeader(
+                      icon: Icons.local_shipping_outlined,
+                      title: l10n?.deliveryCourier.toUpperCase() ??
+                          'DELIVERY COURIER',
+                    ),
+                    const SizedBox(height: 10),
+                    if (selectedAddressId != null)
+                      Consumer(
+                        builder: (context, ref, _) {
+                          final optionsAsync = ref.watch(
+                            shippingOptionsProvider(selectedAddressId),
+                          );
+                          return optionsAsync.when(
+                            loading: () => const LoadingState(),
+                            error: (e, _) => Text(
+                              'Unable to load shipping rates: $e',
+                              style: AppType.body(13, color: AppColors.danger),
+                            ),
+                            data: (options) {
+                              if (options.isEmpty) {
+                                return Text(
+                                  'No couriers available for this address.',
+                                  style: AppType.body(13,
+                                      color: AppColors.muted),
+                                );
+                              }
 
-                                  // Auto-select first courier if none selected
-                                  if (selectedShipping == null &&
-                                      options.isNotEmpty) {
-                                    WidgetsBinding.instance
-                                        .addPostFrameCallback((_) {
+                              // Auto-select first courier if none selected
+                              if (selectedShipping == null &&
+                                  options.isNotEmpty) {
+                                WidgetsBinding.instance
+                                    .addPostFrameCallback((_) {
+                                  ref
+                                      .read(selectedShippingOptionProvider
+                                          .notifier)
+                                      .state = options.first;
+                                });
+                              }
+
+                              return Column(
+                                children: options.map((option) {
+                                  final isSelected = selectedShipping
+                                          ?.serviceCode ==
+                                      option.serviceCode;
+                                  return _CourierOptionTile(
+                                    option: option,
+                                    isSelected: isSelected,
+                                    currencyFormat: currencyFormat,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
                                       ref
-                                          .read(selectedShippingOptionProvider
-                                              .notifier)
-                                          .state = options.first;
-                                    });
-                                  }
-
-                                  return Column(
-                                    children: options.map((option) {
-                                      final isSelected = selectedShipping
-                                              ?.serviceCode ==
-                                          option.serviceCode;
-                                      return _CourierOptionTile(
-                                        option: option,
-                                        isSelected: isSelected,
-                                        currencyFormat: currencyFormat,
-                                        onTap: () {
-                                          HapticFeedback.selectionClick();
-                                          ref
-                                              .read(
-                                                  selectedShippingOptionProvider
-                                                      .notifier)
-                                              .state = option;
-                                        },
-                                      );
-                                    }).toList(),
+                                          .read(
+                                              selectedShippingOptionProvider
+                                                  .notifier)
+                                          .state = option;
+                                    },
                                   );
-                                },
+                                }).toList(),
                               );
                             },
-                          )
-                        else
-                          Text(
-                            'Please select a shipping address first.',
-                            style: AppType.body(13, color: AppColors.muted),
-                          ),
-                        const SizedBox(height: 24),
+                          );
+                        },
+                      )
+                    else
+                      Text(
+                        'Please select a shipping address first.',
+                        style: AppType.body(13, color: AppColors.muted),
+                      ),
+                    const SizedBox(height: 24),
 
-                        // Section 3: Order Notes
-                        _buildSectionHeader(
-                          icon: Icons.sticky_note_2_outlined,
-                          title: 'ORDER NOTES (OPTIONAL)',
-                        ),
-                        const SizedBox(height: 10),
-                        TextField(
-                          controller: _notesController,
-                          maxLines: 2,
-                          style: AppType.body(14, color: AppColors.pureWhite),
-                          decoration: InputDecoration(
-                            hintText:
-                                'Drop-off instructions, gate code, or landmark...',
-                            hintStyle:
-                                AppType.body(13, color: AppColors.muted),
-                            filled: true,
-                            fillColor: AppColors.raised,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide:
-                                  const BorderSide(color: AppColors.hairline),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide:
-                                  const BorderSide(color: AppColors.hairline),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide:
-                                  const BorderSide(color: AppColors.acid),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-
-                        // Section 4: Price Breakdown
-                        _buildSectionHeader(
-                          icon: Icons.receipt_long_outlined,
-                          title: l10n?.orderSummary.toUpperCase() ??
-                              'ORDER SUMMARY',
-                        ),
-                        const SizedBox(height: 10),
-                        _buildSummaryCard(
-                          cartAsync: cartAsync,
-                          quoteAsync: quoteAsync,
-                          selectedShipping: selectedShipping,
-                          currencyFormat: currencyFormat,
-                          l10n: l10n,
-                        ),
-                      ],
+                    // Section 3: Payment Method
+                    _buildSectionHeader(
+                      icon: Icons.payment_outlined,
+                      title: 'PAYMENT METHOD',
                     ),
-                  ),
-                ),
+                    const SizedBox(height: 10),
+                    _buildPaymentMethodSection(),
+                    const SizedBox(height: 24),
 
-                // Bottom Place Order Bar
-                _buildBottomPlaceOrderBar(
-                  quoteAsync: quoteAsync,
-                  currencyFormat: currencyFormat,
-                  l10n: l10n,
+                    // Section 4: Order Notes
+                    _buildSectionHeader(
+                      icon: Icons.sticky_note_2_outlined,
+                      title: 'ORDER NOTES (OPTIONAL)',
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _notesController,
+                      maxLines: 2,
+                      style: AppType.body(14, color: AppColors.primaryInkLight),
+                      decoration: InputDecoration(
+                        hintText:
+                            'Drop-off instructions, gate code, or landmark...',
+                        hintStyle:
+                            AppType.body(13, color: AppColors.secondaryMutedText),
+                        filled: true,
+                        fillColor: AppColors.pureWhite,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide:
+                              const BorderSide(color: Color(0xFFE4E4E0)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide:
+                              const BorderSide(color: Color(0xFFE4E4E0)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide:
+                              const BorderSide(color: AppColors.primaryInkLight),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    // Section 5: Price Breakdown
+                    _buildSectionHeader(
+                      icon: Icons.receipt_long_outlined,
+                      title: l10n?.orderSummary.toUpperCase() ??
+                          'ORDER SUMMARY',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildSummaryCard(
+                      cartAsync: cartAsync,
+                      quoteAsync: quoteAsync,
+                      selectedShipping: selectedShipping,
+                      currencyFormat: currencyFormat,
+                      l10n: l10n,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Bottom Place Order Bar
+            _buildBottomPlaceOrderBar(
+              quoteAsync: quoteAsync,
+              currencyFormat: currencyFormat,
+              l10n: l10n,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPaymentMethodSection() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppColors.pureWhite,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE4E4E0)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.radio_button_checked,
+            size: 18,
+            color: AppColors.primaryInkLight,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'Xendit Payment Gateway',
+                      style: AppType.body(
+                        13.5,
+                        weight: FontWeight.w700,
+                        color: AppColors.primaryInkLight,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.aiSlate,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        'INSTANT',
+                        style: AppType.label(
+                          size: 9,
+                          color: AppColors.acidVolt,
+                          weight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Virtual Account, QRIS, E-Wallet & Credit Card',
+                  style: AppType.body(11.5, color: AppColors.secondaryMutedText),
                 ),
               ],
             ),
+          ),
+          const Icon(
+            Icons.lock_outline,
+            size: 16,
+            color: AppColors.secondaryMutedText,
           ),
         ],
       ),
@@ -315,13 +390,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: AppColors.acid),
+        Icon(icon, size: 16, color: AppColors.primaryInkLight),
         const SizedBox(width: 8),
         Text(
           title,
           style: AppType.label(
-            size: 11,
-            color: AppColors.boneDim,
+            size: 10.5,
+            color: AppColors.primaryInkLight,
             weight: FontWeight.w700,
             tracking: 1.6,
           ),
@@ -333,25 +408,25 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Widget _buildAddAddressPrompt() {
     return InkWell(
       onTap: () => AddAddressSheet.show(context),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         decoration: BoxDecoration(
-          color: AppColors.raised,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.hairline),
+          color: AppColors.pureWhite,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE4E4E0)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Icon(Icons.add_location_alt_outlined,
-                color: AppColors.acid, size: 20),
+                color: AppColors.primaryInkLight, size: 18),
             const SizedBox(width: 8),
             Text(
               '+ ADD SHIPPING ADDRESS',
               style: AppType.label(
-                size: 12,
-                color: AppColors.pureWhite,
+                size: 11,
+                color: AppColors.primaryInkLight,
                 weight: FontWeight.w700,
                 tracking: 1.2,
               ),
@@ -367,11 +442,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     List<UserAddressModel> allAddresses,
   ) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.raised,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.hairline),
+        color: AppColors.pureWhite,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE4E4E0)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,7 +461,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     style: AppType.body(
                       14,
                       weight: FontWeight.w700,
-                      color: AppColors.pureWhite,
+                      color: AppColors.primaryInkLight,
                     ),
                   ),
                   if (address.isDefault) ...[
@@ -395,15 +470,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceBlack,
+                        color: const Color(0xFFEFECE6),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: AppColors.hairline),
+                        border: Border.all(color: const Color(0xFFE4E4E0)),
                       ),
                       child: Text(
                         'DEFAULT',
                         style: AppType.label(
                           size: 9,
-                          color: AppColors.acid,
+                          color: AppColors.primaryInkLight,
                           weight: FontWeight.w700,
                         ),
                       ),
@@ -417,7 +492,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   'CHANGE',
                   style: AppType.label(
                     size: 11,
-                    color: AppColors.acid,
+                    color: AppColors.primaryInkLight,
                     weight: FontWeight.w700,
                     tracking: 1.2,
                   ),
@@ -428,12 +503,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           const SizedBox(height: 4),
           Text(
             address.phoneNumber,
-            style: AppType.body(12.5, color: AppColors.muted),
+            style: AppType.label(size: 11.5, color: AppColors.secondaryMutedText),
           ),
           const SizedBox(height: 6),
           Text(
             address.fullAddress,
-            style: AppType.body(13, color: AppColors.boneDim, height: 1.4),
+            style: AppType.body(13, color: AppColors.primaryInkLight, height: 1.4),
           ),
         ],
       ),
@@ -443,7 +518,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   void _showAddressSelectionModal(List<UserAddressModel> addresses) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.canvasLight,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -460,30 +535,43 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   size: 11,
                   weight: FontWeight.w700,
                   tracking: 1.6,
-                  color: AppColors.muted,
+                  color: AppColors.primaryInkLight,
                 ),
               ),
               const SizedBox(height: 12),
               ...addresses.map((a) {
-                return ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(a.recipientName,
-                      style: AppType.body(14, color: AppColors.pureWhite)),
-                  subtitle: Text(a.fullAddress,
-                      style: AppType.body(12, color: AppColors.muted)),
-                  trailing: ref.watch(selectedAddressIdProvider) == a.id
-                      ? const Icon(Icons.check_circle,
-                          color: AppColors.acid, size: 20)
-                      : null,
-                  onTap: () {
-                    ref.read(selectedAddressIdProvider.notifier).state = a.id;
-                    Navigator.of(ctx).pop();
-                  },
+                final isSelected = ref.watch(selectedAddressIdProvider) == a.id;
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.pureWhite,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isSelected ? AppColors.primaryInkLight : const Color(0xFFE4E4E0),
+                      width: 1.0,
+                    ),
+                  ),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                    title: Text(a.recipientName,
+                        style: AppType.body(14, weight: FontWeight.w600, color: AppColors.primaryInkLight)),
+                    subtitle: Text(a.fullAddress,
+                        style: AppType.body(12, color: AppColors.secondaryMutedText)),
+                    trailing: isSelected
+                        ? const Icon(Icons.check_circle,
+                            color: AppColors.primaryInkLight, size: 20)
+                        : null,
+                    onTap: () {
+                      ref.read(selectedAddressIdProvider.notifier).state = a.id;
+                      Navigator.of(ctx).pop();
+                    },
+                  ),
                 );
               }),
               const SizedBox(height: 12),
               PrimaryButton(
                 label: '+ ADD NEW ADDRESS',
+                useMonoArrow: true,
                 onPressed: () {
                   Navigator.of(ctx).pop();
                   AddAddressSheet.show(context);
@@ -504,28 +592,58 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     required AppLocalizations? l10n,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.raised,
+        color: AppColors.pureWhite,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.hairline),
+        border: Border.all(color: const Color(0xFFE4E4E0)),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
+                'INVOICE BREAKDOWN // ISSUE 01',
+                style: AppType.label(
+                  size: 9.0,
+                  weight: FontWeight.w700,
+                  tracking: 1.5,
+                  color: AppColors.secondaryMutedText,
+                ),
+              ),
+              Text(
+                'ESTIMATED',
+                style: AppType.label(
+                  size: 9.0,
+                  weight: FontWeight.w700,
+                  tracking: 1.0,
+                  color: AppColors.secondaryMutedText,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: Color(0xFFE4E4E0)),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
                 l10n?.subtotal ?? 'Subtotal',
-                style: AppType.body(13.5, color: AppColors.boneDim),
+                style: AppType.body(13.5, color: AppColors.secondaryMutedText),
               ),
               cartAsync.maybeWhen(
                 data: (cart) => Text(
                   currencyFormat.format(cart.subtotalDouble),
-                  style: AppType.body(13.5,
-                      weight: FontWeight.w600, color: AppColors.pureWhite),
+                  style: AppType.label(
+                    size: 13.5,
+                    weight: FontWeight.w800,
+                    color: AppColors.primaryInkLight,
+                  ),
                 ),
-                orElse: () => const Text('-'),
+                orElse: () => Text('-', style: AppType.label(size: 13.5, color: AppColors.primaryInkLight)),
               ),
             ],
           ),
@@ -535,38 +653,43 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             children: [
               Text(
                 l10n?.shippingFee ?? 'Shipping Fee',
-                style: AppType.body(13.5, color: AppColors.boneDim),
+                style: AppType.body(13.5, color: AppColors.secondaryMutedText),
               ),
               Text(
                 selectedShipping != null
                     ? currencyFormat.format(selectedShipping.cost)
                     : '-',
-                style: AppType.body(13.5,
-                    weight: FontWeight.w600, color: AppColors.pureWhite),
+                style: AppType.label(
+                  size: 13.5,
+                  weight: FontWeight.w800,
+                  color: AppColors.primaryInkLight,
+                ),
               ),
             ],
           ),
-          const Divider(height: 24, color: AppColors.hairline),
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: Color(0xFFE4E4E0)),
+          const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 l10n?.estimatedTotal ?? 'Total Amount',
                 style: AppType.body(14,
-                    weight: FontWeight.w700, color: AppColors.pureWhite),
+                    weight: FontWeight.w700, color: AppColors.primaryInkLight),
               ),
               quoteAsync.maybeWhen(
                 data: (quote) => Text(
                   quote != null
                       ? currencyFormat.format(quote.totalAmountDouble)
                       : '-',
-                  style: AppType.heading(
-                    18,
-                    weight: FontWeight.w700,
-                    color: AppColors.acid,
+                  style: AppType.label(
+                    size: 18,
+                    weight: FontWeight.w800,
+                    color: AppColors.primaryInkLight,
                   ),
                 ),
-                orElse: () => const Text('-'),
+                orElse: () => Text('-', style: AppType.label(size: 18, color: AppColors.primaryInkLight)),
               ),
             ],
           ),
@@ -582,13 +705,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }) {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceBlack,
-        border: const Border(top: BorderSide(color: AppColors.hairline)),
+      decoration: const BoxDecoration(
+        color: AppColors.pureWhite,
+        border: Border(top: BorderSide(color: Color(0xFFE4E4E0))),
       ),
       child: PrimaryButton(
         label: l10n?.placeOrder.toUpperCase() ?? 'PLACE ORDER',
-        icon: Icons.check_circle_outline,
+        useMonoArrow: true,
         isLoading: _isSubmitting,
         onPressed: _placeOrder,
       ),
@@ -620,12 +743,12 @@ class _CourierOptionTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             color: isSelected
-                ? AppColors.acid.withValues(alpha: 0.12)
-                : AppColors.raised,
+                ? AppColors.pureWhite
+                : AppColors.pureWhite.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? AppColors.acid : AppColors.hairline,
-              width: isSelected ? 1.5 : 1.0,
+              color: isSelected ? AppColors.primaryInkLight : const Color(0xFFE4E4E0),
+              width: 1.0,
             ),
           ),
           child: Row(
@@ -633,7 +756,7 @@ class _CourierOptionTile extends StatelessWidget {
               Icon(
                 isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
                 size: 18,
-                color: isSelected ? AppColors.acid : AppColors.muted,
+                color: isSelected ? AppColors.primaryInkLight : AppColors.secondaryMutedText,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -647,7 +770,7 @@ class _CourierOptionTile extends StatelessWidget {
                           style: AppType.body(
                             13.5,
                             weight: FontWeight.w600,
-                            color: AppColors.pureWhite,
+                            color: AppColors.primaryInkLight,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -655,14 +778,15 @@ class _CourierOptionTile extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceBlack,
+                            color: const Color(0xFFEFECE6),
                             borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: const Color(0xFFE4E4E0)),
                           ),
                           child: Text(
                             option.etd,
                             style: AppType.label(
                               size: 9.5,
-                              color: AppColors.muted,
+                              color: AppColors.primaryInkLight,
                               weight: FontWeight.w600,
                             ),
                           ),
@@ -672,17 +796,17 @@ class _CourierOptionTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       option.description,
-                      style: AppType.body(11.5, color: AppColors.muted),
+                      style: AppType.body(11.5, color: AppColors.secondaryMutedText),
                     ),
                   ],
                 ),
               ),
               Text(
                 currencyFormat.format(option.cost),
-                style: AppType.body(
-                  13.5,
-                  weight: FontWeight.w700,
-                  color: AppColors.pureWhite,
+                style: AppType.label(
+                  size: 13.5,
+                  weight: FontWeight.w800,
+                  color: AppColors.primaryInkLight,
                 ),
               ),
             ],

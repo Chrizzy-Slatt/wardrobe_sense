@@ -17,16 +17,25 @@ class WishlistScreen extends ConsumerWidget {
     final wishlistAsync = ref.watch(wishlistNotifierProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        leading: GlassIconButton(
-          icon: Icons.arrow_back,
-          tooltip: 'Back',
-          size: 40,
-          onPressed: () => context.pop(),
+        leading: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.pureWhite,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.subtleBorder),
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.softBlack, size: 20),
+              tooltip: 'Back',
+              onPressed: () => context.pop(),
+            ),
+          ),
         ),
         title: Text(
           'WISHLIST',
@@ -34,7 +43,7 @@ class WishlistScreen extends ConsumerWidget {
             size: 11,
             tracking: 2.0,
             weight: FontWeight.w800,
-            color: AppColors.bone,
+            color: AppColors.softBlack,
           ),
         ),
       ),

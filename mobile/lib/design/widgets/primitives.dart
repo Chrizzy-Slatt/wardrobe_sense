@@ -7,15 +7,15 @@ import '../tokens/app_colors.dart';
 import '../tokens/app_motion.dart';
 import '../tokens/app_typography.dart';
 
-/// Frosted-glass surface: blurred backdrop, faint white veil, hairline edge.
+/// Subtle frosted surface: blurred backdrop, warm ivory veil, hairline edge.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     required this.child,
     super.key,
-    this.radius = 28,
-    this.blur = 24,
+    this.radius = 16,
+    this.blur = 20,
     this.padding,
-    this.tint = const Color(0x99111112),
+    this.tint = const Color(0xD9F4F0E8),
     this.borderColor = AppColors.hairlineStrong,
   });
 
@@ -37,7 +37,7 @@ class GlassSurface extends StatelessWidget {
           decoration: BoxDecoration(
             color: tint,
             borderRadius: borderRadius,
-            border: Border.all(color: borderColor.withValues(alpha: 0.6)),
+            border: Border.all(color: borderColor.withValues(alpha: 0.7)),
           ),
           child: Material(
             type: MaterialType.transparency,
@@ -53,7 +53,7 @@ class GlassSurface extends StatelessWidget {
 
 enum AppButtonVariant { filled, accent, outline, ghost }
 
-/// Pill button with a trailing arrow badge. The one button used across the app.
+/// Editorial button with tailored corner radius and refined typography.
 class AppButton extends StatelessWidget {
   const AppButton({
     required this.label,
@@ -62,9 +62,11 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.filled,
     this.icon,
     this.showArrow = true,
+    this.useMonoArrow = false,
     this.isLoading = false,
     this.expand = true,
-    this.height = 56,
+    this.height = 52,
+    this.radius = 4,
   });
 
   final String label;
@@ -74,9 +76,11 @@ class AppButton extends StatelessWidget {
   /// Optional leading icon.
   final IconData? icon;
   final bool showArrow;
+  final bool useMonoArrow;
   final bool isLoading;
   final bool expand;
   final double height;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -84,37 +88,37 @@ class AppButton extends StatelessWidget {
 
     final (Color bg, Color fg, Color border, Color badge) = switch (variant) {
       AppButtonVariant.filled => (
-        AppColors.bone,
-        AppColors.voidBlack,
-        AppColors.bone,
-        AppColors.voidBlack,
+        AppColors.charcoal,
+        AppColors.warmIvory,
+        AppColors.charcoal,
+        AppColors.warmIvory,
       ),
       AppButtonVariant.accent => (
-        AppColors.acid,
-        AppColors.voidBlack,
-        AppColors.acid,
-        AppColors.voidBlack,
+        AppColors.terracotta,
+        AppColors.pureWhite,
+        AppColors.terracotta,
+        AppColors.pureWhite,
       ),
       AppButtonVariant.outline => (
         Colors.transparent,
-        AppColors.bone,
+        AppColors.charcoal,
         AppColors.hairlineStrong,
-        AppColors.bone,
+        AppColors.charcoal,
       ),
       AppButtonVariant.ghost => (
         Colors.transparent,
-        AppColors.bone,
+        AppColors.charcoal,
         Colors.transparent,
-        AppColors.bone,
+        AppColors.charcoal,
       ),
     };
 
     final badgeFg = variant == AppButtonVariant.outline ||
             variant == AppButtonVariant.ghost
-        ? AppColors.voidBlack
+        ? AppColors.warmIvory
         : (variant == AppButtonVariant.accent
-              ? AppColors.acid
-              : AppColors.bone);
+              ? AppColors.terracotta
+              : AppColors.charcoal);
 
     final content = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -136,7 +140,7 @@ class AppButton extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppType.body(
-                    15,
+                    14,
                     weight: FontWeight.w600,
                     color: fg,
                     height: 1.2,
@@ -146,25 +150,48 @@ class AppButton extends StatelessWidget {
             ],
           ),
         ),
-        if (showArrow || isLoading) ...[
-          const SizedBox(width: 14),
+        if (useMonoArrow) ...[
+          const SizedBox(width: 12),
+          if (isLoading)
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: fg,
+              ),
+            )
+          else
+            Text(
+              '→',
+              style: AppType.monoStyle(
+                size: 18,
+                weight: FontWeight.w500,
+                color: fg,
+              ),
+            ),
+        ] else if (showArrow || isLoading) ...[
+          const SizedBox(width: 12),
           AnimatedContainer(
             duration: AppMotion.base,
             curve: AppMotion.expoOut,
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: badge),
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: badge,
+            ),
             child: Center(
               child: isLoading
                   ? SizedBox(
-                      width: 16,
-                      height: 16,
+                      width: 14,
+                      height: 14,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: badgeFg,
                       ),
                     )
-                  : Icon(Icons.arrow_outward_rounded, size: 18, color: badgeFg),
+                  : Icon(Icons.arrow_outward_rounded, size: 16, color: badgeFg),
             ),
           ),
         ],
@@ -186,14 +213,14 @@ class AppButton extends StatelessWidget {
             height: height,
             width: expand ? double.infinity : null,
             padding: EdgeInsets.fromLTRB(
-              24,
+              20,
               0,
-              showArrow || isLoading ? 10 : 24,
+              useMonoArrow ? 20 : (showArrow || isLoading ? 10 : 20),
               0,
             ),
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.circular(height),
+              borderRadius: BorderRadius.circular(radius),
               border: Border.all(color: border),
             ),
             child: content,
@@ -257,11 +284,11 @@ class SectionLabel extends StatelessWidget {
         if (index != null) ...[
           Text(
             index!,
-            style: AppType.label(color: AppColors.acid, size: 10.5),
+            style: AppType.label(color: AppColors.terracotta, size: 10.5),
           ),
           const SizedBox(width: 10),
         ],
-        Flexible(child: MonoLabel(title, color: AppColors.bone)),
+        Flexible(child: MonoLabel(title, color: AppColors.charcoal)),
         const SizedBox(width: 14),
         const Expanded(child: Divider()),
         if (trailing != null) ...[const SizedBox(width: 14), trailing!],
@@ -270,7 +297,7 @@ class SectionLabel extends StatelessWidget {
           Pressable(
             onTap: onTrailingTap,
             semanticLabel: trailingLabel,
-            child: MonoLabel(trailingLabel!, color: AppColors.boneDim),
+            child: MonoLabel(trailingLabel!, color: AppColors.inkSecondary),
           ),
         ],
       ],
@@ -278,7 +305,7 @@ class SectionLabel extends StatelessWidget {
   }
 }
 
-/// Filter / category pill.
+/// Filter / category chip with tailored corner radius.
 class AppChip extends StatelessWidget {
   const AppChip({
     required this.label,
@@ -302,16 +329,16 @@ class AppChip extends StatelessWidget {
       onTap: onTap,
       child: Pressable(
         onTap: onTap,
-        scale: 0.94,
+        scale: 0.95,
         child: AnimatedContainer(
           duration: AppMotion.base,
           curve: AppMotion.expoOut,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.bone : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
+            color: selected ? AppColors.charcoal : AppColors.pureWhite,
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: selected ? AppColors.bone : AppColors.hairlineStrong,
+              color: selected ? AppColors.charcoal : AppColors.hairlineStrong,
             ),
           ),
           child: Row(
@@ -321,15 +348,15 @@ class AppChip extends StatelessWidget {
                 Icon(
                   icon,
                   size: 14,
-                  color: selected ? AppColors.voidBlack : AppColors.boneDim,
+                  color: selected ? AppColors.warmIvory : AppColors.inkSecondary,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
               ],
               Text(
                 label,
                 style: AppType.label(
                   size: 10.5,
-                  color: selected ? AppColors.voidBlack : AppColors.boneDim,
+                  color: selected ? AppColors.warmIvory : AppColors.charcoal,
                   weight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),

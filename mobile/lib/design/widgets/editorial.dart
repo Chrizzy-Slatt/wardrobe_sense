@@ -234,17 +234,25 @@ class GlassIconButton extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              GlassSurface(
-                radius: size,
-                blur: 16,
-                child: SizedBox(
-                  width: size,
-                  height: size,
-                  child: Icon(
-                    icon,
-                    size: 20,
-                    color: active ? AppColors.acid : AppColors.bone,
-                  ),
+              Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  color: AppColors.pureWhite,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.hairlineStrong),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.charcoal.withValues(alpha: 0.04),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  icon,
+                  size: size * 0.46,
+                  color: active ? AppColors.terracotta : AppColors.softBlack,
                 ),
               ),
               if (badge != null && badge! > 0)
@@ -257,14 +265,14 @@ class GlassIconButton extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.acid,
+                      color: AppColors.charcoal,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       '$badge',
                       style: AppType.label(
                         size: 9,
-                        color: AppColors.voidBlack,
+                        color: AppColors.pureWhite,
                         weight: FontWeight.w700,
                         tracking: 0,
                       ),

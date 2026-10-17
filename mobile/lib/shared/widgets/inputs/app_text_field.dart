@@ -40,9 +40,9 @@ class AppTextField extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 4),
-          child: MonoLabel(label, color: AppColors.boneDim),
+          child: MonoLabel(label, color: AppColors.muted),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           obscureText: obscureText,
@@ -52,17 +52,16 @@ class AppTextField extends StatelessWidget {
           enabled: enabled,
           autofillHints: autofillHints,
           textInputAction: textInputAction,
-          cursorColor: AppColors.acid,
-          style: AppType.body(16),
+          cursorColor: AppColors.charcoal,
+          style: AppType.body(15, color: AppColors.charcoal),
           decoration: InputDecoration(
             hintText: hint,
             prefixIcon: prefixIcon != null
                 ? Icon(prefixIcon, color: AppColors.muted, size: 20)
                 : null,
             suffixIcon: suffixIcon,
-            disabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: AppColors.hairline),
+            disabledBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: AppColors.hairline),
             ),
           ),
         ),

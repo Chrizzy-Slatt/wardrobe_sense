@@ -97,14 +97,14 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.warmIvory,
       body: Stack(
         children: [
           const Positioned.fill(child: _CommerceAmbientLayer()),
 
           RefreshIndicator(
-            color: AppColors.acid,
-            backgroundColor: AppColors.raised,
+            color: AppColors.mutedOlive,
+            backgroundColor: AppColors.pureWhite,
             onRefresh: _refresh,
             child: CustomScrollView(
               controller: _scrollController,
@@ -273,12 +273,12 @@ class _StickyShopMastheadDelegate extends SliverPersistentHeaderDelegate {
         child: Container(
           decoration: BoxDecoration(
             color: isScrolled
-                ? AppColors.voidBlack.withValues(alpha: 0.88)
+                ? AppColors.warmIvory.withValues(alpha: 0.92)
                 : Colors.transparent,
             border: Border(
               bottom: BorderSide(
                 color: isScrolled
-                    ? AppColors.hairline.withValues(alpha: 0.45)
+                    ? AppColors.hairlineStrong
                     : Colors.transparent,
                 width: 0.8,
               ),
@@ -306,7 +306,7 @@ class _StickyShopMastheadDelegate extends SliverPersistentHeaderDelegate {
                               size: 10,
                               weight: FontWeight.w900,
                               tracking: 2.2,
-                              color: AppColors.acid,
+                              color: AppColors.charcoal,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -316,7 +316,7 @@ class _StickyShopMastheadDelegate extends SliverPersistentHeaderDelegate {
                               vertical: 2.5,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.overlay,
+                              color: AppColors.paperRaised,
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(color: AppColors.hairline),
                             ),
@@ -326,7 +326,7 @@ class _StickyShopMastheadDelegate extends SliverPersistentHeaderDelegate {
                                 size: 8,
                                 weight: FontWeight.w700,
                                 tracking: 1.2,
-                                color: AppColors.muted,
+                                color: AppColors.olive,
                               ),
                             ),
                           ),
@@ -403,7 +403,7 @@ class _CommerceEditorialHeader extends StatelessWidget {
         children: [
           Text(
             context.l10n.curatedCommerceTitle,
-            style: AppType.display(32, color: AppColors.bone),
+            style: AppType.display(32, color: AppColors.charcoal),
           ),
 
           const SizedBox(height: 12),
@@ -411,10 +411,10 @@ class _CommerceEditorialHeader extends StatelessWidget {
           // Haute-Couture Marquee Ribbon
           Container(
             padding: const EdgeInsets.symmetric(vertical: 7),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               border: Border.symmetric(
                 horizontal: BorderSide(
-                  color: AppColors.hairline.withValues(alpha: 0.35),
+                  color: AppColors.hairline,
                 ),
               ),
             ),
@@ -431,16 +431,25 @@ class _CommerceEditorialHeader extends StatelessWidget {
 
           const SizedBox(height: 12),
 
-          GlassSurface(
-            radius: 18,
-            blur: 18,
-            borderColor: AppColors.hairlineStrong,
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.pureWhite,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.hairline),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.charcoal.withValues(alpha: 0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: TextField(
               controller: searchController,
               onSubmitted: onSearchSubmitted,
               textInputAction: TextInputAction.search,
-              style: AppType.body(14, color: AppColors.bone),
+              style: AppType.body(14, color: AppColors.charcoal),
               decoration: InputDecoration(
                 hintText: context.l10n.searchCatalogHint,
                 hintStyle: AppType.body(14, color: AppColors.muted),
@@ -542,24 +551,22 @@ class _CommerceIconButtonState extends State<_CommerceIconButton> {
               height: 44,
               width: 44,
               decoration: BoxDecoration(
-                color: _hovered ? AppColors.overlay : AppColors.surface,
-                borderRadius: BorderRadius.circular(15),
-                border: Border.all(color: AppColors.hairlineStrong),
-                boxShadow: _hovered
-                    ? [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.22),
-                          blurRadius: 18,
-                          offset: const Offset(0, 7),
-                        ),
-                      ]
-                    : null,
+                color: _hovered ? AppColors.paperRaised : AppColors.pureWhite,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.hairline),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.charcoal.withValues(alpha: 0.04),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Center(
-                    child: Icon(widget.icon, color: AppColors.bone, size: 20),
+                    child: Icon(widget.icon, color: AppColors.charcoal, size: 20),
                   ),
                   if (widget.badge != null)
                     Positioned(
@@ -588,9 +595,9 @@ class _CountBadge extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
       padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
-        color: AppColors.acid,
+        color: AppColors.terracotta,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.voidBlack, width: 2),
+        border: Border.all(color: AppColors.pureWhite, width: 1.5),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -599,7 +606,7 @@ class _CountBadge extends StatelessWidget {
           size: 7.5,
           weight: FontWeight.w900,
           tracking: 0.3,
-          color: AppColors.voidBlack,
+          color: AppColors.pureWhite,
         ),
       ),
     );
@@ -1266,17 +1273,17 @@ class _CommerceAmbientPainter extends CustomPainter {
       ).createShader(Offset.zero & size);
     canvas.drawRect(Offset.zero & size, acidAuraPaint);
 
-    // Lower-right warm obsidian velvet wash
-    final velvetPaint = Paint()
+    // Lower-right subtle terracotta warmth
+    final warmthPaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(0.75, 0.85),
         radius: 0.85,
         colors: [
-          const Color(0x12241F28),
+          AppColors.terracotta.withValues(alpha: 0.025),
           Colors.transparent,
         ],
       ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, velvetPaint);
+    canvas.drawRect(Offset.zero & size, warmthPaint);
 
     // Artisanal archival watermark ("L'ATELIER · 2026")
     final watermarkPainter = TextPainter(
@@ -1286,7 +1293,7 @@ class _CommerceAmbientPainter extends CustomPainter {
           fontSize: 26,
           fontWeight: FontWeight.w900,
           letterSpacing: 12,
-          color: AppColors.hairline.withValues(alpha: 0.024),
+          color: AppColors.charcoal.withValues(alpha: 0.025),
         ),
       ),
       textDirection: TextDirection.ltr,

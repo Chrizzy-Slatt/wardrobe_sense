@@ -12,14 +12,10 @@ class SplashScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.warmIvory,
       body: Stack(
         children: [
-          const Positioned.fill(
-            child: AuroraBackground(
-              opacity: 0.65,
-            ),
-          ),
+          const Positioned.fill(child: GrainOverlay()),
           SafeArea(
             child: Stack(
               children: [
@@ -35,17 +31,56 @@ class SplashScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Spacer(),
-                        const ChromeOrb(
-                          size: 110,
+                        Container(
+                          width: 80,
+                          height: 80,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.pureWhite,
+                            border: Border.all(
+                              color: AppColors.hairlineStrong,
+                              width: 1.0,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.charcoal.withValues(alpha: 0.04),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.mutedTaupe.withValues(alpha: 0.4),
+                                  width: 0.8,
+                                ),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'WS',
+                                  style: AppType.display(
+                                    26,
+                                    italic: true,
+                                    color: AppColors.charcoal,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 36),
                         Text(
                           l10n?.appTitle ?? 'WARDROBE SENSE',
                           style: AppType.label(
-                            size: 12,
-                            weight: FontWeight.w700,
+                            size: 11.5,
+                            weight: FontWeight.w800,
                             tracking: 3.5,
-                            color: AppColors.acid,
+                            color: AppColors.charcoal,
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -55,7 +90,7 @@ class SplashScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: AppType.display(
                             26,
-                            color: AppColors.bone,
+                            color: AppColors.charcoal,
                           ),
                         ),
                         const Spacer(),
@@ -63,9 +98,9 @@ class SplashScreen extends StatelessWidget {
                           width: 22,
                           height: 22,
                           child: CircularProgressIndicator(
-                            strokeWidth: 2,
+                            strokeWidth: 1.8,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.acid,
+                              AppColors.oliveGrey,
                             ),
                           ),
                         ),

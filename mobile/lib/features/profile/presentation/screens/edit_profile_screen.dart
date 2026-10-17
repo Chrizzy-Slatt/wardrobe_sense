@@ -115,24 +115,30 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.voidBlack,
+      backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
-          child: GlassIconButton(
-            icon: Icons.arrow_back,
-            tooltip: 'Back',
-            size: 38,
-            onPressed: () => context.pop(),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.pureWhite,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: AppColors.charcoal, size: 20),
+              tooltip: 'Back',
+              onPressed: () => context.pop(),
+            ),
           ),
         ),
         title: Text(
           'Edit Profile',
           style: AppType.display(
-            22,
-            color: AppColors.bone,
+            24,
+            color: AppColors.charcoal,
           ),
         ),
         centerTitle: false,
@@ -141,7 +147,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ? const Center(
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.acid,
+                color: AppColors.charcoal,
               ),
             )
           : SafeArea(
@@ -153,19 +159,32 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'PERSONAL DETAILS',
-                        style: AppType.label(
-                          size: 10,
-                          weight: FontWeight.w700,
-                          tracking: 2.0,
-                          color: AppColors.acid,
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: Text(
+                          'PERSONAL DETAILS',
+                          style: AppType.label(
+                            size: 10,
+                            weight: FontWeight.w700,
+                            tracking: 2.0,
+                            color: AppColors.muted,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      GlassSurface(
-                        radius: 20,
-                        borderColor: AppColors.hairline,
+                      const SizedBox(height: 12),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.pureWhite,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.hairline),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.charcoal.withValues(alpha: 0.03),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
                         padding: const EdgeInsets.all(20),
                         child: Column(
                           children: [

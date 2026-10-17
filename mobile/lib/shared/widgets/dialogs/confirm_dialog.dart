@@ -15,7 +15,7 @@ class ConfirmDialog {
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Dismiss',
-      barrierColor: Colors.black.withValues(alpha: 0.72),
+      barrierColor: AppColors.charcoal.withValues(alpha: 0.45),
       transitionDuration: AppMotion.base,
       pageBuilder: (context, _, _) {
         return Center(
@@ -23,9 +23,19 @@ class ConfirmDialog {
             padding: const EdgeInsets.all(24),
             child: Material(
               color: Colors.transparent,
-              child: GlassSurface(
-                radius: 32,
-                tint: const Color(0xE6181819),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.pureWhite,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.hairlineStrong),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.charcoal.withValues(alpha: 0.12),
+                      blurRadius: 28,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
                 padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 380),
@@ -37,15 +47,21 @@ class ConfirmDialog {
                         isDestructive ? 'Confirm action' : 'Please confirm',
                         color: isDestructive
                             ? AppColors.danger
-                            : AppColors.acid,
+                            : AppColors.mutedOlive,
                       ),
                       const SizedBox(height: 14),
-                      Text(title, style: AppType.display(32)),
+                      Text(
+                        title,
+                        style: AppType.display(
+                          26,
+                          color: AppColors.softBlack,
+                        ),
+                      ),
                       if (message != null) ...[
                         const SizedBox(height: 12),
                         Text(
                           message,
-                          style: AppType.body(14, color: AppColors.boneDim),
+                          style: AppType.body(14, color: AppColors.charcoal),
                         ),
                       ],
                       const SizedBox(height: 28),

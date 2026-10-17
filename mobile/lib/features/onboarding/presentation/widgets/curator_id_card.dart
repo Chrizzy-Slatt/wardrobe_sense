@@ -37,35 +37,21 @@ class CuratorIdCard extends StatelessWidget {
       maxAngle: 0.28,
       perspective: 0.0012,
       glare: true,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(20),
       child: Container(
         height: 220,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF222226),
-              Color(0xFF141416),
-              Color(0xFF0C0C0D),
-            ],
-            stops: [0.0, 0.55, 1.0],
-          ),
+          borderRadius: BorderRadius.circular(20),
+          color: AppColors.pureWhite,
           border: Border.all(
-            color: AppColors.hairlineStrong,
-            width: 1.2,
+            color: AppColors.subtleBorder,
+            width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.5),
-              blurRadius: 28,
-              offset: const Offset(0, 12),
-            ),
-            BoxShadow(
-              color: AppColors.acid.withValues(alpha: 0.08),
+              color: AppColors.softBlack.withValues(alpha: 0.05),
               blurRadius: 20,
-              spreadRadius: -4,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
@@ -76,13 +62,13 @@ class CuratorIdCard extends StatelessWidget {
               right: -30,
               bottom: -30,
               child: Opacity(
-                opacity: 0.07,
+                opacity: 0.04,
                 child: Container(
                   width: 180,
                   height: 180,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2),
+                    border: Border.all(color: AppColors.softBlack, width: 2),
                   ),
                   child: Center(
                     child: Container(
@@ -90,7 +76,7 @@ class CuratorIdCard extends StatelessWidget {
                       height: 120,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
+                        border: Border.all(color: AppColors.softBlack, width: 2),
                       ),
                     ),
                   ),
@@ -115,24 +101,17 @@ class CuratorIdCard extends StatelessWidget {
                             width: 8,
                             height: 8,
                             decoration: const BoxDecoration(
-                              color: AppColors.acid,
+                              color: AppColors.oliveGrey,
                               shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.acid,
-                                  blurRadius: 6,
-                                  spreadRadius: 1,
-                                ),
-                              ],
                             ),
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'WARDROBE SENSE // PASS',
+                            'WARDROBE SENSE // ATELIER PASS',
                             style: AppType.label(
                               size: 10,
                               weight: FontWeight.w700,
-                              color: AppColors.boneDim,
+                              color: AppColors.softBlack,
                               tracking: 2.0,
                             ),
                           ),
@@ -144,16 +123,16 @@ class CuratorIdCard extends StatelessWidget {
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.voidBlack,
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: AppColors.hairlineStrong),
+                          color: AppColors.warmIvory,
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(color: AppColors.subtleBorder),
                         ),
                         child: Text(
                           'WS·2026',
                           style: AppType.label(
                             size: 9,
                             weight: FontWeight.w700,
-                            color: AppColors.acid,
+                            color: AppColors.mutedTaupe,
                             tracking: 1.5,
                           ),
                         ),
@@ -169,7 +148,7 @@ class CuratorIdCard extends StatelessWidget {
                         'CURATOR / IDENTITY',
                         style: AppType.label(
                           size: 9,
-                          color: AppColors.muted,
+                          color: AppColors.mutedText,
                           tracking: 1.8,
                         ),
                       ),
@@ -180,7 +159,7 @@ class CuratorIdCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppType.display(
                           24,
-                          color: AppColors.bone,
+                          color: AppColors.softBlack,
                         ),
                       ),
                     ],
@@ -204,10 +183,10 @@ class CuratorIdCard extends StatelessWidget {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.raised,
+                                    color: AppColors.warmIvory,
                                     borderRadius: BorderRadius.circular(4),
                                     border: Border.all(
-                                      color: AppColors.hairlineStrong,
+                                      color: AppColors.subtleBorder,
                                     ),
                                   ),
                                   child: Text(
@@ -215,7 +194,7 @@ class CuratorIdCard extends StatelessWidget {
                                     style: AppType.label(
                                       size: 8.5,
                                       weight: FontWeight.w700,
-                                      color: AppColors.boneDim,
+                                      color: AppColors.softBlack,
                                       tracking: 0.8,
                                     ),
                                   ),
@@ -235,8 +214,8 @@ class CuratorIdCard extends StatelessWidget {
                                     shape: BoxShape.circle,
                                     color: color,
                                     border: Border.all(
-                                      color: AppColors.bone.withValues(alpha: 0.4),
-                                      width: 1,
+                                      color: AppColors.subtleBorder,
+                                      width: 1.5,
                                     ),
                                   ),
                                 ),
@@ -254,16 +233,16 @@ class CuratorIdCard extends StatelessWidget {
                             style: AppType.label(
                               size: 8.5,
                               weight: FontWeight.w600,
-                              color: AppColors.muted,
+                              color: AppColors.mutedText,
                               tracking: 1.2,
                             ),
                           ),
                           Text(
-                            '3D PERSPECTIVE // TILT TO INSPECT',
+                            'INTERACTIVE ATELIER PASS',
                             style: AppType.label(
                               size: 8,
                               weight: FontWeight.w500,
-                              color: AppColors.faint,
+                              color: AppColors.inkFaint,
                               tracking: 1.0,
                             ),
                           ),
