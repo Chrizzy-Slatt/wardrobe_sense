@@ -11,15 +11,14 @@ import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../../shared/widgets/inputs/app_text_field.dart';
 import '../providers/auth_providers.dart';
 
-
-/// Wardrobe Sense — Option A: Editorial Split Login Screen.
+/// Wardrobe Sense — Light Sage Green Luxury Editorial Login Screen.
 ///
-/// Features:
-/// - Prominent photographic editorial hero with Instrument Serif headlines.
-/// - Integrated brand identity ("WARDROBE SENSE", "ATELIER & ARCHIVE // NO. 26").
-/// - Distinct, contrasting lower authentication section on warm ivory.
-/// - Keyboard-safe scroll behavior to avoid any RenderFlex overflow.
-/// - Responsive horizontal split on desktop/tablet (width >= 768px).
+/// Layout:
+/// - Minimalist fashion magazine cover / editorial spread.
+/// - Value proposition header: "Your wardrobe, your identity, your personal style."
+///   with "identity" rendered in italic Serif (Cormorant Garamond).
+/// - Fashion photography framed in tall editorial arches with soft sage background blocks (#E6ECE8).
+/// - Keyboard-safe single child scroll view avoiding RenderFlex overflow.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -81,7 +80,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
+      backgroundColor: AppColors.primaryCanvas, // #FBF9F5 Warm Ivory
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 900;
@@ -96,7 +95,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Expanded(
                   flex: 5,
                   child: Container(
-                    color: AppColors.warmIvory,
+                    color: AppColors.primaryCanvas,
                     height: constraints.maxHeight,
                     child: SafeArea(
                       child: Center(
@@ -123,10 +122,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             );
           }
 
-          // Mobile Viewport: Vertical Editorial Split with keyboard-safe scroll
+          // Mobile Viewport: Magazine Editorial Spread
           final heroHeight = math.max(
-            260.0,
-            constraints.maxHeight * 0.42,
+            300.0,
+            constraints.maxHeight * 0.44,
           );
 
           return Stack(
@@ -142,8 +141,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: _buildEditorialHero(isWide: false),
                     ),
                     Container(
-                      color: AppColors.warmIvory,
-                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 36),
+                      color: AppColors.primaryCanvas,
+                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
                       child: _buildAuthenticationForm(
                         authState: authState,
                         isLoading: isLoading,
@@ -160,376 +159,378 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  /// Upper Editorial Section: High-fashion photography canvas with serif headline.
+  /// Upper Editorial Hero Section: Fashion photography framed in tall editorial arches
+  /// with soft sage background blocks (#E6ECE8) and the value proposition header.
   Widget _buildEditorialHero({required bool isWide}) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        // Architectural Dark Canvas Base
-        Container(
-          color: const Color(0xFF161513),
-        ),
-
-        // Fashion Campaign Photograph
-        Image.network(
-          LoginScreen.editorialHeroImageUrl,
-          fit: BoxFit.cover,
-          alignment: const Alignment(0, -0.2),
-          errorBuilder: (context, error, stackTrace) => const SizedBox.expand(),
-        ),
-
-        // Editorial Scrim & Vignette
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withValues(alpha: 0.45),
-                Colors.black.withValues(alpha: 0.15),
-                Colors.black.withValues(alpha: 0.88),
-              ],
-              stops: const [0.0, 0.42, 1.0],
+    return Container(
+      color: AppColors.sageSurfaceTint, // #E6ECE8 Soft Sage block
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Background subtle botanical border
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              height: 1,
+              color: AppColors.hairlineDivider,
             ),
           ),
-        ),
 
-        // Tactile Editorial Film Grain
-        const Positioned.fill(child: GrainOverlay()),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: isWide ? 36.0 : 20.0,
+                vertical: isWide ? 32.0 : 16.0,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Left: Typography & Value Proposition Header
+                  Expanded(
+                    flex: 6,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Masthead Label
+                        Text(
+                          'WARDROBE SENSE // ISSUE 01',
+                          style: GoogleFonts.dmMono(
+                            fontSize: 10,
+                            letterSpacing: 1.6,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.secondaryMutedText,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
 
-        // Hero Editorial Typography & Brand Identity
-        SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: isWide ? 36.0 : 22.0,
-              vertical: isWide ? 36.0 : 18.0,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Top Masthead & Monogram
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'WARDROBE SENSE',
-                        overflow: TextOverflow.ellipsis,
-                        style: AppType.label(
-                          size: 11,
-                          tracking: 2.8,
-                          weight: FontWeight.w700,
-                          color: Colors.white.withValues(alpha: 0.95),
+                        // Asymmetrical Value Proposition Header with italic Serif "identity"
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              const TextSpan(text: 'Your wardrobe,\nyour '),
+                              TextSpan(
+                                text: 'identity',
+                                style: GoogleFonts.cormorantGaramond(
+                                  fontStyle: FontStyle.italic,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.deepLuxuryAccent,
+                                ),
+                              ),
+                              const TextSpan(text: ',\nyour personal style.'),
+                            ],
+                          ),
+                          style: GoogleFonts.cormorantGaramond(
+                            fontSize: isWide ? 38 : 28,
+                            fontWeight: FontWeight.w600,
+                            height: 1.08,
+                            letterSpacing: -0.5,
+                            color: AppColors.primaryTypographyInk,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+
+                        Text(
+                          'A curated archive and thoughtful personal atelier.',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: isWide ? 13 : 11.5,
+                            color: AppColors.secondaryMutedText,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(width: 14),
+
+                  // Right: Fashion photography framed in tall editorial arch
+                  Expanded(
+                    flex: 4,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: Container(
+                        height: isWide ? 360 : 230,
+                        width: isWide ? 220 : 145,
+                        decoration: BoxDecoration(
+                          color: AppColors.secondarySurface,
+                          // Tall editorial arch: rounded top, sharp bottom
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(999),
+                            bottom: Radius.circular(4),
+                          ),
+                          border: Border.all(
+                            color: AppColors.hairlineDivider,
+                            width: 1.0,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.deepLuxuryAccent.withValues(alpha: 0.06),
+                              blurRadius: 16,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.network(
+                              LoginScreen.editorialHeroImageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => Container(
+                                color: AppColors.secondarySurface,
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.auto_awesome,
+                                    color: AppColors.secondaryMutedText,
+                                    size: 28,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    AppColors.deepLuxuryAccent.withValues(alpha: 0.25),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'VOL. 26',
-                      style: AppType.label(
-                        size: 9.5,
-                        tracking: 1.8,
-                        weight: FontWeight.w600,
-                        color: Colors.white.withValues(alpha: 0.70),
-                      ),
-                    ),
-                  ],
-                ),
-
-                // Lower Editorial Headline & Edition Label
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        'EDITORIAL EDITION',
-                        style: AppType.label(
-                          size: 9,
-                          tracking: 2.2,
-                          weight: FontWeight.w700,
-                          color: AppColors.mutedTaupe,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Your Style,\nYour Story.',
-                      style: AppType.display(
-                        isWide ? 48 : 36,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'An intentional wardrobe archive and personal atelier.',
-                      style: AppType.body(
-                        isWide ? 13.5 : 12.0,
-                        color: Colors.white.withValues(alpha: 0.78),
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  /// Lower Authentication Section: Refined form inside FloatingGlassContainer with typographic watermark.
+  /// Lower Authentication Section: Refined form on Warm Ivory canvas
   Widget _buildAuthenticationForm({
     required AuthState authState,
     required bool isLoading,
     required bool isWide,
   }) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        // Giant Background Typographic Watermark ("WARDROBE\nSENSE" in Syne, 96pt, 4% opacity)
-        Positioned(
-          top: -20,
-          right: -20,
-          child: IgnorePointer(
-            child: Text(
-              'WARDROBE\nSENSE',
-              textAlign: TextAlign.right,
-              style: GoogleFonts.syne(
-                fontSize: 88,
-                fontWeight: FontWeight.w900,
-                height: 0.88,
-                letterSpacing: -3.0,
-                color: AppColors.primaryInkLight.withValues(alpha: 0.04),
-              ),
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Overline for section
+          Text(
+            'ACCOUNT VERIFICATION',
+            style: GoogleFonts.dmMono(
+              fontSize: 10,
+              letterSpacing: 1.4,
+              fontWeight: FontWeight.w600,
+              color: AppColors.secondaryMutedText,
             ),
           ),
-        ),
+          const SizedBox(height: 8),
 
-        // Main Authentication Content
-        Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Top Technical Monospace Header
-              Text(
-                'ISSUE 01 // PERSONAL STYLING SYSTEM',
-                style: AppType.label(
-                  size: 11,
-                  weight: FontWeight.w700,
-                  tracking: 1.5,
-                  color: AppColors.secondaryMutedText,
+          // Welcome Back Header
+          Text(
+            context.l10n.welcomeBack,
+            style: GoogleFonts.cormorantGaramond(
+              fontSize: isWide ? 36 : 30,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.4,
+              height: 1.08,
+              color: AppColors.primaryTypographyInk,
+            ),
+          ),
+          const SizedBox(height: 6),
+
+          Text(
+            context.l10n.signInSubtitle,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              color: AppColors.secondaryMutedText,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 22),
+
+          if (authState case AuthStateError(:final message)) ...[
+            Container(
+              padding: const EdgeInsets.all(12),
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                color: AppColors.danger.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(
+                  color: AppColors.danger.withValues(alpha: 0.3),
                 ),
               ),
-              const SizedBox(height: 12),
-
-              // Welcome Back Label for test compatibility & narrative flow
-              Text(
-                context.l10n.welcomeBack,
-                style: AppType.body(
-                  14,
-                  weight: FontWeight.w600,
-                  color: AppColors.secondaryMutedText,
-                ),
-              ),
-              const SizedBox(height: 6),
-
-              // Large Editorial Syne Headline
-              Text(
-                'Know Your\nWardrobe.',
-                style: AppType.display(
-                  isWide ? 44 : 36,
-                  color: AppColors.primaryInkLight,
-                  weight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // Plus Jakarta Sans Subtitle
-              Text(
-                context.l10n.signInSubtitle,
-                style: AppType.body(
-                  13.5,
-                  color: AppColors.secondaryMutedText,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              if (authState case AuthStateError(:final message)) ...[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: AppColors.danger.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: AppColors.danger.withValues(alpha: 0.3),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    size: 16,
+                    color: AppColors.danger,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      message,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        color: AppColors.danger,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.error_outline,
-                        size: 16,
-                        color: AppColors.danger,
+                ],
+              ),
+            ),
+          ],
+
+          // Card canvas for fields (#F2EFE9 Oatmeal canvas with 1px hairline)
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.secondarySurface, // #F2EFE9
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(
+                color: AppColors.hairlineDivider,
+                width: 1.0,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppTextField(
+                  label: context.l10n.emailLabel,
+                  hint: 'curator@wardrobesense.com',
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.email],
+                  prefixIcon: Icons.email_outlined,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return context.l10n.emailRequired;
+                    }
+                    final emailRegex =
+                        RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                    if (!emailRegex.hasMatch(value.trim())) {
+                      return context.l10n.validEmailRequired;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                AppTextField(
+                  label: context.l10n.passwordLabel,
+                  hint: '••••••••',
+                  controller: _passwordController,
+                  obscureText: _obscurePassword,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  prefixIcon: Icons.lock_outline,
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                      color: AppColors.secondaryMutedText,
+                      size: 18,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _obscurePassword = !_obscurePassword;
+                      });
+                    },
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return context.l10n.passwordRequired;
+                    }
+                    if (value.length < 8) {
+                      return context.l10n.passwordLengthRequired;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 10),
+
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => context.push('/auth/forgot-password'),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      context.l10n.forgotPassword,
+                      style: GoogleFonts.dmMono(
+                        fontSize: 10.5,
+                        letterSpacing: 0.8,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.deepLuxuryAccent,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          message,
-                          style: AppType.body(
-                            12,
-                            color: AppColors.danger,
-                            weight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Primary CTA in Deep Olive (#233329) with Warm Ivory text (#FBF9F5)
+                PrimaryButton(
+                  label: context.l10n.signIn,
+                  isLoading: isLoading,
+                  useMonoArrow: true,
+                  onPressed: _submit,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          Center(
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  "${context.l10n.dontHaveAccount} ",
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    color: AppColors.secondaryMutedText,
+                  ),
+                ),
+                Pressable(
+                  onTap: () => context.push('/auth/register'),
+                  child: Text(
+                    context.l10n.createOne,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.deepLuxuryAccent,
+                    ),
                   ),
                 ),
               ],
-
-              // FloatingGlassContainer wrapping inputs and submit button
-              FloatingGlassContainer(
-                padding: const EdgeInsets.all(22),
-                borderRadius: BorderRadius.circular(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AppTextField(
-                      label: context.l10n.emailLabel,
-                      hint: 'name@example.com',
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.email],
-                      prefixIcon: Icons.email_outlined,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return context.l10n.emailRequired;
-                        }
-                        final emailRegex =
-                            RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-                        if (!emailRegex.hasMatch(value.trim())) {
-                          return context.l10n.validEmailRequired;
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 18),
-
-                    AppTextField(
-                      label: context.l10n.passwordLabel,
-                      hint: '••••••••',
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const [AutofillHints.password],
-                      prefixIcon: Icons.lock_outline,
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                          color: AppColors.secondaryMutedText,
-                        ),
-                        onPressed: () {
-                          setState(() {
-                            _obscurePassword = !_obscurePassword;
-                          });
-                        },
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return context.l10n.passwordRequired;
-                        }
-                        if (value.length < 8) {
-                          return context.l10n.passwordLengthRequired;
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 10),
-
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () => context.push('/auth/forgot-password'),
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(
-                          context.l10n.forgotPassword,
-                          style: AppType.label(
-                            size: 11,
-                            weight: FontWeight.w600,
-                            color: AppColors.primaryInkLight,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    PrimaryButton(
-                      label: context.l10n.signIn,
-                      isLoading: isLoading,
-                      useMonoArrow: true,
-                      onPressed: _submit,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              Center(
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      "${context.l10n.dontHaveAccount} ",
-                      style: AppType.body(
-                        13,
-                        color: AppColors.secondaryMutedText,
-                      ),
-                    ),
-                    Pressable(
-                      onTap: () => context.push('/auth/register'),
-                      child: Text(
-                        context.l10n.createOne,
-                        style: AppType.body(
-                          13,
-                          weight: FontWeight.w700,
-                          color: AppColors.primaryInkLight,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
-
-

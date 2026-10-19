@@ -39,22 +39,22 @@ class OccasionContextCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: isSelected
-                ? Colors.white.withValues(alpha: 0.95)
-                : Colors.white.withValues(alpha: 0.65),
-            borderRadius: BorderRadius.circular(8),
+                ? AppColors.primaryCanvas
+                : AppColors.secondarySurface,
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
               color: isSelected
-                  ? AppColors.primaryInkLight
-                  : AppColors.subtleBorder.withValues(alpha: 0.4),
-              width: isSelected ? 1.5 : 0.8,
+                  ? AppColors.deepLuxuryAccent
+                  : AppColors.hairlineDivider,
+              width: isSelected ? 1.5 : 1.0,
             ),
             boxShadow: [
               BoxShadow(
-                color: isSelected
-                    ? Colors.black.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.03),
-                blurRadius: isSelected ? 18 : 10,
-                offset: const Offset(0, 4),
+                color: AppColors.deepLuxuryAccent.withValues(
+                  alpha: isSelected ? 0.05 : 0.02,
+                ),
+                blurRadius: isSelected ? 12 : 6,
+                offset: const Offset(0, 3),
               ),
             ],
           ),

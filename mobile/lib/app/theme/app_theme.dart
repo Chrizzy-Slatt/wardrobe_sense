@@ -6,35 +6,37 @@ import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_motion.dart';
 import '../../design/tokens/app_typography.dart';
 
-/// Wardrobe Sense — "ANTIGRAVITY" Design System Theme.
+/// Wardrobe Sense — "LIGHT SAGE GREEN LUXURY EDITORIAL" Theme.
 ///
-/// Editorial, Spatial, Weightless High-Fashion visual specification:
-/// - Light Canvas: #F7F6F2 (Warm Alabaster)
-/// - Dark Canvas: #0A0A0C (Obsidian Void)
-/// - Primary Ink: #111111 (Light) / #F4F4F6 (Dark)
-/// - Secondary Muted: #71717A
-/// - Subtle Hairline Border: #E4E4E0
-/// - AI Accents: #1E293B (Slate) & #D4FF00 (Acid Volt)
-/// - Tri-Typography: Syne (Display), Plus Jakarta Sans (Body), JetBrains Mono (Technical/Data)
+/// High-fashion magazine editorial visual specification:
+/// - Primary Canvas Background: #FBF9F5 (Warm Ivory / Soft Cream)
+/// - Secondary Surface / Card Canvas: #F2EFE9 (Oatmeal / Warm Stone)
+/// - Sage Surface Tint: #E6ECE8 (Soft Mist Sage — highlights, tags, AI insights)
+/// - Primary Brand Accent: #8FA395 (Light Sage Green)
+/// - Deep Luxury Accent / Primary CTA: #233329 (Dark Forest / Deep Olive Green)
+/// - Primary Typography Ink: #1C1D1B (Botanical Charcoal)
+/// - Secondary Muted Text: #686E66 (Muted Sage-Gray)
+/// - Hairline Divider / Border: #DCE2DD (1px subtle botanical line)
+/// - Editorial Typography: Cormorant Garamond (Headlines), Plus Jakarta Sans (Body), DM Mono (Metadata)
 abstract final class AppTheme {
   static ThemeData get light {
     const colorScheme = ColorScheme.light(
-      primary: AppColors.primaryInkLight,
-      onPrimary: AppColors.lightCanvas,
-      secondary: AppColors.slate,
-      onSecondary: AppColors.pureWhite,
-      tertiary: AppColors.acidVolt,
-      onTertiary: AppColors.primaryInkLight,
-      surface: AppColors.lightCanvas,
-      onSurface: AppColors.primaryInkLight,
-      onSurfaceVariant: AppColors.secondaryMutedText,
+      primary: AppColors.deepLuxuryAccent, // #233329 (Deep Olive / Primary CTA)
+      onPrimary: AppColors.primaryCanvas, // #FBF9F5 (Warm Ivory)
+      secondary: AppColors.primaryBrandAccent, // #8FA395 (Light Sage Green)
+      onSecondary: AppColors.primaryCanvas,
+      tertiary: AppColors.sageSurfaceTint, // #E6ECE8 (Soft Mist Sage)
+      onTertiary: AppColors.deepLuxuryAccent,
+      surface: AppColors.primaryCanvas, // #FBF9F5 (Warm Ivory)
+      onSurface: AppColors.primaryTypographyInk, // #1C1D1B (Botanical Charcoal)
+      onSurfaceVariant: AppColors.secondaryMutedText, // #686E66 (Muted Sage-Gray)
       surfaceContainerLowest: AppColors.pureWhite,
-      surfaceContainerLow: AppColors.paperSurface,
-      surfaceContainer: AppColors.lightCanvas,
-      surfaceContainerHigh: AppColors.paperRaised,
-      surfaceContainerHighest: AppColors.paperOverlay,
-      outline: AppColors.subtleBorder,
-      outlineVariant: AppColors.hairline,
+      surfaceContainerLow: AppColors.secondarySurface, // #F2EFE9 (Oatmeal / Warm Stone)
+      surfaceContainer: AppColors.primaryCanvas,
+      surfaceContainerHigh: AppColors.sageSurfaceTint, // #E6ECE8 (Sage Tint)
+      surfaceContainerHighest: AppColors.hairlineDivider, // #DCE2DD
+      outline: AppColors.hairlineDivider, // #DCE2DD (1px subtle botanical line)
+      outlineVariant: AppColors.sageSurfaceTint,
       error: AppColors.danger,
       onError: AppColors.pureWhite,
     );
@@ -45,16 +47,16 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.lightCanvas,
-      canvasColor: AppColors.lightCanvas,
+      scaffoldBackgroundColor: AppColors.primaryCanvas, // #FBF9F5
+      canvasColor: AppColors.primaryCanvas,
       fontFamily: AppType.sans,
       textTheme: textTheme,
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       hoverColor: Colors.transparent,
-      dividerColor: AppColors.hairline,
+      dividerColor: AppColors.hairlineDivider,
       dividerTheme: const DividerThemeData(
-        color: AppColors.hairline,
+        color: AppColors.hairlineDivider,
         thickness: 1,
         space: 1,
       ),
@@ -70,244 +72,264 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: AppColors.charcoal,
+        foregroundColor: AppColors.primaryTypographyInk,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.syne(
-          color: AppColors.charcoal,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.5,
+        titleTextStyle: GoogleFonts.cormorantGaramond(
+          color: AppColors.primaryTypographyInk,
+          fontSize: 22,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.3,
+          height: 1.08,
         ),
         systemOverlayStyle: SystemUiOverlayStyle.dark,
       ),
       cardTheme: const CardThemeData(
-        color: AppColors.pureWhite,
+        color: AppColors.secondarySurface, // #F2EFE9 (Oatmeal / Warm Stone)
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(4)),
-          side: BorderSide(color: AppColors.hairline, width: 1),
+          side: BorderSide(color: AppColors.hairlineDivider, width: 1),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.lightCanvas,
+        backgroundColor: AppColors.primaryCanvas,
         surfaceTintColor: Colors.transparent,
-        modalBackgroundColor: AppColors.lightCanvas,
+        modalBackgroundColor: AppColors.primaryCanvas,
         showDragHandle: true,
         dragHandleColor: AppColors.hairlineStrong,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.lightCanvas,
+        backgroundColor: AppColors.primaryCanvas,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(4),
-          side: const BorderSide(color: AppColors.hairline),
+          side: const BorderSide(color: AppColors.hairlineDivider),
         ),
-        titleTextStyle: GoogleFonts.syne(
-          fontSize: 24,
-          fontWeight: FontWeight.w700,
-          color: AppColors.charcoal,
-          letterSpacing: -1.0,
+        titleTextStyle: GoogleFonts.cormorantGaramond(
+          fontSize: 26,
+          fontWeight: FontWeight.w600,
+          color: AppColors.primaryTypographyInk,
+          letterSpacing: -0.5,
+          height: 1.08,
         ),
         contentTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14,
           color: AppColors.secondaryMutedText,
+          height: 1.45,
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.charcoal,
+        backgroundColor: AppColors.deepLuxuryAccent,
         contentTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           fontWeight: FontWeight.w500,
-          color: AppColors.lightCanvas,
+          color: AppColors.primaryCanvas,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         insetPadding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
       ),
+      // Minimalist boutique inputs: subtle hairlines or soft sage-tinted fills with serif/uppercase labels
       inputDecorationTheme: InputDecorationTheme(
-        filled: false,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 0, vertical: 12),
+        filled: true,
+        fillColor: AppColors.sageSurfaceTint.withValues(alpha: 0.50),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         hintStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14,
-          color: AppColors.inkFaint,
+          color: AppColors.secondaryMutedText.withValues(alpha: 0.70),
         ),
-        labelStyle: GoogleFonts.jetBrainsMono(
-          fontSize: 12,
-          letterSpacing: 0.5,
+        labelStyle: GoogleFonts.dmMono(
+          fontSize: 11,
+          letterSpacing: 1.2,
           color: AppColors.secondaryMutedText,
           fontWeight: FontWeight.w500,
         ),
-        floatingLabelStyle: GoogleFonts.jetBrainsMono(
-          fontSize: 12,
-          letterSpacing: 0.5,
-          color: AppColors.charcoal,
+        floatingLabelStyle: GoogleFonts.cormorantGaramond(
+          fontSize: 15,
+          letterSpacing: 0.2,
+          color: AppColors.deepLuxuryAccent,
           fontWeight: FontWeight.w600,
         ),
         border: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.hairline, width: 1),
+          borderSide: BorderSide(color: AppColors.hairlineDivider, width: 1),
         ),
         enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.hairline, width: 1),
+          borderSide: BorderSide(color: AppColors.hairlineDivider, width: 1),
         ),
         focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.charcoal, width: 1),
+          borderSide: BorderSide(color: AppColors.deepLuxuryAccent, width: 1.5),
         ),
         errorBorder: const UnderlineInputBorder(
           borderSide: BorderSide(color: AppColors.danger, width: 1),
         ),
         focusedErrorBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.danger, width: 1),
+          borderSide: BorderSide(color: AppColors.danger, width: 1.5),
         ),
         errorStyle: GoogleFonts.plusJakartaSans(
           fontSize: 12,
           color: AppColors.danger,
         ),
       ),
+      // Buttons: Deep Olive (#233329) background with Warm Ivory (#FBF9F5) text, zero elevation,
+      // refined sharp/slightly softened corners (BorderRadius.circular(4)), generous padding (18v, 28h)
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryInkLight,
-          foregroundColor: AppColors.lightCanvas,
+          backgroundColor: AppColors.deepLuxuryAccent, // #233329
+          foregroundColor: AppColors.primaryCanvas, // #FBF9F5
           elevation: 0,
-          minimumSize: const Size.fromHeight(52),
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 28),
+          minimumSize: const Size.fromHeight(54),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 14,
             fontWeight: FontWeight.w600,
+            letterSpacing: 0.6,
             height: 1.2,
           ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primaryInkLight,
-          foregroundColor: AppColors.lightCanvas,
+          backgroundColor: AppColors.deepLuxuryAccent,
+          foregroundColor: AppColors.primaryCanvas,
           elevation: 0,
-          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 28),
+          minimumSize: const Size(0, 52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 14,
             fontWeight: FontWeight.w600,
+            letterSpacing: 0.6,
             height: 1.2,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.charcoal,
-          side: const BorderSide(color: AppColors.hairline),
-          minimumSize: const Size(0, 48),
+          foregroundColor: AppColors.deepLuxuryAccent,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          side: const BorderSide(color: AppColors.hairlineDivider, width: 1),
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 28),
+          minimumSize: const Size(0, 52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 14,
             fontWeight: FontWeight.w600,
+            letterSpacing: 0.6,
             height: 1.2,
           ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.charcoal,
+          foregroundColor: AppColors.deepLuxuryAccent,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.3,
             height: 1.2,
           ),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(foregroundColor: AppColors.charcoal),
+        style: IconButton.styleFrom(foregroundColor: AppColors.primaryTypographyInk),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.pureWhite,
-        selectedColor: AppColors.charcoal,
-        disabledColor: AppColors.paperSurface,
-        side: const BorderSide(color: AppColors.hairline),
+        backgroundColor: AppColors.secondarySurface, // #F2EFE9
+        selectedColor: AppColors.deepLuxuryAccent, // #233329
+        disabledColor: AppColors.secondarySurface.withValues(alpha: 0.6),
+        side: const BorderSide(color: AppColors.hairlineDivider),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-        labelStyle: GoogleFonts.jetBrainsMono(
-          color: AppColors.charcoal,
+        labelStyle: GoogleFonts.dmMono(
+          color: AppColors.primaryTypographyInk,
           fontSize: 11,
-          letterSpacing: 0.5,
+          letterSpacing: 1.0,
+          fontWeight: FontWeight.w500,
         ),
-        secondaryLabelStyle: GoogleFonts.jetBrainsMono(
-          color: AppColors.lightCanvas,
+        secondaryLabelStyle: GoogleFonts.dmMono(
+          color: AppColors.primaryCanvas,
           fontSize: 11,
-          letterSpacing: 0.5,
+          letterSpacing: 1.0,
+          fontWeight: FontWeight.w600,
         ),
         showCheckmark: false,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.slate,
-        linearTrackColor: AppColors.hairline,
-        circularTrackColor: AppColors.hairline,
+        color: AppColors.deepLuxuryAccent,
+        linearTrackColor: AppColors.hairlineDivider,
+        circularTrackColor: AppColors.hairlineDivider,
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
-              ? AppColors.pureWhite
+              ? AppColors.primaryCanvas
               : AppColors.secondaryMutedText,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
-              ? AppColors.slate
-              : AppColors.paperRaised,
+              ? AppColors.deepLuxuryAccent
+              : AppColors.secondarySurface,
         ),
-        trackOutlineColor: WidgetStateProperty.all(AppColors.hairline),
+        trackOutlineColor: WidgetStateProperty.all(AppColors.hairlineDivider),
       ),
       sliderTheme: const SliderThemeData(
-        activeTrackColor: AppColors.slate,
-        inactiveTrackColor: AppColors.hairline,
-        thumbColor: AppColors.charcoal,
+        activeTrackColor: AppColors.deepLuxuryAccent,
+        inactiveTrackColor: AppColors.hairlineDivider,
+        thumbColor: AppColors.deepLuxuryAccent,
         trackHeight: 2,
       ),
       listTileTheme: const ListTileThemeData(
-        iconColor: AppColors.charcoal,
-        textColor: AppColors.charcoal,
+        iconColor: AppColors.primaryTypographyInk,
+        textColor: AppColors.primaryTypographyInk,
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: AppColors.charcoal,
+          color: AppColors.deepLuxuryAccent,
           borderRadius: BorderRadius.circular(4),
         ),
-        textStyle: GoogleFonts.jetBrainsMono(
-          color: AppColors.lightCanvas,
+        textStyle: GoogleFonts.dmMono(
+          color: AppColors.primaryCanvas,
           fontSize: 10,
-          letterSpacing: 0.5,
+          letterSpacing: 0.8,
         ),
       ),
       textSelectionTheme: const TextSelectionThemeData(
-        cursorColor: AppColors.charcoal,
-        selectionColor: Color(0x331E293B),
-        selectionHandleColor: AppColors.charcoal,
+        cursorColor: AppColors.deepLuxuryAccent,
+        selectionColor: Color(0x338FA395),
+        selectionHandleColor: AppColors.deepLuxuryAccent,
       ),
     );
   }
 
   static ThemeData get dark {
+    // For consistency with Luxury Editorial styling while preserving dark support
     const colorScheme = ColorScheme.dark(
-      primary: AppColors.primaryInkDark,
+      primary: AppColors.primaryBrandAccent,
       onPrimary: AppColors.darkCanvas,
-      secondary: AppColors.acidVolt,
+      secondary: AppColors.sageSurfaceTint,
       onSecondary: AppColors.darkCanvas,
-      tertiary: AppColors.slate,
-      onTertiary: AppColors.primaryInkDark,
+      tertiary: AppColors.primaryBrandAccent,
+      onTertiary: AppColors.darkCanvas,
       surface: AppColors.darkCanvas,
       onSurface: AppColors.primaryInkDark,
       onSurfaceVariant: AppColors.secondaryMutedText,
-      surfaceContainerLowest: Color(0xFF0F0F12),
-      surfaceContainerLow: Color(0xFF141418),
+      surfaceContainerLowest: Color(0xFF101612),
+      surfaceContainerLow: Color(0xFF161E18),
       surfaceContainer: AppColors.darkCanvas,
-      surfaceContainerHigh: Color(0xFF1A1A20),
-      surfaceContainerHighest: Color(0xFF22222A),
-      outline: Color(0xFF26262B),
-      outlineVariant: Color(0xFF1E1E24),
+      surfaceContainerHigh: Color(0xFF1E2821),
+      surfaceContainerHighest: Color(0xFF28362D),
+      outline: Color(0xFF2B3A30),
+      outlineVariant: Color(0xFF202A23),
       error: Color(0xFFE05243),
       onError: AppColors.pureWhite,
     );
@@ -320,54 +342,57 @@ abstract final class AppTheme {
       canvasColor: AppColors.darkCanvas,
       fontFamily: AppType.sans,
       textTheme: AppType.textTheme,
-      dividerColor: const Color(0xFF26262B),
+      dividerColor: const Color(0xFF2B3A30),
       cardTheme: const CardThemeData(
-        color: Color(0xFF141418),
+        color: Color(0xFF161E18),
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(4)),
-          side: BorderSide(color: Color(0xFF26262B), width: 1),
+          side: BorderSide(color: Color(0xFF2B3A30), width: 1),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: false,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 0, vertical: 12),
+        filled: true,
+        fillColor: const Color(0xFF161E18),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         hintStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14,
           color: AppColors.secondaryMutedText,
         ),
-        labelStyle: GoogleFonts.jetBrainsMono(
-          fontSize: 12,
-          letterSpacing: 0.5,
+        labelStyle: GoogleFonts.dmMono(
+          fontSize: 11,
+          letterSpacing: 1.2,
           color: AppColors.secondaryMutedText,
           fontWeight: FontWeight.w500,
         ),
-        floatingLabelStyle: GoogleFonts.jetBrainsMono(
-          fontSize: 12,
-          letterSpacing: 0.5,
-          color: AppColors.primaryInkDark,
+        floatingLabelStyle: GoogleFonts.cormorantGaramond(
+          fontSize: 15,
+          letterSpacing: 0.2,
+          color: AppColors.primaryBrandAccent,
           fontWeight: FontWeight.w600,
         ),
         border: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Color(0xFF26262B), width: 1),
+          borderSide: BorderSide(color: Color(0xFF2B3A30), width: 1),
         ),
         enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Color(0xFF26262B), width: 1),
+          borderSide: BorderSide(color: Color(0xFF2B3A30), width: 1),
         ),
         focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.primaryInkDark, width: 1),
+          borderSide: BorderSide(color: AppColors.primaryBrandAccent, width: 1.5),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryInkDark,
+          backgroundColor: AppColors.primaryBrandAccent,
           foregroundColor: AppColors.darkCanvas,
           elevation: 0,
-          minimumSize: const Size.fromHeight(52),
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 28),
+          minimumSize: const Size.fromHeight(54),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 14,
             fontWeight: FontWeight.w600,
+            letterSpacing: 0.6,
             height: 1.2,
           ),
         ),

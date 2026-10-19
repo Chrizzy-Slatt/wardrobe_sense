@@ -1,10 +1,10 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../design/design.dart';
@@ -84,11 +84,8 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
     });
 
     final recommendedAsync = ref.watch(recommendedProductsProvider);
-
     final catalogAsync = ref.watch(catalogProductsProvider);
-
     final wishlistAsync = ref.watch(wishlistNotifierProvider);
-
     final cartCount = ref.watch(cartItemCountProvider);
 
     final wishlistCount = wishlistAsync.maybeWhen(
@@ -97,14 +94,14 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
+      backgroundColor: AppColors.primaryCanvas,
       body: Stack(
         children: [
           const Positioned.fill(child: _CommerceAmbientLayer()),
 
           RefreshIndicator(
-            color: AppColors.mutedOlive,
-            backgroundColor: AppColors.pureWhite,
+            color: AppColors.deepLuxuryAccent,
+            backgroundColor: AppColors.primaryCanvas,
             onRefresh: _refresh,
             child: CustomScrollView(
               controller: _scrollController,
@@ -112,7 +109,7 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
                 parent: AlwaysScrollableScrollPhysics(),
               ),
               slivers: [
-                // Pinned Sticky Editorial Masthead (SafeArea-protected with frosted glass blur)
+                // Pinned Sticky Editorial Masthead (frosted Warm Ivory & Sage)
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: _StickyShopMastheadDelegate(
@@ -145,6 +142,12 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
                   ),
                 ),
 
+                // AI Wardrobe Gap Callout Banner (Soft Sage Editorial Card)
+                const SliverToBoxAdapter(
+                  child: _WardrobeGapBanner(),
+                ),
+
+                // Curated For Your Wardrobe Lookbook Rail
                 if (recommendedAsync.maybeWhen(
                   data: (items) => items.isNotEmpty,
                   orElse: () => false,
@@ -153,6 +156,7 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
                     child: _RecommendedRail(asyncValue: recommendedAsync),
                   ),
 
+                // Category Filter Bar & Options
                 SliverToBoxAdapter(
                   child: _ShopFilterHeader(
                     onFilter: () {
@@ -161,14 +165,16 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
                   ),
                 ),
 
+                // Catalog Section Header
                 SliverToBoxAdapter(
                   child: _CatalogSectionHeader(asyncValue: catalogAsync),
                 ),
 
+                // Editorial 2-Column Catalog Grid
                 catalogAsync.when(
                   loading: () {
                     return const SliverPadding(
-                      padding: EdgeInsets.fromLTRB(20, 4, 20, 40),
+                      padding: EdgeInsets.fromLTRB(20, 8, 20, 40),
                       sliver: _CatalogLoadingGrid(),
                     );
                   },
@@ -191,15 +197,15 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
                     }
 
                     return SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 36),
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
                       sliver: SliverGrid(
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 14,
-                              mainAxisSpacing: 18,
-                              childAspectRatio: 0.61,
-                            ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 28,
+                          childAspectRatio: 0.58,
+                        ),
                         delegate: SliverChildBuilderDelegate((context, index) {
                           final product = items[index];
 
@@ -229,7 +235,7 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
 }
 
 /* ──────────────────────────────────────────────
- * STICKY MASTHEAD (PINNED & SAFEAREA-AWARE)
+ * STICKY MASTHEAD (PINNED & FROSTED WARM IVORY)
  * ────────────────────────────────────────────── */
 
 class _StickyShopMastheadDelegate extends SliverPersistentHeaderDelegate {
@@ -267,20 +273,20 @@ class _StickyShopMastheadDelegate extends SliverPersistentHeaderDelegate {
     return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(
-          sigmaX: isScrolled ? 18.0 : 0.001,
-          sigmaY: isScrolled ? 18.0 : 0.001,
+          sigmaX: isScrolled ? 16.0 : 0.001,
+          sigmaY: isScrolled ? 16.0 : 0.001,
         ),
         child: Container(
           decoration: BoxDecoration(
             color: isScrolled
-                ? AppColors.warmIvory.withValues(alpha: 0.92)
+                ? AppColors.primaryCanvas.withValues(alpha: 0.94)
                 : Colors.transparent,
             border: Border(
               bottom: BorderSide(
                 color: isScrolled
-                    ? AppColors.hairlineStrong
+                    ? AppColors.hairlineDivider
                     : Colors.transparent,
-                width: 0.8,
+                width: 1.0,
               ),
             ),
           ),
@@ -302,11 +308,11 @@ class _StickyShopMastheadDelegate extends SliverPersistentHeaderDelegate {
                         children: [
                           Text(
                             'WARDROBE SENSE',
-                            style: AppType.label(
-                              size: 10,
-                              weight: FontWeight.w900,
-                              tracking: 2.2,
-                              color: AppColors.charcoal,
+                            style: GoogleFonts.dmMono(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 2.2,
+                              color: AppColors.primaryTypographyInk,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -316,17 +322,20 @@ class _StickyShopMastheadDelegate extends SliverPersistentHeaderDelegate {
                               vertical: 2.5,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.paperRaised,
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: AppColors.hairline),
+                              color: AppColors.sageSurfaceTint,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(
+                                color: AppColors.hairlineDivider,
+                                width: 0.8,
+                              ),
                             ),
                             child: Text(
                               'VOL. 04',
-                              style: AppType.label(
-                                size: 8,
-                                weight: FontWeight.w700,
-                                tracking: 1.2,
-                                color: AppColors.olive,
+                              style: GoogleFonts.dmMono(
+                                fontSize: 8,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.2,
+                                color: AppColors.deepLuxuryAccent,
                               ),
                             ),
                           ),
@@ -397,66 +406,76 @@ class _CommerceEditorialHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             context.l10n.curatedCommerceTitle,
-            style: AppType.display(32, color: AppColors.charcoal),
+            style: GoogleFonts.cormorantGaramond(
+              fontSize: 32,
+              fontWeight: FontWeight.w600,
+              height: 1.08,
+              letterSpacing: -0.5,
+              color: AppColors.primaryTypographyInk,
+            ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           // Haute-Couture Marquee Ribbon
           Container(
-            padding: const EdgeInsets.symmetric(vertical: 7),
+            padding: const EdgeInsets.symmetric(vertical: 5),
             decoration: const BoxDecoration(
               border: Border.symmetric(
                 horizontal: BorderSide(
-                  color: AppColors.hairline,
+                  color: AppColors.hairlineDivider,
+                  width: 1.0,
                 ),
               ),
             ),
             child: Marquee(
               text:
                   '✦  ARCHITECTURAL CUTS  ✦  FRENCH FLAX LINEN  ✦  SCULPTURAL KNITS  ✦  INTENTIONAL SILHOUETTES  ✦  TACTILE LUXURY  ✦  ',
-              style: AppType.label(
-                size: 9.5,
-                color: AppColors.muted,
-                tracking: 2.0,
+              style: GoogleFonts.dmMono(
+                fontSize: 9.0,
+                color: AppColors.secondaryMutedText,
+                letterSpacing: 2.0,
               ),
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
+          // Minimalist Boutique Search Input
           Container(
             decoration: BoxDecoration(
-              color: AppColors.pureWhite,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.hairline),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.charcoal.withValues(alpha: 0.03),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              color: AppColors.secondarySurface,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(
+                color: AppColors.hairlineDivider,
+                width: 1.0,
+              ),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: TextField(
               controller: searchController,
               onSubmitted: onSearchSubmitted,
               textInputAction: TextInputAction.search,
-              style: AppType.body(14, color: AppColors.charcoal),
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13.5,
+                color: AppColors.primaryTypographyInk,
+              ),
               decoration: InputDecoration(
                 hintText: context.l10n.searchCatalogHint,
-                hintStyle: AppType.body(14, color: AppColors.muted),
+                hintStyle: GoogleFonts.plusJakartaSans(
+                  fontSize: 13.5,
+                  color: AppColors.secondaryMutedText,
+                ),
                 prefixIcon: const Icon(
                   Icons.search_rounded,
-                  color: AppColors.muted,
-                  size: 21,
+                  color: AppColors.secondaryMutedText,
+                  size: 20,
                 ),
                 suffixIcon: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 180),
@@ -468,7 +487,7 @@ class _CommerceEditorialHeader extends StatelessWidget {
                           icon: const Icon(
                             Icons.close_rounded,
                             size: 18,
-                            color: AppColors.muted,
+                            color: AppColors.secondaryMutedText,
                           ),
                         )
                       : const SizedBox(key: ValueKey('empty'), width: 12),
@@ -476,12 +495,98 @@ class _CommerceEditorialHeader extends StatelessWidget {
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
-                  vertical: 13,
+                  vertical: 10,
                 ),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/* ──────────────────────────────────────────────
+ * WARDROBE GAP BANNER (AI PERSPECTIVE)
+ * ────────────────────────────────────────────── */
+
+class _WardrobeGapBanner extends StatelessWidget {
+  const _WardrobeGapBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        decoration: BoxDecoration(
+          color: AppColors.sageSurfaceTint,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(
+            color: AppColors.hairlineDivider,
+            width: 1.0,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 5,
+                  height: 5,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primaryBrandAccent,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'AI WARDROBE GAP ANALYSIS',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.dmMono(
+                      fontSize: 8.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
+                      color: AppColors.deepLuxuryAccent,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'CURATED EDIT',
+                  style: GoogleFonts.dmMono(
+                    fontSize: 8.0,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1.0,
+                    color: AppColors.secondaryMutedText,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Wardrobe Perspective: Elevating Your Smart-Casual Rotation',
+              style: GoogleFonts.cormorantGaramond(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: AppColors.deepLuxuryAccent,
+                height: 1.15,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Our stylist engine identified an opportunity to bridge your tailored pieces with everyday rotation using curated tonal layers.',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11.5,
+                color: AppColors.primaryTypographyInk.withValues(alpha: 0.8),
+                height: 1.35,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -506,76 +611,52 @@ class _CommerceIconButton extends StatefulWidget {
 
 class _CommerceIconButtonState extends State<_CommerceIconButton> {
   bool _pressed = false;
-  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
     return Tooltip(
       message: widget.tooltip,
-      child: MouseRegion(
-        onEnter: (_) {
-          setState(() {
-            _hovered = true;
-          });
+      child: GestureDetector(
+        onTapDown: (_) {
+          setState(() => _pressed = true);
+          HapticFeedback.lightImpact();
         },
-        onExit: (_) {
-          setState(() {
-            _hovered = false;
-          });
+        onTapCancel: () => setState(() => _pressed = false),
+        onTapUp: (_) {
+          setState(() => _pressed = false);
+          widget.onPressed();
         },
-        child: GestureDetector(
-          onTapDown: (_) {
-            setState(() {
-              _pressed = true;
-            });
-            HapticFeedback.lightImpact();
-          },
-          onTapCancel: () {
-            setState(() {
-              _pressed = false;
-            });
-          },
-          onTapUp: (_) {
-            setState(() {
-              _pressed = false;
-            });
-
-            widget.onPressed();
-          },
-          child: AnimatedScale(
-            scale: _pressed ? 0.90 : 1,
-            duration: const Duration(milliseconds: 120),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
-              height: 44,
-              width: 44,
-              decoration: BoxDecoration(
-                color: _hovered ? AppColors.paperRaised : AppColors.pureWhite,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.hairline),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.charcoal.withValues(alpha: 0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+        child: AnimatedScale(
+          scale: _pressed ? 0.92 : 1.0,
+          duration: const Duration(milliseconds: 120),
+          child: Container(
+            height: 40,
+            width: 40,
+            decoration: BoxDecoration(
+              color: AppColors.secondarySurface,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(
+                color: AppColors.hairlineDivider,
+                width: 1.0,
               ),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Center(
-                    child: Icon(widget.icon, color: AppColors.charcoal, size: 20),
+            ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Center(
+                  child: Icon(
+                    widget.icon,
+                    color: AppColors.deepLuxuryAccent,
+                    size: 19,
                   ),
-                  if (widget.badge != null)
-                    Positioned(
-                      top: -4,
-                      right: -4,
-                      child: _CountBadge(value: widget.badge!),
-                    ),
-                ],
-              ),
+                ),
+                if (widget.badge != null)
+                  Positioned(
+                    top: -4,
+                    right: -4,
+                    child: _CountBadge(value: widget.badge!),
+                  ),
+              ],
             ),
           ),
         ),
@@ -592,21 +673,20 @@ class _CountBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
+      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
       padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
-        color: AppColors.terracotta,
+        color: AppColors.deepLuxuryAccent,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.pureWhite, width: 1.5),
+        border: Border.all(color: AppColors.primaryCanvas, width: 1.2),
       ),
       alignment: Alignment.center,
       child: Text(
         value > 99 ? '99+' : '$value',
-        style: AppType.label(
-          size: 7.5,
-          weight: FontWeight.w900,
-          tracking: 0.3,
-          color: AppColors.pureWhite,
+        style: GoogleFonts.dmMono(
+          fontSize: 7.5,
+          fontWeight: FontWeight.w700,
+          color: AppColors.primaryCanvas,
         ),
       ),
     );
@@ -614,7 +694,7 @@ class _CountBadge extends StatelessWidget {
 }
 
 /* ──────────────────────────────────────────────
- * RECOMMENDED 3D KINETIC CAROUSEL
+ * RECOMMENDED RAIL
  * ────────────────────────────────────────────── */
 
 class _RecommendedRail extends StatefulWidget {
@@ -666,7 +746,7 @@ class _RecommendedRailState extends State<_RecommendedRail> {
         if (recommended.isEmpty) return const SizedBox.shrink();
 
         return Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 14),
+          padding: const EdgeInsets.only(top: 2, bottom: 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -675,37 +755,31 @@ class _RecommendedRailState extends State<_RecommendedRail> {
                 child: Row(
                   children: [
                     Container(
-                      height: 26,
-                      width: 26,
+                      height: 24,
+                      width: 24,
                       decoration: BoxDecoration(
-                        color: AppColors.raised,
-                        borderRadius: BorderRadius.circular(8),
+                        color: AppColors.sageSurfaceTint,
+                        borderRadius: BorderRadius.circular(4),
                         border: Border.all(
-                          color: AppColors.acid.withValues(alpha: 0.5),
-                          width: 1,
+                          color: AppColors.hairlineDivider,
+                          width: 1.0,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.acid.withValues(alpha: 0.12),
-                            blurRadius: 8,
-                          ),
-                        ],
                       ),
                       child: const Icon(
                         Icons.diamond_outlined,
                         size: 13,
-                        color: AppColors.acid,
+                        color: AppColors.deepLuxuryAccent,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         context.l10n.curatedForYourWardrobe,
-                        style: AppType.label(
-                          size: 11,
-                          weight: FontWeight.w800,
-                          tracking: 1.4,
-                          color: AppColors.bone,
+                        style: GoogleFonts.dmMono(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.4,
+                          color: AppColors.primaryTypographyInk,
                         ),
                       ),
                     ),
@@ -715,26 +789,29 @@ class _RecommendedRailState extends State<_RecommendedRail> {
                         vertical: 2.5,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.raised,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: AppColors.hairline),
+                        color: AppColors.secondarySurface,
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(
+                          color: AppColors.hairlineDivider,
+                          width: 0.8,
+                        ),
                       ),
                       child: Text(
                         '${recommended.length} CURATED',
-                        style: AppType.label(
-                          size: 8,
-                          weight: FontWeight.w800,
-                          tracking: 1.0,
-                          color: AppColors.acid,
+                        style: GoogleFonts.dmMono(
+                          fontSize: 8,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.0,
+                          color: AppColors.deepLuxuryAccent,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               SizedBox(
-                height: 275,
+                height: 265,
                 child: ListView.separated(
                   controller: _scrollController,
                   scrollDirection: Axis.horizontal,
@@ -747,7 +824,7 @@ class _RecommendedRailState extends State<_RecommendedRail> {
                     final product = recommended[index];
 
                     return SizedBox(
-                      width: 210,
+                      width: 200,
                       child: _CommerceProductCard(
                         product: product,
                         onTap: () {
@@ -768,13 +845,13 @@ class _RecommendedRailState extends State<_RecommendedRail> {
                       duration: const Duration(milliseconds: 220),
                       curve: Curves.easeOutCubic,
                       margin: const EdgeInsets.symmetric(horizontal: 3),
-                      height: 4,
+                      height: 3,
                       width: i == _currentPage ? 18 : 5,
                       decoration: BoxDecoration(
                         color: i == _currentPage
-                            ? AppColors.acid
-                            : AppColors.hairlineStrong,
-                        borderRadius: BorderRadius.circular(999),
+                            ? AppColors.deepLuxuryAccent
+                            : AppColors.hairlineDivider,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
@@ -855,16 +932,19 @@ class _CompactFilterButton extends StatelessWidget {
       },
       scale: 0.92,
       child: Container(
-        height: 42,
-        width: 42,
+        height: 40,
+        width: 40,
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.hairlineStrong),
+          color: AppColors.secondarySurface,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(
+            color: AppColors.hairlineDivider,
+            width: 1.0,
+          ),
         ),
         child: const Icon(
           Icons.filter_list_rounded,
-          color: AppColors.bone,
+          color: AppColors.deepLuxuryAccent,
           size: 18,
         ),
       ),
@@ -889,29 +969,29 @@ class _CatalogSectionHeader extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Text(
               context.l10n.collectionTitle,
-              style: AppType.label(
-                size: 11,
-                weight: FontWeight.w800,
-                tracking: 1.8,
-                color: AppColors.boneDim,
+              style: GoogleFonts.dmMono(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.8,
+                color: AppColors.primaryTypographyInk,
               ),
             ),
           ),
           if (itemCount > 0)
             Text(
               '$itemCount PIECES',
-              style: AppType.label(
-                size: 8.5,
-                weight: FontWeight.w800,
-                tracking: 1.2,
-                color: AppColors.muted,
+              style: GoogleFonts.dmMono(
+                fontSize: 8.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.2,
+                color: AppColors.secondaryMutedText,
               ),
             ),
         ],
@@ -935,59 +1015,24 @@ class _CommerceProductCard extends StatefulWidget {
 }
 
 class _CommerceProductCardState extends State<_CommerceProductCard> {
-  bool _hovered = false;
   bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
-    final transform = Matrix4.identity()
-      ..setEntry(3, 2, 0.0012)
-      ..rotateX(_hovered ? -0.009 : 0)
-      ..rotateY(_hovered ? 0.010 : 0);
-
-    if (_pressed) {
-      transform
-        ..multiply(Matrix4.translationValues(0.0, 2.0, 0.0))
-        ..multiply(Matrix4.diagonal3Values(0.985, 0.985, 1.0));
-    }
-
-    return MouseRegion(
-      onEnter: (_) {
-        setState(() {
-          _hovered = true;
-        });
+    return GestureDetector(
+      onTapDown: (_) {
+        setState(() => _pressed = true);
+        HapticFeedback.lightImpact();
       },
-      onExit: (_) {
-        setState(() {
-          _hovered = false;
-        });
+      onTapCancel: () => setState(() => _pressed = false),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
       },
-      child: GestureDetector(
-        onTapDown: (_) {
-          setState(() {
-            _pressed = true;
-          });
-          HapticFeedback.lightImpact();
-        },
-        onTapCancel: () {
-          setState(() {
-            _pressed = false;
-          });
-        },
-        onTapUp: (_) {
-          setState(() {
-            _pressed = false;
-          });
-
-          widget.onTap();
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          transform: transform,
-          transformAlignment: Alignment.center,
-          child: ProductCard(product: widget.product, onTap: null),
-        ),
+      child: AnimatedScale(
+        scale: _pressed ? 0.98 : 1.0,
+        duration: const Duration(milliseconds: 140),
+        child: ProductCard(product: widget.product, onTap: null),
       ),
     );
   }
@@ -1020,7 +1065,7 @@ class _ProductRevealState extends State<_ProductReveal>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 320),
+      duration: const Duration(milliseconds: 280),
     );
     _controller.forward();
   }
@@ -1045,7 +1090,7 @@ class _ProductRevealState extends State<_ProductReveal>
         return Opacity(
           opacity: value,
           child: Transform.translate(
-            offset: Offset(0, 18 * (1 - value)),
+            offset: Offset(0, 14 * (1 - value)),
             child: child,
           ),
         );
@@ -1055,23 +1100,23 @@ class _ProductRevealState extends State<_ProductReveal>
 }
 
 /* ──────────────────────────────────────────────
- * LOADING
+ * LOADING SKELETON
  * ────────────────────────────────────────────── */
 
 class _CatalogLoadingGrid extends SliverGrid {
   const _CatalogLoadingGrid()
-    : super(
-        delegate: const SliverChildBuilderDelegate(_builder, childCount: 6),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 14,
-          mainAxisSpacing: 18,
-          childAspectRatio: 0.61,
-        ),
-      );
+      : super(
+          delegate: const SliverChildBuilderDelegate(_builder, childCount: 6),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 28,
+            childAspectRatio: 0.58,
+          ),
+        );
 
   static Widget _builder(BuildContext context, int index) {
-    return _ProductSkeleton();
+    return const _ProductSkeleton();
   }
 }
 
@@ -1081,18 +1126,17 @@ class _ProductSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      children: [
-        Expanded(flex: 8, child: _SkeletonBlock(radius: 20)),
-        const SizedBox(height: 10),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: _SkeletonLine(width: 110, height: 12),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: const [
+        Expanded(
+          child: _SkeletonBlock(radius: 4),
         ),
-        const SizedBox(height: 7),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: _SkeletonLine(width: 72, height: 10),
-        ),
+        SizedBox(height: 10),
+        _SkeletonLine(width: 80, height: 10),
+        SizedBox(height: 5),
+        _SkeletonLine(width: 130, height: 12),
+        SizedBox(height: 5),
+        _SkeletonLine(width: 70, height: 12),
       ],
     );
   }
@@ -1105,12 +1149,13 @@ class _SkeletonBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
+    return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.secondarySurface,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color: AppColors.hairline.withValues(alpha: 0.35),
+          color: AppColors.hairlineDivider,
+          width: 1.0,
         ),
       ),
     );
@@ -1129,8 +1174,8 @@ class _SkeletonLine extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(999),
+        color: AppColors.secondarySurface,
+        borderRadius: BorderRadius.circular(2),
       ),
     );
   }
@@ -1150,30 +1195,38 @@ class _CatalogEmptyState extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            height: 94,
-            width: 94,
+            height: 72,
+            width: 72,
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: AppColors.secondarySurface,
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.hairlineStrong),
+              border: Border.all(color: AppColors.hairlineDivider),
             ),
             child: const Icon(
               Icons.search_off_rounded,
-              size: 36,
-              color: AppColors.muted,
+              size: 32,
+              color: AppColors.secondaryMutedText,
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 20),
           Text(
             'No matching pieces',
             textAlign: TextAlign.center,
-            style: AppType.display(25, color: AppColors.bone),
+            style: GoogleFonts.cormorantGaramond(
+              fontSize: 24,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primaryTypographyInk,
+            ),
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 8),
           Text(
             'Try a different search or loosen your filters.',
             textAlign: TextAlign.center,
-            style: AppType.body(13.5, color: AppColors.muted, height: 1.45),
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              color: AppColors.secondaryMutedText,
+              height: 1.45,
+            ),
           ),
         ],
       ),
@@ -1193,30 +1246,37 @@ class _CatalogErrorState extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            height: 88,
-            width: 88,
+            height: 72,
+            width: 72,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.surface,
-              border: Border.all(color: AppColors.hairline),
+              color: AppColors.secondarySurface,
+              border: Border.all(color: AppColors.hairlineDivider),
             ),
             child: const Icon(
               Icons.cloud_off_rounded,
-              size: 34,
-              color: AppColors.danger,
+              size: 30,
+              color: AppColors.secondaryMutedText,
             ),
           ),
           const SizedBox(height: 20),
           Text(
             'Unable to load the collection',
             textAlign: TextAlign.center,
-            style: AppType.display(23, color: AppColors.bone),
+            style: GoogleFonts.cormorantGaramond(
+              fontSize: 24,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primaryTypographyInk,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             'Something interrupted the catalog request.',
             textAlign: TextAlign.center,
-            style: AppType.body(13, color: AppColors.muted),
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              color: AppColors.secondaryMutedText,
+            ),
           ),
           const SizedBox(height: 20),
           AppButton(
@@ -1232,7 +1292,7 @@ class _CatalogErrorState extends StatelessWidget {
 }
 
 /* ──────────────────────────────────────────────
- * BACKGROUND
+ * AMBIENT LAYER
  * ────────────────────────────────────────────── */
 
 class _CommerceAmbientLayer extends StatelessWidget {
@@ -1247,68 +1307,33 @@ class _CommerceAmbientLayer extends StatelessWidget {
 class _CommerceAmbientPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    // Upper-right champagne atmospheric radiance
-    final champagnePaint = Paint()
+    // Upper-right subtle mist sage atmospheric radiance
+    final sagePaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(0.85, -0.85),
         radius: 1.1,
         colors: [
-          const Color(0x16F5E6D3),
-          const Color(0x06F5E6D3),
+          AppColors.sageSurfaceTint.withValues(alpha: 0.6),
+          AppColors.sageSurfaceTint.withValues(alpha: 0.15),
           Colors.transparent,
         ],
         stops: const [0.0, 0.45, 1.0],
       ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, champagnePaint);
+    canvas.drawRect(Offset.zero & size, sagePaint);
 
-    // Center-left subtle acid lime aura
-    final acidAuraPaint = Paint()
+    // Center-left subtle oatmeal warmth
+    final stonePaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(-0.85, 0.35),
         radius: 0.9,
         colors: [
-          AppColors.acid.withValues(alpha: 0.045),
+          AppColors.secondarySurface.withValues(alpha: 0.5),
           Colors.transparent,
         ],
       ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, acidAuraPaint);
-
-    // Lower-right subtle terracotta warmth
-    final warmthPaint = Paint()
-      ..shader = RadialGradient(
-        center: const Alignment(0.75, 0.85),
-        radius: 0.85,
-        colors: [
-          AppColors.terracotta.withValues(alpha: 0.025),
-          Colors.transparent,
-        ],
-      ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, warmthPaint);
-
-    // Artisanal archival watermark ("L'ATELIER · 2026")
-    final watermarkPainter = TextPainter(
-      text: TextSpan(
-        text: "L'ATELIER · ÉDITION VINGT-SIX",
-        style: TextStyle(
-          fontSize: 26,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 12,
-          color: AppColors.charcoal.withValues(alpha: 0.025),
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-
-    canvas.save();
-    canvas.translate(size.width * 0.92, size.height * 0.28);
-    canvas.rotate(math.pi * 0.5);
-    watermarkPainter.paint(canvas, Offset(-watermarkPainter.width / 2, 0));
-    canvas.restore();
-    watermarkPainter.dispose();
+    canvas.drawRect(Offset.zero & size, stonePaint);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    return false;
-  }
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../providers/shop_providers.dart';
@@ -11,9 +12,9 @@ class CatalogFilterSheet extends ConsumerWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.raised,
+      backgroundColor: AppColors.primaryCanvas,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) => const CatalogFilterSheet(),
     );
@@ -46,9 +47,9 @@ class CatalogFilterSheet extends ConsumerWidget {
           Center(
             child: Container(
               width: 38,
-              height: 4,
+              height: 3,
               decoration: BoxDecoration(
-                color: AppColors.hairlineStrong,
+                color: AppColors.hairlineDivider,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -60,11 +61,11 @@ class CatalogFilterSheet extends ConsumerWidget {
             children: [
               Text(
                 'FILTER & SORT',
-                style: AppType.label(
-                  size: 13,
-                  weight: FontWeight.w800,
-                  color: AppColors.bone,
-                  tracking: 1.5,
+                style: GoogleFonts.cormorantGaramond(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primaryTypographyInk,
+                  letterSpacing: 1.0,
                 ),
               ),
               Pressable(
@@ -74,10 +75,11 @@ class CatalogFilterSheet extends ConsumerWidget {
                 },
                 child: Text(
                   'Reset All',
-                  style: AppType.label(
-                    size: 11,
-                    color: AppColors.acid,
-                    weight: FontWeight.w600,
+                  style: GoogleFonts.dmMono(
+                    fontSize: 11,
+                    color: AppColors.deepLuxuryAccent,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
                   ),
                 ),
               ),
@@ -87,10 +89,10 @@ class CatalogFilterSheet extends ConsumerWidget {
 
           Text(
             'Sort By',
-            style: AppType.body(
-              13.5,
-              weight: FontWeight.w600,
-              color: AppColors.boneDim,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.secondaryMutedText,
             ),
           ),
           const SizedBox(height: 12),
@@ -123,3 +125,4 @@ class CatalogFilterSheet extends ConsumerWidget {
     );
   }
 }
+

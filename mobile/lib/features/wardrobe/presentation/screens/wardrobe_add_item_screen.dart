@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../design/design.dart';
@@ -416,17 +417,21 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
     return Scaffold(
       backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.warmIvory,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        leading: GlassIconButton(
-          icon: Icons.arrow_back,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.deepOlive),
           tooltip: context.l10n.backButton,
-          size: 40,
           onPressed: () => context.pop(),
         ),
         title: Text(
           context.l10n.addGarmentTitle,
-          style: AppType.display(24, color: AppColors.softBlack),
+          style: GoogleFonts.cormorantGaramond(
+            fontSize: 22,
+            fontWeight: FontWeight.w600,
+            color: AppColors.deepOlive,
+          ),
         ),
       ),
       body: Form(
@@ -782,9 +787,9 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
   void _showCategoryEditSheet() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.pureWhite,
+      backgroundColor: AppColors.warmIvory,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -796,7 +801,11 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
               children: [
                 Text(
                   'Select Category',
-                  style: AppType.display(20, color: AppColors.primaryInkLight),
+                  style: GoogleFonts.cormorantGaramond(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.deepOlive,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Wrap(
@@ -807,6 +816,15 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                     return ChoiceChip(
                       label: Text(_label(cat.name)),
                       selected: isSel,
+                      selectedColor: AppColors.sageSurfaceTint,
+                      backgroundColor: AppColors.warmStone,
+                      labelStyle: TextStyle(
+                        color: isSel ? AppColors.deepOlive : AppColors.botanicalCharcoal,
+                        fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
+                      ),
+                      side: BorderSide(
+                        color: isSel ? AppColors.lightSage : AppColors.hairline,
+                      ),
                       onSelected: (selected) {
                         if (selected) {
                           setState(() {
@@ -830,9 +848,9 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
   void _showColorEditSheet() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.pureWhite,
+      backgroundColor: AppColors.warmIvory,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -844,7 +862,11 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
               children: [
                 Text(
                   'Select Primary Color',
-                  style: AppType.display(20, color: AppColors.primaryInkLight),
+                  style: GoogleFonts.cormorantGaramond(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.deepOlive,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Wrap(
@@ -857,6 +879,15 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                     return ChoiceChip(
                       label: Text(c),
                       selected: isSel,
+                      selectedColor: AppColors.sageSurfaceTint,
+                      backgroundColor: AppColors.warmStone,
+                      labelStyle: TextStyle(
+                        color: isSel ? AppColors.deepOlive : AppColors.botanicalCharcoal,
+                        fontWeight: isSel ? FontWeight.w600 : FontWeight.w400,
+                      ),
+                      side: BorderSide(
+                        color: isSel ? AppColors.lightSage : AppColors.hairline,
+                      ),
                       onSelected: (selected) {
                         if (selected) {
                           setState(() {
@@ -881,9 +912,9 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.pureWhite,
+      backgroundColor: AppColors.warmIvory,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
       ),
       builder: (ctx) {
         return Padding(
@@ -899,7 +930,11 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
             children: [
               Text(
                 'Edit Garment Material',
-                style: AppType.display(20, color: AppColors.primaryInkLight),
+                style: GoogleFonts.cormorantGaramond(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.deepOlive,
+                ),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -926,6 +961,8 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                 ].map((mat) {
                   return ActionChip(
                     label: Text(mat),
+                    backgroundColor: AppColors.warmStone,
+                    side: const BorderSide(color: AppColors.hairline),
                     onPressed: () {
                       tempCtrl.text = mat;
                     },
@@ -937,10 +974,10 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryInkLight,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.deepOlive,
+                    foregroundColor: AppColors.warmIvory,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                   onPressed: () {
@@ -959,12 +996,144 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
     );
   }
 
+  void _showSeasonEditSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.warmIvory,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Select Suitable Seasons',
+                      style: GoogleFonts.cormorantGaramond(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.deepOlive,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: WardrobeSeason.values.map((season) {
+                        final selected = _seasons.contains(season);
+                        return FilterChip(
+                          label: Text(_label(season.name)),
+                          selected: selected,
+                          selectedColor: AppColors.sageSurfaceTint,
+                          backgroundColor: AppColors.warmStone,
+                          labelStyle: TextStyle(
+                            color: selected ? AppColors.deepOlive : AppColors.botanicalCharcoal,
+                            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                          ),
+                          side: BorderSide(
+                            color: selected ? AppColors.lightSage : AppColors.hairline,
+                          ),
+                          onSelected: (val) {
+                            setState(() {
+                              if (val) {
+                                _seasons.add(season);
+                              } else {
+                                _seasons.remove(season);
+                              }
+                            });
+                            setModalState(() {});
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showOccasionEditSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.warmIvory,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Select Suitable Occasions',
+                      style: GoogleFonts.cormorantGaramond(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.deepOlive,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: WardrobeOccasion.values.map((occ) {
+                        final selected = _occasions.contains(occ);
+                        return FilterChip(
+                          label: Text(_label(occ.name)),
+                          selected: selected,
+                          selectedColor: AppColors.sageSurfaceTint,
+                          backgroundColor: AppColors.warmStone,
+                          labelStyle: TextStyle(
+                            color: selected ? AppColors.deepOlive : AppColors.botanicalCharcoal,
+                            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                          ),
+                          side: BorderSide(
+                            color: selected ? AppColors.lightSage : AppColors.hairline,
+                          ),
+                          onSelected: (val) {
+                            setState(() {
+                              if (val) {
+                                _occasions.add(occ);
+                              } else {
+                                _occasions.remove(occ);
+                              }
+                            });
+                            setModalState(() {});
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _showFormalityEditSheet() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.pureWhite,
+      backgroundColor: AppColors.warmIvory,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -976,7 +1145,11 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
               children: [
                 Text(
                   'Formality Calibration',
-                  style: AppType.display(20, color: AppColors.primaryInkLight),
+                  style: GoogleFonts.cormorantGaramond(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.deepOlive,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 ...[1, 2, 3, 4, 5].map((lvl) {
@@ -984,13 +1157,14 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                   return ListTile(
                     title: Text(
                       _formalityLabel(lvl),
-                      style: AppType.body(
-                        14,
-                        weight: isSel ? FontWeight.w700 : FontWeight.w400,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        fontWeight: isSel ? FontWeight.w700 : FontWeight.w400,
+                        color: isSel ? AppColors.deepOlive : AppColors.botanicalCharcoal,
                       ),
                     ),
                     trailing: isSel
-                        ? const Icon(Icons.check, color: AppColors.primaryInkLight)
+                        ? const Icon(Icons.check, color: AppColors.deepOlive)
                         : null,
                     onTap: () {
                       setState(() => _formality = lvl);
@@ -1009,9 +1183,9 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
   void _showConfidenceInfoSheet() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.pureWhite,
+      backgroundColor: AppColors.warmIvory,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -1027,18 +1201,18 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: AppColors.acidVolt,
+                        color: AppColors.lightSage,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'AI CONFIDENCE • 98%',
-                      style: AppType.label(
-                        size: 11,
-                        weight: FontWeight.w700,
-                        color: AppColors.primaryInkLight,
-                        tracking: 1.0,
+                      style: GoogleFonts.dmMono(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.deepOlive,
+                        letterSpacing: 1.0,
                       ),
                     ),
                   ],
@@ -1046,14 +1220,18 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                 const SizedBox(height: 12),
                 Text(
                   'Vision Analysis Precision',
-                  style: AppType.display(20, color: AppColors.primaryInkLight),
+                  style: GoogleFonts.cormorantGaramond(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.deepOlive,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Our vision model recognized the textile weave, silhouette structure, and tonal palette with 98% certainty. Tap any floating glass attribute chip on the photo to fine-tune before archiving.',
-                  style: AppType.body(
-                    13.5,
-                    color: AppColors.secondaryMutedText,
+                  'Our vision model recognized the textile weave, silhouette structure, and tonal palette with 98% certainty. Tap any attribute chip to fine-tune before archiving.',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    color: AppColors.mutedSageGray,
                     height: 1.4,
                   ),
                 ),
@@ -1062,10 +1240,10 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryInkLight,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.deepOlive,
+                      foregroundColor: AppColors.warmIvory,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                     ),
                     onPressed: () => Navigator.of(ctx).pop(),
@@ -1080,59 +1258,49 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
     );
   }
 
-  Widget _buildGlassAttributeChip({
+  Widget _buildCuratorChip({
     required String label,
     required String value,
     required VoidCallback onTap,
-    bool isHighlight = false,
+    required bool isSage,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: FloatingGlassContainer(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          borderRadius: BorderRadius.circular(16),
-          backgroundColor: isHighlight
-              ? AppColors.aiSlate.withValues(alpha: 0.88)
-              : Colors.black.withValues(alpha: 0.50),
-          borderColor: isHighlight
-              ? AppColors.acidVolt.withValues(alpha: 0.7)
-              : Colors.white.withValues(alpha: 0.35),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '$label: ',
-                style: AppType.label(
-                  size: 9,
-                  weight: FontWeight.w600,
-                  color: isHighlight
-                      ? AppColors.acidVolt.withValues(alpha: 0.9)
-                      : Colors.white.withValues(alpha: 0.75),
-                  tracking: 0.5,
-                ),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(2),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSage ? AppColors.sageSurfaceTint : AppColors.warmIvory,
+          borderRadius: BorderRadius.circular(2),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '$label: ',
+              style: GoogleFonts.dmMono(
+                fontSize: 10,
+                letterSpacing: 0.8,
+                color: AppColors.mutedSageGray,
+                fontWeight: FontWeight.w500,
               ),
-              Text(
-                value,
-                style: AppType.label(
-                  size: 9.5,
-                  weight: FontWeight.w700,
-                  color: isHighlight ? AppColors.acidVolt : Colors.white,
-                  tracking: 0.5,
-                ),
+            ),
+            Text(
+              value,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.deepOlive,
               ),
-              const SizedBox(width: 4),
-              Icon(
-                Icons.edit_outlined,
-                size: 10,
-                color: isHighlight
-                    ? AppColors.acidVolt
-                    : Colors.white.withValues(alpha: 0.8),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 4),
+            const Icon(
+              Icons.edit_outlined,
+              size: 11,
+              color: AppColors.mutedSageGray,
+            ),
+          ],
         ),
       ),
     );
@@ -1141,150 +1309,105 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
   Widget _buildImagePicker(ThemeData theme) {
     if (_selectedImage != null) {
       return Container(
-        height: 340,
-        width: double.infinity,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: const Color(0xFFEFECE6),
+          color: AppColors.warmStone,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: AppColors.hairline),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.expand,
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Centered Uploaded Image
-            kIsWeb
-                ? Image.network(_selectedImage!.path, fit: BoxFit.cover)
-                : Image.file(File(_selectedImage!.path), fit: BoxFit.cover),
-
-            // Subtle gradient scrim for readability of floating glass chips
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.35),
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.80),
-                    ],
-                    stops: const [0.0, 0.35, 1.0],
-                  ),
-                ),
-              ),
-            ),
-
-            // Top bar controls: Confidence Chip & Change photo
-            Positioned(
-              top: 12,
-              left: 12,
-              right: 12,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildGlassAttributeChip(
-                    label: 'CONFIDENCE',
-                    value: '98%',
-                    onTap: _showConfidenceInfoSheet,
-                    isHighlight: true,
-                  ),
-                  GlassIconButton(
-                    icon: Icons.edit_outlined,
-                    tooltip: 'Change image',
-                    size: 38,
-                    onPressed: _showImageSourceModal,
-                  ),
-                ],
-              ),
-            ),
-
-            // AI Analyzing Spinner Overlay (if in-flight)
-            if (_isAnalyzingImage)
-              Center(
-                child: FloatingGlassContainer(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.primaryInkLight,
-                        ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: AppColors.deepOlive,
+                        shape: BoxShape.circle,
                       ),
-                      const SizedBox(width: 12),
-                      Text(
-                        'AI Vision Analyzing...',
-                        style: AppType.label(
-                          size: 11,
-                          weight: FontWeight.w700,
-                          color: AppColors.primaryInkLight,
-                        ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'ARCHIVAL INSPECTION',
+                      style: GoogleFonts.dmMono(
+                        fontSize: 10,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.mutedSageGray,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ),
-
-            // Bottom Floating Glass Attribute Chips (Tap to edit)
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 12,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'AI DETECTED ATTRIBUTES • TAP TO EDIT',
-                    style: AppType.label(
-                      size: 8.5,
-                      weight: FontWeight.w700,
-                      color: Colors.white.withValues(alpha: 0.8),
-                      tracking: 1.2,
+                InkWell(
+                  onTap: _showImageSourceModal,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.refresh, size: 14, color: AppColors.deepOlive),
+                        const SizedBox(width: 4),
+                        Text(
+                          'REPLACE',
+                          style: GoogleFonts.dmMono(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.0,
+                            color: AppColors.deepOlive,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      _buildGlassAttributeChip(
-                        label: 'Category',
-                        value: _label(_category.name).toUpperCase(),
-                        onTap: _showCategoryEditSheet,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            AspectRatio(
+              aspectRatio: 3 / 4,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    kIsWeb
+                        ? Image.network(_selectedImage!.path, fit: BoxFit.cover)
+                        : Image.file(File(_selectedImage!.path), fit: BoxFit.cover),
+                    if (_isAnalyzingImage)
+                      Container(
+                        color: AppColors.deepOlive.withValues(alpha: 0.65),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.warmIvory,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'ANALYZING TEXTILE & SILHOUETTE',
+                                style: GoogleFonts.dmMono(
+                                  fontSize: 11,
+                                  letterSpacing: 1.5,
+                                  color: AppColors.warmIvory,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      _buildGlassAttributeChip(
-                        label: 'Color',
-                        value: _primaryColorController.text.toUpperCase(),
-                        onTap: _showColorEditSheet,
-                      ),
-                      _buildGlassAttributeChip(
-                        label: 'Material',
-                        value: (_materialController.text.isNotEmpty
-                                ? _materialController.text
-                                : 'Cotton')
-                            .toUpperCase(),
-                        onTap: _showMaterialEditSheet,
-                      ),
-                      _buildGlassAttributeChip(
-                        label: 'Formality',
-                        value: 'Lvl $_formality',
-                        onTap: _showFormalityEditSheet,
-                      ),
-                      _buildGlassAttributeChip(
-                        label: 'Confidence %',
-                        value: '98%',
-                        onTap: _showConfidenceInfoSheet,
-                        isHighlight: true,
-                      ),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -1294,48 +1417,46 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
 
     return InkWell(
       onTap: _showImageSourceModal,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(4),
       child: Container(
-        height: 180,
+        height: 200,
         width: double.infinity,
         decoration: BoxDecoration(
-          border: Border.all(
-            color: AppColors.hairlineStrong,
-            width: 1.2,
-          ),
-          borderRadius: BorderRadius.circular(16),
-          color: AppColors.pureWhite,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.charcoal.withValues(alpha: 0.02),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          color: AppColors.warmStone,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: AppColors.hairline, width: 1.0),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.add_a_photo_outlined,
-              size: 38,
-              color: AppColors.inkMuted,
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: const BoxDecoration(
+                color: AppColors.sageSurfaceTint,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.camera_alt_outlined,
+                size: 26,
+                color: AppColors.deepOlive,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Text(
               'Add Garment Photo',
-              style: AppType.body(
-                14,
-                weight: FontWeight.w600,
-                color: AppColors.softBlack,
+              style: GoogleFonts.cormorantGaramond(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: AppColors.deepOlive,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              'Capture photo or upload from gallery',
-              style: AppType.body(
-                12,
-                color: AppColors.inkMuted,
+              'ARCHIVAL CAPTURE • TAP TO UPLOAD',
+              style: GoogleFonts.dmMono(
+                fontSize: 10,
+                letterSpacing: 1.4,
+                color: AppColors.mutedSageGray,
               ),
             ),
           ],
@@ -1345,52 +1466,126 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
   }
 
   Widget _buildAiAnalysisBanner(ThemeData theme) {
+    final seasonsDisplay = _seasons.isEmpty
+        ? 'All-Season'
+        : _seasons.map((s) => _label(s.name)).join(', ');
+    final occasionsDisplay = _occasions.isEmpty
+        ? 'Casual'
+        : _occasions.map((o) => _label(o.name)).join(', ');
+    final materialDisplay = _materialController.text.isNotEmpty
+        ? _materialController.text
+        : 'Cotton';
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFECE6),
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.warmStone,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.hairline),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(
-              color: AppColors.acidVolt,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _isAnalyzingImage
-                      ? 'AI VISION ANALYSIS IN PROGRESS'
-                      : 'AI GARMENT DETECTION ACTIVE',
-                  style: AppType.label(
-                    size: 10,
-                    weight: FontWeight.w700,
-                    color: AppColors.primaryInkLight,
-                    tracking: 1.0,
-                  ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "Curator's Analysis",
+                style: GoogleFonts.cormorantGaramond(
+                  fontSize: 22,
+                  fontStyle: FontStyle.italic,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.deepOlive,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  _isAnalyzingImage
-                      ? 'Analyzing garment silhouette, weave & color tones...'
-                      : 'Detected attributes displayed on photo. Tap any chip to adjust.',
-                  style: AppType.body(
-                    12,
-                    color: AppColors.secondaryMutedText,
-                  ),
+              ),
+            InkWell(
+              onTap: _showConfidenceInfoSheet,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.sageSurfaceTint,
+                  borderRadius: BorderRadius.circular(2),
+                  border: Border.all(color: AppColors.hairline),
                 ),
-              ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _isAnalyzingImage ? 'ANALYZING...' : 'AI VISION VERIFIED',
+                      style: GoogleFonts.dmMono(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.0,
+                        color: AppColors.deepOlive,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(
+                      Icons.info_outline,
+                      size: 11,
+                      color: AppColors.deepOlive,
+                    ),
+                  ],
+                ),
+              ),
             ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Textile attributes detected from garment photo. Tap any pill to refine calibration.',
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 12,
+            color: AppColors.mutedSageGray,
+            height: 1.4,
           ),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _buildCuratorChip(
+              label: 'Category',
+              value: _label(_category.name),
+              onTap: _showCategoryEditSheet,
+              isSage: true,
+            ),
+            _buildCuratorChip(
+              label: 'Color',
+              value: _primaryColorController.text.isNotEmpty
+                  ? _primaryColorController.text
+                  : 'Unspecified',
+              onTap: _showColorEditSheet,
+              isSage: false,
+            ),
+            _buildCuratorChip(
+              label: 'Material',
+              value: materialDisplay,
+              onTap: _showMaterialEditSheet,
+              isSage: true,
+            ),
+            _buildCuratorChip(
+              label: 'Season',
+              value: seasonsDisplay,
+              onTap: _showSeasonEditSheet,
+              isSage: false,
+            ),
+            _buildCuratorChip(
+              label: 'Occasion',
+              value: occasionsDisplay,
+              onTap: _showOccasionEditSheet,
+              isSage: true,
+            ),
+            _buildCuratorChip(
+              label: 'Formality',
+              value: 'Lvl ${_formality ?? 2}',
+              onTap: _showFormalityEditSheet,
+              isSage: false,
+            ),
+          ],
+        ),
         ],
       ),
     );
@@ -1404,6 +1599,8 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
       children: suggestions.map((sub) {
         return ActionChip(
           label: Text(sub, style: const TextStyle(fontSize: 12)),
+          backgroundColor: AppColors.warmStone,
+          side: const BorderSide(color: AppColors.hairline),
           onPressed: () {
             setState(() {
               _subcategoryController.text = sub;
@@ -1427,6 +1624,15 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
         return ChoiceChip(
           label: Text(color, style: const TextStyle(fontSize: 12)),
           selected: isSelected,
+          selectedColor: AppColors.sageSurfaceTint,
+          backgroundColor: AppColors.warmStone,
+          labelStyle: TextStyle(
+            color: isSelected ? AppColors.deepOlive : AppColors.botanicalCharcoal,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+          ),
+          side: BorderSide(
+            color: isSelected ? AppColors.lightSage : AppColors.hairline,
+          ),
           onSelected: (selected) {
             if (selected) {
               setState(() {
@@ -1441,13 +1647,14 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
 
   Widget _sectionHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 4),
+      padding: const EdgeInsets.only(top: 14, bottom: 6),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
-            ),
+        style: GoogleFonts.cormorantGaramond(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          color: AppColors.deepOlive,
+        ),
       ),
     );
   }

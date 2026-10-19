@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../design/design.dart';
 
+/// Luxury Editorial Boutique Text Field.
+///
+/// Features:
+/// - Minimalist boutique style without bulky boxes
+/// - Subtle bottom hairline (#DCE2DD, focused #233329)
+/// - Soft sage-tinted fill (#E6ECE8 at 50% opacity)
+/// - Refined uppercase boutique label in DM Mono
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -39,8 +46,8 @@ class AppTextField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4),
-          child: MonoLabel(label, color: AppColors.muted),
+          padding: const EdgeInsets.only(left: 2),
+          child: MonoLabel(label, color: AppColors.secondaryMutedText),
         ),
         const SizedBox(height: 8),
         TextFormField(
@@ -52,16 +59,31 @@ class AppTextField extends StatelessWidget {
           enabled: enabled,
           autofillHints: autofillHints,
           textInputAction: textInputAction,
-          cursorColor: AppColors.charcoal,
-          style: AppType.body(15, color: AppColors.charcoal),
+          cursorColor: AppColors.deepLuxuryAccent,
+          style: AppType.body(15, color: AppColors.primaryTypographyInk),
           decoration: InputDecoration(
             hintText: hint,
+            filled: true,
+            fillColor: AppColors.sageSurfaceTint.withValues(alpha: 0.50),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             prefixIcon: prefixIcon != null
-                ? Icon(prefixIcon, color: AppColors.muted, size: 20)
+                ? Icon(prefixIcon, color: AppColors.secondaryMutedText, size: 20)
                 : null,
             suffixIcon: suffixIcon,
-            disabledBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: AppColors.hairline),
+            border: const UnderlineInputBorder(
+              borderSide: BorderSide(color: AppColors.hairlineDivider, width: 1),
+            ),
+            enabledBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: AppColors.hairlineDivider, width: 1),
+            ),
+            focusedBorder: const UnderlineInputBorder(
+              borderSide: BorderSide(color: AppColors.deepLuxuryAccent, width: 1.5),
+            ),
+            disabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(
+                color: AppColors.hairlineDivider.withValues(alpha: 0.5),
+                width: 1,
+              ),
             ),
           ),
         ),

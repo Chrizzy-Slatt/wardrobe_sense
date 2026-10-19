@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -15,7 +16,7 @@ class AddAddressSheet extends ConsumerStatefulWidget {
     return showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.canvasLight,
+      backgroundColor: AppColors.primaryCanvas,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -82,7 +83,7 @@ class _AddAddressSheetState extends ConsumerState<AddAddressSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to save address: $e'),
-            backgroundColor: AppColors.danger,
+            backgroundColor: AppColors.deepLuxuryAccent,
           ),
         );
       }
@@ -115,9 +116,9 @@ class _AddAddressSheetState extends ConsumerState<AddAddressSheet> {
               Center(
                 child: Container(
                   width: 36,
-                  height: 4,
+                  height: 3,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE4E4E0),
+                    color: AppColors.hairlineDivider,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -127,7 +128,11 @@ class _AddAddressSheetState extends ConsumerState<AddAddressSheet> {
               // Title
               Text(
                 l10n?.addNewAddress ?? 'Add Shipping Address',
-                style: AppType.display(22, color: AppColors.primaryInkLight),
+                style: GoogleFonts.cormorantGaramond(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primaryTypographyInk,
+                ),
               ),
               const SizedBox(height: 16),
 
@@ -197,10 +202,14 @@ class _AddAddressSheetState extends ConsumerState<AddAddressSheet> {
               // Default Switch
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                activeThumbColor: AppColors.primaryInkLight,
+                activeTrackColor: AppColors.primaryBrandAccent,
+                activeThumbColor: AppColors.deepLuxuryAccent,
                 title: Text(
                   l10n?.setAsDefault ?? 'Set as Default Address',
-                  style: AppType.body(13.5, color: AppColors.primaryInkLight),
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    color: AppColors.primaryTypographyInk,
+                  ),
                 ),
                 value: _isDefault,
                 onChanged: (val) => setState(() => _isDefault = val),
@@ -220,3 +229,4 @@ class _AddAddressSheetState extends ConsumerState<AddAddressSheet> {
     );
   }
 }
+

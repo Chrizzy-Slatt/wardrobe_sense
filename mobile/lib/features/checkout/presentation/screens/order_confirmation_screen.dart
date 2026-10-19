@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../design/design.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/buttons/primary_button.dart';
-import '../../../../shared/widgets/buttons/secondary_button.dart';
 import '../../data/models/order_model.dart';
 
 class OrderConfirmationScreen extends ConsumerWidget {
@@ -24,7 +23,7 @@ class OrderConfirmationScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.canvasLight,
+      backgroundColor: AppColors.primaryCanvas,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -32,19 +31,23 @@ class OrderConfirmationScreen extends ConsumerWidget {
             children: [
               const Spacer(),
 
-              // Success Monogram / Badge
+              // Success Monogram / Badge in Soft Mist Sage
               Container(
                 width: 72,
                 height: 72,
-                decoration: const BoxDecoration(
-                  color: AppColors.aiSlate,
+                decoration: BoxDecoration(
+                  color: AppColors.sageSurfaceTint,
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppColors.hairlineDivider,
+                    width: 1.0,
+                  ),
                 ),
                 child: const Center(
                   child: Icon(
                     Icons.check_rounded,
                     size: 38,
-                    color: AppColors.acidVolt,
+                    color: AppColors.deepLuxuryAccent,
                   ),
                 ),
               ),
@@ -52,9 +55,10 @@ class OrderConfirmationScreen extends ConsumerWidget {
 
               Text(
                 l10n?.orderConfirmed.toUpperCase() ?? 'ORDER CONFIRMED',
-                style: AppType.display(
-                  28,
-                  color: AppColors.primaryInkLight,
+                style: GoogleFonts.cormorantGaramond(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primaryTypographyInk,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -62,8 +66,8 @@ class OrderConfirmationScreen extends ConsumerWidget {
               Text(
                 l10n?.orderConfirmedSubtitle ??
                     'Your order has been recorded. Review details below.',
-                style: AppType.body(
-                  14,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
                   color: AppColors.secondaryMutedText,
                   height: 1.4,
                 ),
@@ -76,9 +80,12 @@ class OrderConfirmationScreen extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  color: AppColors.pureWhite,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE4E4E0)),
+                  color: AppColors.secondarySurface,
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(
+                    color: AppColors.hairlineDivider,
+                    width: 1.0,
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,67 +95,86 @@ class OrderConfirmationScreen extends ConsumerWidget {
                       children: [
                         Text(
                           'TRANSACTION DOSSIER // ISSUE 01',
-                          style: AppType.label(
-                            size: 9.0,
-                            weight: FontWeight.w700,
-                            tracking: 1.5,
+                          style: GoogleFonts.dmMono(
+                            fontSize: 9.0,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.5,
                             color: AppColors.secondaryMutedText,
                           ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEFECE6),
-                            borderRadius: BorderRadius.circular(4),
+                            color: AppColors.sageSurfaceTint,
+                            borderRadius: BorderRadius.circular(3),
+                            border: Border.all(
+                              color: AppColors.hairlineDivider,
+                              width: 0.8,
+                            ),
                           ),
                           child: Text(
                             'CONFIRMED',
-                            style: AppType.label(
-                              size: 8.5,
-                              weight: FontWeight.w700,
-                              color: AppColors.primaryInkLight,
+                            style: GoogleFonts.dmMono(
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.deepLuxuryAccent,
                             ),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
-                    const Divider(height: 1, color: Color(0xFFE4E4E0)),
+                    const Divider(height: 1, color: AppColors.hairlineDivider),
                     const SizedBox(height: 14),
                     _buildRow(
                       label: l10n?.orderNumber ?? 'Order Number',
                       value: order?.orderNumber ?? 'WS-PENDING',
                       isHighlight: true,
                     ),
-                    const Divider(height: 24, color: Color(0xFFE4E4E0)),
+                    const Divider(height: 24, color: AppColors.hairlineDivider),
                     _buildRow(
                       label: l10n?.orderStatus ?? 'Status',
                       badge: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
-                          color: AppColors.aiSlate,
-                          borderRadius: BorderRadius.circular(4),
+                          color: AppColors.sageSurfaceTint,
+                          borderRadius: BorderRadius.circular(3),
+                          border: Border.all(
+                            color: AppColors.hairlineDivider,
+                            width: 0.8,
+                          ),
                         ),
                         child: Text(
-                          (order?.status.toUpperCase() ?? 'PENDING PAYMENT').replaceAll('_', ' '),
-                          style: AppType.label(
-                            size: 10,
-                            color: AppColors.acidVolt,
-                            weight: FontWeight.w700,
+                          (order?.status.toUpperCase() ?? 'PENDING PAYMENT')
+                              .replaceAll('_', ' '),
+                          style: GoogleFonts.dmMono(
+                            fontSize: 9.5,
+                            color: AppColors.deepLuxuryAccent,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                     ),
                     if (order != null) ...[
-                      const Divider(height: 24, color: Color(0xFFE4E4E0)),
+                      const Divider(
+                        height: 24,
+                        color: AppColors.hairlineDivider,
+                      ),
                       _buildRow(
                         label: 'Total Amount',
                         value: currencyFormat.format(order!.totalAmountDouble),
                         isMonoValue: true,
                       ),
-                      const Divider(height: 24, color: Color(0xFFE4E4E0)),
+                      const Divider(
+                        height: 24,
+                        color: AppColors.hairlineDivider,
+                      ),
                       _buildRow(
                         label: 'Courier',
                         value:
@@ -163,16 +189,51 @@ class OrderConfirmationScreen extends ConsumerWidget {
               const Spacer(),
 
               // CTA Buttons
-              PrimaryButton(
-                label: l10n?.continueShopping.toUpperCase() ??
-                    'CONTINUE SHOPPING',
-                useMonoArrow: true,
-                onPressed: () => context.go('/shop'),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.deepLuxuryAccent,
+                    foregroundColor: AppColors.primaryCanvas,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  onPressed: () => context.go('/shop'),
+                  child: Text(
+                    l10n?.continueShopping.toUpperCase() ?? 'CONTINUE SHOPPING',
+                    style: GoogleFonts.dmMono(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.4,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 12),
-              SecondaryButton(
-                label: 'RETURN TO HOME',
-                onPressed: () => context.go('/home'),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.deepLuxuryAccent,
+                    side: const BorderSide(color: AppColors.hairlineDivider),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  onPressed: () => context.go('/home'),
+                  child: Text(
+                    'RETURN TO HOME',
+                    style: GoogleFonts.dmMono(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
             ],
@@ -194,7 +255,10 @@ class OrderConfirmationScreen extends ConsumerWidget {
       children: [
         Text(
           label,
-          style: AppType.body(13, color: AppColors.secondaryMutedText),
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 13,
+            color: AppColors.secondaryMutedText,
+          ),
         ),
         if (badge != null)
           badge
@@ -202,20 +266,19 @@ class OrderConfirmationScreen extends ConsumerWidget {
           Text(
             value ?? '',
             style: (isHighlight || isMonoValue)
-                ? AppType.label(
-                    size: isHighlight ? 13 : 13.5,
-                    weight: FontWeight.w800,
-                    color: AppColors.primaryInkLight,
-                    tracking: isHighlight ? 0.8 : 0.0,
+                ? GoogleFonts.dmMono(
+                    fontSize: isHighlight ? 13 : 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryTypographyInk,
+                    letterSpacing: isHighlight ? 0.8 : 0.0,
                   )
-                : AppType.body(
-                    13.5,
-                    weight: FontWeight.w600,
-                    color: AppColors.primaryInkLight,
+                : GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primaryTypographyInk,
                   ),
           ),
       ],
     );
   }
 }
-

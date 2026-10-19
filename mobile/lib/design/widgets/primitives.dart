@@ -88,37 +88,37 @@ class AppButton extends StatelessWidget {
 
     final (Color bg, Color fg, Color border, Color badge) = switch (variant) {
       AppButtonVariant.filled => (
-        AppColors.charcoal,
-        AppColors.warmIvory,
-        AppColors.charcoal,
-        AppColors.warmIvory,
+        AppColors.deepLuxuryAccent,
+        AppColors.primaryCanvas,
+        AppColors.deepLuxuryAccent,
+        AppColors.primaryCanvas,
       ),
       AppButtonVariant.accent => (
-        AppColors.terracotta,
-        AppColors.pureWhite,
-        AppColors.terracotta,
-        AppColors.pureWhite,
+        AppColors.primaryBrandAccent,
+        AppColors.primaryCanvas,
+        AppColors.primaryBrandAccent,
+        AppColors.primaryCanvas,
       ),
       AppButtonVariant.outline => (
         Colors.transparent,
-        AppColors.charcoal,
-        AppColors.hairlineStrong,
-        AppColors.charcoal,
+        AppColors.deepLuxuryAccent,
+        AppColors.hairlineDivider,
+        AppColors.deepLuxuryAccent,
       ),
       AppButtonVariant.ghost => (
         Colors.transparent,
-        AppColors.charcoal,
+        AppColors.deepLuxuryAccent,
         Colors.transparent,
-        AppColors.charcoal,
+        AppColors.deepLuxuryAccent,
       ),
     };
 
     final badgeFg = variant == AppButtonVariant.outline ||
             variant == AppButtonVariant.ghost
-        ? AppColors.warmIvory
+        ? AppColors.primaryCanvas
         : (variant == AppButtonVariant.accent
-              ? AppColors.terracotta
-              : AppColors.charcoal);
+              ? AppColors.primaryBrandAccent
+              : AppColors.deepLuxuryAccent);
 
     final content = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -335,10 +335,10 @@ class AppChip extends StatelessWidget {
           curve: AppMotion.expoOut,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.charcoal : AppColors.pureWhite,
-            borderRadius: BorderRadius.circular(8),
+            color: selected ? AppColors.deepLuxuryAccent : AppColors.secondarySurface,
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
-              color: selected ? AppColors.charcoal : AppColors.hairlineStrong,
+              color: selected ? AppColors.deepLuxuryAccent : AppColors.hairlineDivider,
             ),
           ),
           child: Row(
@@ -348,7 +348,7 @@ class AppChip extends StatelessWidget {
                 Icon(
                   icon,
                   size: 14,
-                  color: selected ? AppColors.warmIvory : AppColors.inkSecondary,
+                  color: selected ? AppColors.primaryCanvas : AppColors.secondaryMutedText,
                 ),
                 const SizedBox(width: 6),
               ],
@@ -356,8 +356,8 @@ class AppChip extends StatelessWidget {
                 label,
                 style: AppType.label(
                   size: 10.5,
-                  color: selected ? AppColors.warmIvory : AppColors.charcoal,
-                  weight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? AppColors.primaryCanvas : AppColors.primaryTypographyInk,
+                  weight: selected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ],

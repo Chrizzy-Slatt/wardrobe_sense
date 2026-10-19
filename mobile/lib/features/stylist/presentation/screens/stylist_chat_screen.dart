@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../design/design.dart';
@@ -70,12 +71,12 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
     return Scaffold(
       backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.warmIvory,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        leading: GlassIconButton(
-          icon: Icons.arrow_back,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.deepOlive),
           tooltip: context.l10n.backButton,
-          size: 40,
           onPressed: () => context.pop(),
         ),
         title: Column(
@@ -86,16 +87,16 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                 const Icon(
                   Icons.auto_awesome,
                   size: 13,
-                  color: AppColors.mutedOlive,
+                  color: AppColors.deepOlive,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   'AI PERSONAL STYLIST',
-                  style: AppType.label(
-                    size: 9.5,
-                    tracking: 1.4,
-                    weight: FontWeight.w700,
-                    color: AppColors.mutedOlive,
+                  style: GoogleFonts.dmMono(
+                    fontSize: 9.5,
+                    letterSpacing: 1.4,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.mutedSageGray,
                   ),
                 ),
               ],
@@ -103,23 +104,23 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
             const SizedBox(height: 2),
             Text(
               context.l10n.aiStylistConsultation,
-              style: AppType.display(
-                22,
-                color: AppColors.softBlack,
+              style: GoogleFonts.cormorantGaramond(
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+                color: AppColors.deepOlive,
               ),
             ),
           ],
         ),
         actions: [
-          GlassIconButton(
-            icon: Icons.refresh_outlined,
+          IconButton(
+            icon: const Icon(Icons.refresh_outlined, color: AppColors.deepOlive),
             tooltip: 'New Consultation',
-            size: 40,
             onPressed: () {
               ref.read(stylistChatNotifierProvider.notifier).clearConversation();
             },
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
@@ -198,8 +199,8 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: AppColors.charcoal,
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.deepOlive,
+                borderRadius: BorderRadius.circular(4),
               ),
               child: const Icon(
                 Icons.auto_awesome,
@@ -213,57 +214,60 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                 ? Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 18,
-                      vertical: 13,
+                      vertical: 12,
                     ),
-                    decoration: const BoxDecoration(
-                      color: AppColors.charcoal,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(20),
-                        topRight: Radius.circular(20),
-                        bottomLeft: Radius.circular(20),
-                        bottomRight: Radius.circular(4),
-                      ),
+                    decoration: BoxDecoration(
+                      color: AppColors.deepOlive,
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
                       message.text,
-                      style: AppType.body(
-                        14,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
                         color: AppColors.warmIvory,
-                        weight: FontWeight.w500,
+                        fontWeight: FontWeight.w500,
                         height: 1.45,
                       ),
                     ),
                   )
                 : Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 14,
-                    ),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.pureWhite,
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(4),
-                        topRight: Radius.circular(20),
-                        bottomLeft: Radius.circular(20),
-                        bottomRight: Radius.circular(20),
-                      ),
-                      border: Border.all(color: AppColors.hairlineStrong),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.charcoal.withValues(alpha: 0.03),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
+                      color: AppColors.warmStone,
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: AppColors.hairline),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: AppColors.lightSage,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'ATELIER CONSULTANT',
+                              style: GoogleFonts.dmMono(
+                                fontSize: 9.5,
+                                letterSpacing: 1.2,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.mutedSageGray,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
                         Text(
                           message.text,
-                          style: AppType.body(
-                            14,
-                            color: AppColors.charcoal,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            color: AppColors.botanicalCharcoal,
                             height: 1.5,
                           ),
                         ),
@@ -278,16 +282,12 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                               return Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
-                                  vertical: 4,
+                                  vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.paperRaised,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: AppColors.olive.withValues(
-                                      alpha: 0.4,
-                                    ),
-                                  ),
+                                  color: AppColors.sageSurfaceTint,
+                                  borderRadius: BorderRadius.circular(2),
+                                  border: Border.all(color: AppColors.hairline),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -295,15 +295,16 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                                     const Icon(
                                       Icons.lightbulb_outline,
                                       size: 12,
-                                      color: AppColors.olive,
+                                      color: AppColors.deepOlive,
                                     ),
-                                    const SizedBox(width: 5),
+                                    const SizedBox(width: 6),
                                     Text(
                                       gap,
-                                      style: AppType.label(
-                                        size: 10,
-                                        weight: FontWeight.w700,
-                                        color: AppColors.olive,
+                                      style: GoogleFonts.dmMono(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.deepOlive,
+                                        letterSpacing: 0.5,
                                       ),
                                     ),
                                   ],
@@ -333,8 +334,8 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: AppColors.charcoal,
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.deepOlive,
+              borderRadius: BorderRadius.circular(4),
             ),
             child: const Icon(
               Icons.auto_awesome,
@@ -344,16 +345,9 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
           ),
           Container(
             decoration: BoxDecoration(
-              color: AppColors.pureWhite,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.hairlineStrong),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.charcoal.withValues(alpha: 0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              color: AppColors.warmStone,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: AppColors.hairline),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
@@ -364,15 +358,15 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                   height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: AppColors.mutedOlive,
+                    color: AppColors.deepOlive,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Text(
                   'Consulting wardrobe intelligence...',
-                  style: AppType.body(
-                    13,
-                    color: AppColors.charcoal,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    color: AppColors.mutedSageGray,
                   ),
                 ),
               ],
@@ -414,16 +408,9 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.pureWhite,
+          color: AppColors.warmStone,
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: AppColors.hairlineStrong),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.charcoal.withValues(alpha: 0.04),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          border: Border.all(color: AppColors.hairline),
         ),
         padding: const EdgeInsets.fromLTRB(18, 4, 6, 4),
         child: Row(
@@ -434,13 +421,16 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                 focusNode: _focusNode,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.send,
-                style: AppType.body(14, color: AppColors.charcoal),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  color: AppColors.botanicalCharcoal,
+                ),
                 onSubmitted: (_) => _sendMessage(),
                 decoration: InputDecoration(
                   hintText: context.l10n.chatInputHint,
-                  hintStyle: AppType.body(
-                    14,
-                    color: AppColors.inkMuted,
+                  hintStyle: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    color: AppColors.mutedSageGray,
                   ),
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -458,14 +448,14 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: isLoading ? AppColors.paperRaised : AppColors.charcoal,
+                  color: isLoading ? AppColors.sageSurfaceTint : AppColors.deepOlive,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Icon(
                     Icons.arrow_upward,
                     size: 18,
-                    color: isLoading ? AppColors.inkMuted : AppColors.warmIvory,
+                    color: isLoading ? AppColors.mutedSageGray : AppColors.warmIvory,
                   ),
                 ),
               ),

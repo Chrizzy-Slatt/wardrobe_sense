@@ -3,121 +3,132 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// ANTIGRAVITY Tri-Typography System:
+/// "LIGHT SAGE GREEN LUXURY EDITORIAL" Typography System:
 ///
-/// 1. Display / Editorial Headings: [GoogleFonts.syne] (Bold/SemiBold, tight letterSpacing: -1.0)
-/// 2. Body / UI Controls: [GoogleFonts.plusJakartaSans] (Regular/Medium, clean legibility)
-/// 3. Technical Data / Prices / AI Scores / Badges: [GoogleFonts.jetBrainsMono] (Uppercase, letterSpacing: 0.5, fontSize: 11-13)
+/// 1. Editorial Display & Headlines: [GoogleFonts.cormorantGaramond]
+///    (SemiBold/Medium, tight line height 1.08, high-fashion magazine feel)
+/// 2. UI Body & Controls: [GoogleFonts.plusJakartaSans]
+///    (Clean, contemporary, approachable for young adults & Gen Z)
+/// 3. Metadata / Price / Match Scores: [GoogleFonts.dmMono]
+///    (Uppercase, letterSpacing: 1.2, refined boutique tag look)
 abstract final class AppType {
-  static const String serif = 'Syne';
+  static const String serif = 'CormorantGaramond';
   static const String sans = 'PlusJakartaSans';
-  static const String mono = 'JetBrainsMono';
+  static const String mono = 'DmMono';
 
-  /// Display / Editorial Headings: Syne (Bold/SemiBold, tight letterSpacing: -1.0)
+  /// Editorial Display & Headlines: Cormorant Garamond
+  /// (SemiBold/Medium, line height 1.08, high-fashion magazine feel, tight letterSpacing: -0.5)
   static TextStyle display(
     double size, {
     Color? color,
-    FontWeight weight = FontWeight.w700,
+    FontWeight weight = FontWeight.w600,
     bool italic = false,
     double? height,
-    double letterSpacing = -1.0,
+    double letterSpacing = -0.5,
   }) {
-    return GoogleFonts.syne(
+    return GoogleFonts.cormorantGaramond(
       fontSize: size,
       fontWeight: weight,
-      height: height ?? 1.02,
+      height: height ?? 1.08,
       letterSpacing: letterSpacing,
       fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-      color: color ?? AppColors.charcoal,
+      color: color ?? AppColors.primaryTypographyInk,
     );
   }
 
-  /// Headings / Section titles: Syne (SemiBold)
+  /// Headings / Section titles: Cormorant Garamond (SemiBold/Medium)
   static TextStyle heading(
     double size, {
     Color? color,
     FontWeight weight = FontWeight.w600,
-    double letterSpacing = -0.5,
+    bool italic = false,
+    double letterSpacing = -0.3,
     double height = 1.15,
   }) {
-    return GoogleFonts.syne(
+    return GoogleFonts.cormorantGaramond(
       fontSize: size,
       fontWeight: weight,
       height: height,
       letterSpacing: letterSpacing,
-      color: color ?? AppColors.charcoal,
+      fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+      color: color ?? AppColors.primaryTypographyInk,
     );
   }
 
-  /// Body / UI Controls: Plus Jakarta Sans (Regular/Medium, clean legibility)
+  /// UI Body & Controls: Plus Jakarta Sans (Clean, contemporary, approachable)
   static TextStyle body(
     double size, {
     FontWeight weight = FontWeight.w400,
     Color? color,
-    double height = 1.5,
+    double height = 1.45,
     double? letterSpacing,
+    bool italic = false,
   }) {
     return GoogleFonts.plusJakartaSans(
       fontSize: size,
       fontWeight: weight,
       height: height,
       letterSpacing: letterSpacing ?? -0.1,
-      color: color ?? AppColors.charcoal,
+      fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+      color: color ?? AppColors.primaryTypographyInk,
     );
   }
 
-  /// Technical Data / Prices / AI Scores / Badges / Micro Labels: JetBrains Mono (Uppercase, letterSpacing: 0.5, fontSize: 11-13)
+  /// Metadata / Price / Match Scores / Boutique Tags: DM Mono (Uppercase, letterSpacing: 1.2)
   static TextStyle label({
     double size = 11.0,
     Color? color,
     FontWeight weight = FontWeight.w500,
-    double tracking = 0.5,
+    double tracking = 1.2,
   }) {
-    return GoogleFonts.jetBrainsMono(
+    return GoogleFonts.dmMono(
       fontSize: size,
       fontWeight: weight,
       height: 1.2,
       letterSpacing: tracking,
-      color: color ?? AppColors.mutedText,
+      color: color ?? AppColors.secondaryMutedText,
     );
   }
 
-  /// Explicit Monospace Technical Data helper
+  /// Explicit Monospace Technical Data & Price helper
   static TextStyle monoStyle({
     double size = 12.0,
     Color? color,
     FontWeight weight = FontWeight.w500,
-    double letterSpacing = 0.5,
+    double letterSpacing = 1.2,
   }) {
-    return GoogleFonts.jetBrainsMono(
+    return GoogleFonts.dmMono(
       fontSize: size,
       fontWeight: weight,
       height: 1.2,
       letterSpacing: letterSpacing,
-      color: color ?? AppColors.charcoal,
+      color: color ?? AppColors.primaryTypographyInk,
     );
   }
 
-  /// Complete ANTIGRAVITY TextTheme integration
+  /// Complete Light Sage Green Luxury Editorial TextTheme integration
   static TextTheme get textTheme {
     return TextTheme(
-      displayLarge: display(72),
-      displayMedium: display(56),
-      displaySmall: display(44),
-      headlineLarge: display(36),
-      headlineMedium: display(30),
-      headlineSmall: display(26),
-      titleLarge: heading(22, weight: FontWeight.w700),
-      titleMedium: heading(18, weight: FontWeight.w600),
-      titleSmall: heading(15, weight: FontWeight.w600),
-      bodyLarge: body(16),
-      bodyMedium: body(14, color: AppColors.mutedText),
-      bodySmall: body(12, color: AppColors.mutedText),
-      labelLarge: body(14, weight: FontWeight.w600, height: 1.2),
-      labelMedium: label(size: 12),
-      labelSmall: label(size: 11),
+      // Editorial Display & Headlines (Cormorant Garamond)
+      displayLarge: display(64, weight: FontWeight.w600, height: 1.05),
+      displayMedium: display(48, weight: FontWeight.w600, height: 1.08),
+      displaySmall: display(38, weight: FontWeight.w600, height: 1.08),
+      headlineLarge: display(32, weight: FontWeight.w600, height: 1.08),
+      headlineMedium: display(26, weight: FontWeight.w600, height: 1.12),
+      headlineSmall: display(22, weight: FontWeight.w600, height: 1.15),
+      titleLarge: heading(20, weight: FontWeight.w600),
+
+      // UI Body & Controls (Plus Jakarta Sans)
+      titleMedium: body(16, weight: FontWeight.w600),
+      titleSmall: body(14, weight: FontWeight.w600),
+      bodyLarge: body(16, weight: FontWeight.w400),
+      bodyMedium: body(14, color: AppColors.secondaryMutedText),
+      bodySmall: body(12, color: AppColors.secondaryMutedText),
+
+      // Boutique Metadata & Labels (DM Mono / Tracked Plus Jakarta Sans)
+      labelLarge: label(size: 13, weight: FontWeight.w600, tracking: 1.0),
+      labelMedium: label(size: 11, weight: FontWeight.w500, tracking: 1.2),
+      labelSmall: label(size: 10, weight: FontWeight.w500, tracking: 1.2),
     );
   }
 }
-
-

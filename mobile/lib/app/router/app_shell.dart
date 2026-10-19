@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_motion.dart';
 import '../../design/widgets/floating_nav_bar.dart';
 import '../../l10n/app_localizations.dart';
@@ -65,6 +66,7 @@ class AppShell extends StatelessWidget {
     final items = _buildItems(context);
 
     return Scaffold(
+      backgroundColor: AppColors.primaryCanvas,
       extendBody: true,
       body: navigationShell,
       bottomNavigationBar: TweenAnimationBuilder<double>(

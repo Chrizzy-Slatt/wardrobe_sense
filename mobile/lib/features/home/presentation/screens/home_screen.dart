@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/network/image_url_resolver.dart';
 import '../../../../design/design.dart';
@@ -15,13 +16,16 @@ import '../../../wardrobe/data/models/wardrobe_enums.dart';
 import '../../../wardrobe/data/models/wardrobe_item_model.dart';
 import '../../../wardrobe/presentation/providers/wardrobe_list_controller.dart';
 
-/// Wardrobe Sense — Luxury Fashion Editorial Home Screen.
+/// Wardrobe Sense — Light Sage Green Luxury Editorial Home Screen.
 ///
-/// Visual Direction: High-fashion editorial magazine layout.
-/// - Dominant hero outfit photography commanding the page.
-/// - Sublime editorial typography with generous whitespace.
-/// - Zero boxy dashboard containers or repetitive card walls.
-/// - Seamless integrated editor's note and curated archival gallery.
+/// Visual Direction: Curated Daily Fashion Issue ("THE DAILY EDIT").
+/// - Sticky minimal editorial masthead with frosted glass blur.
+/// - Grand greeting in large Cormorant Garamond serif with refined Soft Sage occasion pill.
+/// - Asymmetrical magazine lookbook collage for Today's Look on Warm Oatmeal / Sage canvas.
+/// - Boutique tag for compatibility score ("94% MATCH").
+/// - "Complete This Look" horizontal lookbook scroll with serif titles and clean pricing.
+/// - Typographic Wardrobe Analytics Summary with large serif numbers and 1px hairlines.
+/// - Curated Archival Gallery with 3:4 crops and generous whitespace.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -42,6 +46,45 @@ class HomeScreen extends ConsumerWidget {
       'DECEMBER',
     ];
     return '${months[now.month - 1]} ${now.day}, ${now.year}';
+  }
+
+  String _greetingTime() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  int _calculateUtilization(List<WardrobeItemModel> items) {
+    if (items.isEmpty) return 78;
+    final wornCount = items.where((i) => i.wearCount > 0).length;
+    if (wornCount == 0) return 65;
+    return ((wornCount / items.length) * 100).round();
+  }
+
+  String _calculateAverageCpw(List<WardrobeItemModel> items) {
+    if (items.isEmpty) return 'Rp 48k';
+    double totalCpw = 0;
+    int count = 0;
+    for (final item in items) {
+      if (item.purchasePrice != null && item.wearCount > 0) {
+        final price = double.tryParse(
+          item.purchasePrice!.replaceAll(RegExp(r'[^0-9.]'), ''),
+        );
+        if (price != null && price > 0) {
+          totalCpw += price / item.wearCount;
+          count++;
+        }
+      }
+    }
+    if (count == 0) return 'Rp 48k';
+    final avg = (totalCpw / count).round();
+    if (avg >= 1000000) {
+      return 'Rp ${(avg / 1000000).toStringAsFixed(1)}M';
+    } else if (avg >= 1000) {
+      return 'Rp ${(avg / 1000).round()}k';
+    }
+    return 'Rp $avg';
   }
 
   @override
@@ -69,13 +112,13 @@ class HomeScreen extends ConsumerWidget {
     final topPadding = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
+      backgroundColor: AppColors.primaryCanvas, // #FBF9F5 Warm Ivory
       body: Stack(
         children: [
           const Positioned.fill(child: GrainOverlay()),
           RefreshIndicator(
-            color: AppColors.softBlack,
-            backgroundColor: AppColors.pureWhite,
+            color: AppColors.deepLuxuryAccent,
+            backgroundColor: AppColors.primaryCanvas,
             edgeOffset: topPadding + 52,
             onRefresh: () async {
               if (userId != null) {
@@ -109,35 +152,40 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
 
-                // Grand Editorial Greeting with Live Context Badge
+                // Grand Editorial Greeting with Soft Sage Occasion Pill
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),
+                    padding: const EdgeInsets.fromLTRB(22, 16, 22, 22),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Overline & Weather/Occasion Pill
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Text(
-                              _formatEditorialDate().toUpperCase(),
-                              style: AppType.label(
-                                size: 10,
+                              'THE DAILY EDIT // ${_formatEditorialDate()}',
+                              style: GoogleFonts.dmMono(
+                                fontSize: 9.5,
                                 color: AppColors.secondaryMutedText,
-                                tracking: 1.8,
-                                weight: FontWeight.w600,
+                                letterSpacing: 1.8,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                            // Live Context Badge in JetBrains Mono
+                            // Refined Soft Sage Pill (#E6ECE8 background, #233329 text)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3.5,
+                                horizontal: 9,
+                                vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.aiSlate,
-                                borderRadius: BorderRadius.circular(2),
+                                color: AppColors.sageSurfaceTint, // #E6ECE8
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: AppColors.hairlineDivider,
+                                  width: 0.8,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -146,18 +194,18 @@ class HomeScreen extends ConsumerWidget {
                                     width: 5,
                                     height: 5,
                                     decoration: const BoxDecoration(
-                                      color: AppColors.acidVolt,
+                                      color: AppColors.primaryBrandAccent,
                                       shape: BoxShape.circle,
                                     ),
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    '28°C • CASUAL',
-                                    style: AppType.label(
-                                      size: 9.5,
-                                      weight: FontWeight.w700,
-                                      color: AppColors.acidVolt,
-                                      tracking: 1.0,
+                                    '28°C • CASUAL CAMPUS',
+                                    style: GoogleFonts.dmMono(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.deepLuxuryAccent, // #233329
+                                      letterSpacing: 1.0,
                                     ),
                                   ),
                                 ],
@@ -165,20 +213,26 @@ class HomeScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
+
+                        // Editorial Greeting in Large Serif
                         Text(
-                          'Good Morning,\n$displayName.',
-                          style: AppType.display(
-                            40,
-                            color: AppColors.primaryInkLight,
+                          '${_greetingTime()},\n$displayName.',
+                          style: GoogleFonts.cormorantGaramond(
+                            fontSize: 38,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.5,
+                            height: 1.08,
+                            color: AppColors.primaryTypographyInk,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'The Daily Edit • Calibrated for your schedule & ambient forecast.',
-                          style: AppType.body(
-                            13.5,
+                          'Calibrated for ambient forecast & thoughtful wardrobe rotation.',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
                             color: AppColors.secondaryMutedText,
+                            height: 1.4,
                           ),
                         ),
                       ],
@@ -186,7 +240,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
 
-                // DOMINANT VISUAL ELEMENT: Editorial Hero Outfit
+                // DOMINANT HERO OUTFIT RECOMMENDATION (Magazine Lookbook Collage)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -200,7 +254,21 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
 
-                const SliverToBoxAdapter(child: SizedBox(height: 36)),
+                const SliverToBoxAdapter(child: SizedBox(height: 32)),
+
+                // WARDROBE ANALYTICS SUMMARY (Editorial Typographic Block)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _buildWardrobeAnalyticsSummary(
+                      context,
+                      items,
+                      totalCount,
+                    ),
+                  ),
+                ),
+
+                const SliverToBoxAdapter(child: SizedBox(height: 32)),
 
                 // EDITOR'S NOTE: Seamless Insight Section (Pull-Quote Layout)
                 SliverToBoxAdapter(
@@ -212,7 +280,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
 
-                const SliverToBoxAdapter(child: SizedBox(height: 40)),
+                const SliverToBoxAdapter(child: SizedBox(height: 36)),
 
                 // THE ARCHIVE: Curated Garment Collection Gallery
                 SliverToBoxAdapter(
@@ -223,12 +291,28 @@ class HomeScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(
-                          'The Archive',
-                          style: AppType.display(
-                            30,
-                            color: AppColors.softBlack,
-                          ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'CURATED COLLECTION',
+                              style: GoogleFonts.dmMono(
+                                fontSize: 9,
+                                letterSpacing: 2.0,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.secondaryMutedText,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'The Archive',
+                              style: GoogleFonts.cormorantGaramond(
+                                fontSize: 30,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primaryTypographyInk,
+                              ),
+                            ),
+                          ],
                         ),
                         Pressable(
                           scale: 0.96,
@@ -238,18 +322,18 @@ class HomeScreen extends ConsumerWidget {
                             children: [
                               Text(
                                 'View All ($totalCount)',
-                                style: AppType.label(
-                                  size: 11,
-                                  color: AppColors.mutedText,
-                                  tracking: 1.0,
-                                  weight: FontWeight.w600,
+                                style: GoogleFonts.dmMono(
+                                  fontSize: 10.5,
+                                  color: AppColors.secondaryMutedText,
+                                  letterSpacing: 1.0,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               const SizedBox(width: 4),
                               const Icon(
                                 Icons.arrow_forward_rounded,
                                 size: 12,
-                                color: AppColors.mutedText,
+                                color: AppColors.secondaryMutedText,
                               ),
                             ],
                           ),
@@ -271,7 +355,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
 
-                const SliverToBoxAdapter(child: SizedBox(height: 40)),
+                const SliverToBoxAdapter(child: SizedBox(height: 36)),
 
                 // EDITORIAL INVITATIONS: Curated Archival Workflows
                 SliverToBoxAdapter(
@@ -281,10 +365,24 @@ class HomeScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Atelier Services',
-                          style: AppType.display(26, color: AppColors.softBlack),
+                          'ATELIER SERVICES',
+                          style: GoogleFonts.dmMono(
+                            fontSize: 9.5,
+                            letterSpacing: 2.0,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.secondaryMutedText,
+                          ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Wardrobe Concierge',
+                          style: GoogleFonts.cormorantGaramond(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primaryTypographyInk,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
                         _buildEditorialWorkflowSpread(context, userId, l10n),
                       ],
                     ),
@@ -305,7 +403,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  /// Dominant Hero Outfit Feature: Spatial, slightly overlapping moodboard collage with floating match badge
+  /// Dominant Hero Outfit Feature: Asymmetrical magazine lookbook collage on Warm Oatmeal canvas
   Widget _buildHeroOutfitFeature(
     BuildContext context,
     AppLocalizations? l10n,
@@ -313,7 +411,6 @@ class HomeScreen extends ConsumerWidget {
     List<SavedOutfitModel> savedOutfits,
     String? userId,
   ) {
-    // If a saved outfit exists, feature it in the moodboard collage
     if (savedOutfits.isNotEmpty && savedOutfits.first.items.isNotEmpty) {
       final outfit = savedOutfits.first;
       final outfitItems = outfit.items;
@@ -339,25 +436,24 @@ class HomeScreen extends ConsumerWidget {
       return _buildMoodboardCollage(
         context: context,
         topUrl: top != null ? resolveImageUrl(top.imageUrl) : null,
-        topTag: top?.category.toUpperCase() ?? '01 // TOP',
+        topTag: '01 // TOP',
         bottomUrl: bottom != null ? resolveImageUrl(bottom.imageUrl) : null,
-        bottomTag: bottom?.category.toUpperCase() ?? '02 // BOTTOM',
+        bottomTag: '02 // BOTTOM',
         footwearUrl: footwear != null
             ? resolveImageUrl(footwear.imageUrl)
             : 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80',
-        footwearTag: footwear?.category.toUpperCase() ?? '03 // FOOTWEAR',
+        footwearTag: '03 // FOOTWEAR',
         accessoryUrl: accessory != null
             ? resolveImageUrl(accessory.imageUrl)
             : 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=600&q=80',
-        accessoryTag: accessory?.category.toUpperCase() ?? '04 // ACCESSORY',
+        accessoryTag: '04 // ACCESSORY',
         lookTitle: outfit.name ?? 'The Tailored Silhouette',
         lookSubtitle: outfit.explanation ??
             'A composed equilibrium of drape and structured neutrals calibrated for seamless day-to-evening transition.',
-        matchBadge: 'STYLE MATCH $score%',
+        matchBadge: '$score% MATCH',
       );
     }
 
-    // If user has wardrobe items, compose an art-directed moodboard from their collection
     if (items.isNotEmpty) {
       final topItem = items
               .where((i) => i.category == WardrobeCategory.tops)
@@ -409,16 +505,15 @@ class HomeScreen extends ConsumerWidget {
         accessoryTag: '04 // ACCESSORY',
         lookTitle: '${topItem.name} & ${bottomItem?.name ?? 'Neutral Silhouette'}',
         lookSubtitle:
-            'Calibrated for present conditions • ${topItem.primaryColor.toUpperCase()} palette with relaxed proportions.',
-        matchBadge: 'STYLE MATCH 94%',
+            'Calibrated for current conditions • ${topItem.primaryColor.toUpperCase()} palette with relaxed proportions.',
+        matchBadge: '94% MATCH',
       );
     }
 
-    // Refined Editorial Invitation when wardrobe is empty
     return _buildEmptyArchiveHero(context, l10n, userId);
   }
 
-  /// Spatial, slightly overlapping editorial moodboard collage showing Top, Bottom, Footwear, and Accessory
+  /// Spatial asymmetric magazine lookbook collage on Warm Oatmeal canvas (#F2EFE9)
   Widget _buildMoodboardCollage({
     required BuildContext context,
     required String? topUrl,
@@ -433,115 +528,221 @@ class HomeScreen extends ConsumerWidget {
     required String lookSubtitle,
     required String matchBadge,
   }) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final totalWidth = constraints.maxWidth;
-        const collageHeight = 390.0;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.secondarySurface, // #F2EFE9 Warm Oatmeal Canvas
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(
+          color: AppColors.hairlineDivider,
+          width: 0.8,
+        ),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final totalWidth = constraints.maxWidth;
+          const collageHeight = 390.0;
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Spatial Overlapping Moodboard Canvas
-            SizedBox(
-              height: collageHeight,
-              width: totalWidth,
-              child: Stack(
-                clipBehavior: Clip.none,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Overline
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Layer 1 (Base): Top Piece (Dominant, Left side)
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    width: totalWidth * 0.58,
-                    height: 250,
-                    child: _buildCollageTile(
-                      imageUrl: topUrl,
-                      tag: topTag,
-                      borderRadius: 12,
+                  Text(
+                    "TODAY'S LOOK // ISSUE SELECTION",
+                    style: GoogleFonts.dmMono(
+                      fontSize: 9,
+                      letterSpacing: 1.8,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.secondaryMutedText,
                     ),
                   ),
-
-                  // Layer 2: Accessory Piece (Upper Right)
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    width: totalWidth * 0.40,
-                    height: 180,
-                    child: _buildCollageTile(
-                      imageUrl: accessoryUrl,
-                      tag: accessoryTag,
-                      borderRadius: 12,
+                  Text(
+                    'CURATED ENSEMBLE',
+                    style: GoogleFonts.dmMono(
+                      fontSize: 8.5,
+                      letterSpacing: 1.4,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryBrandAccent,
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 12),
 
-                  // Layer 3 (Overlapping): Bottom Piece (Lower Left, overlapping Top)
-                  Positioned(
-                    top: 130,
-                    left: 16,
-                    width: totalWidth * 0.50,
-                    height: 250,
-                    child: _buildCollageTile(
-                      imageUrl: bottomUrl,
-                      tag: bottomTag,
-                      borderRadius: 12,
-                      shadow: true,
+              // Spatial Overlapping Moodboard Canvas
+              SizedBox(
+                height: collageHeight,
+                width: totalWidth,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // Layer 1 (Base): Top Piece (Dominant, Left side)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      width: totalWidth * 0.58,
+                      height: 250,
+                      child: _buildCollageTile(
+                        imageUrl: topUrl,
+                        tag: topTag,
+                        borderRadius: 3,
+                      ),
+                    ),
+
+                    // Layer 2: Accessory Piece (Upper Right)
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      width: totalWidth * 0.40,
+                      height: 180,
+                      child: _buildCollageTile(
+                        imageUrl: accessoryUrl,
+                        tag: accessoryTag,
+                        borderRadius: 3,
+                      ),
+                    ),
+
+                    // Layer 3 (Overlapping): Bottom Piece (Lower Left, overlapping Top)
+                    Positioned(
+                      top: 130,
+                      left: 16,
+                      width: totalWidth * 0.50,
+                      height: 250,
+                      child: _buildCollageTile(
+                        imageUrl: bottomUrl,
+                        tag: bottomTag,
+                        borderRadius: 3,
+                        shadow: true,
+                      ),
+                    ),
+
+                    // Layer 4 (Overlapping): Footwear Piece (Lower Right, overlapping Accessory)
+                    Positioned(
+                      top: 195,
+                      right: 0,
+                      width: totalWidth * 0.45,
+                      height: 185,
+                      child: _buildCollageTile(
+                        imageUrl: footwearUrl,
+                        tag: footwearTag,
+                        borderRadius: 3,
+                        shadow: true,
+                      ),
+                    ),
+
+                    // Floating Elegant Boutique Match Tag ("94% MATCH")
+                    Positioned(
+                      top: 12,
+                      left: 12,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.deepLuxuryAccent, // Deep Olive
+                          borderRadius: BorderRadius.circular(2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.deepLuxuryAccent.withValues(alpha: 0.20),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 5,
+                              height: 5,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primaryBrandAccent,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              matchBadge,
+                              style: GoogleFonts.dmMono(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primaryCanvas, // Warm Ivory
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+
+              // Moodboard Narrative & Wear Look Action
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          lookTitle,
+                          style: GoogleFonts.cormorantGaramond(
+                            fontSize: 25,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.3,
+                            color: AppColors.primaryTypographyInk,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          lookSubtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12.5,
+                            color: AppColors.secondaryMutedText,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-
-                  // Layer 4 (Overlapping): Footwear Piece (Lower Right, overlapping Accessory)
-                  Positioned(
-                    top: 195,
-                    right: 0,
-                    width: totalWidth * 0.45,
-                    height: 185,
-                    child: _buildCollageTile(
-                      imageUrl: footwearUrl,
-                      tag: footwearTag,
-                      borderRadius: 12,
-                      shadow: true,
-                    ),
-                  ),
-
-                  // Floating Monospace Match Badge ("STYLE MATCH 94%")
-                  Positioned(
-                    top: 14,
-                    left: 14,
+                  const SizedBox(width: 14),
+                  Pressable(
+                    scale: 0.96,
+                    onTap: () => context.go('/stylist'),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
+                        horizontal: 18,
+                        vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.aiSlate,
-                        borderRadius: BorderRadius.circular(4),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.18),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                        color: AppColors.deepLuxuryAccent,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              color: AppColors.acidVolt,
-                              shape: BoxShape.circle,
+                          Text(
+                            'Wear Look',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primaryCanvas,
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            matchBadge,
-                            style: AppType.label(
-                              size: 10,
-                              weight: FontWeight.w700,
-                              color: AppColors.acidVolt,
-                              tracking: 0.8,
-                            ),
+                          const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 13,
+                            color: AppColors.primaryCanvas,
                           ),
                         ],
                       ),
@@ -549,109 +750,43 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
-            // Moodboard Narrative & Action
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        lookTitle,
-                        style: AppType.display(
-                          26,
-                          color: AppColors.primaryInkLight,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        lookSubtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppType.body(
-                          13,
-                          color: AppColors.secondaryMutedText,
-                          height: 1.45,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Pressable(
-                  scale: 0.96,
-                  onTap: () => context.go('/stylist'),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryInkLight,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Wear Look',
-                          style: AppType.label(
-                            size: 11,
-                            weight: FontWeight.w700,
-                            color: AppColors.canvasLight,
-                            tracking: 1.0,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        const Text(
-                          '→',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColors.canvasLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Sleek Horizontal Floating Glass Strip: "Complete This Look"
-            _buildCompleteThisLookStrip(context),
-          ],
-        );
-      },
+              // "Complete This Look" Lookbook Scroll
+              _buildCompleteThisLookStrip(context),
+            ],
+          );
+        },
+      ),
     );
   }
 
   Widget _buildCollageTile({
     required String? imageUrl,
     required String tag,
-    double borderRadius = 12,
+    double borderRadius = 3,
     bool shadow = false,
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.paperRaised,
+        color: AppColors.primaryCanvas,
         borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(
+          color: AppColors.hairlineDivider,
+          width: 0.8,
+        ),
         boxShadow: shadow
             ? [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.12),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
+                  color: AppColors.deepLuxuryAccent.withValues(alpha: 0.10),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
                 ),
               ]
             : [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 8,
+                  color: AppColors.deepLuxuryAccent.withValues(alpha: 0.04),
+                  blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
               ],
@@ -666,8 +801,8 @@ class HomeScreen extends ConsumerWidget {
             placeholder: _buildGarmentPlaceholder(),
           ),
           Positioned(
-            top: 10,
-            left: 10,
+            top: 8,
+            left: 8,
             child: _buildEditorialTag(tag),
           ),
         ],
@@ -675,11 +810,18 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  /// Sleek Horizontal Floating Glass Strip for "Complete This Look"
+  /// "Complete This Look" horizontal lookbook scroll with serif titles and clean pricing
   Widget _buildCompleteThisLookStrip(BuildContext context) {
-    return FloatingGlassContainer(
-      borderRadius: BorderRadius.circular(12),
-      padding: const EdgeInsets.all(16),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.primaryCanvas, // #FBF9F5 Warm Ivory
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(
+          color: AppColors.hairlineDivider,
+          width: 0.8,
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -689,21 +831,21 @@ class HomeScreen extends ConsumerWidget {
               Row(
                 children: [
                   Container(
-                    width: 6,
-                    height: 6,
+                    width: 5,
+                    height: 5,
                     decoration: const BoxDecoration(
-                      color: AppColors.acidVolt,
+                      color: AppColors.primaryBrandAccent,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     'COMPLETE THIS LOOK // ATELIER COMMERCE',
-                    style: AppType.label(
-                      size: 9.5,
-                      weight: FontWeight.w700,
-                      color: AppColors.primaryInkLight,
-                      tracking: 1.2,
+                    style: GoogleFonts.dmMono(
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.deepLuxuryAccent,
+                      letterSpacing: 1.2,
                     ),
                   ),
                 ],
@@ -714,20 +856,18 @@ class HomeScreen extends ConsumerWidget {
                   children: [
                     Text(
                       'SHOP SENSE',
-                      style: AppType.label(
-                        size: 9,
-                        weight: FontWeight.w700,
+                      style: GoogleFonts.dmMono(
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.secondaryMutedText,
-                        tracking: 1.0,
+                        letterSpacing: 1.0,
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      '→',
-                      style: AppType.label(
-                        size: 11,
-                        color: AppColors.secondaryMutedText,
-                      ),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 11,
+                      color: AppColors.secondaryMutedText,
                     ),
                   ],
                 ),
@@ -785,24 +925,24 @@ class HomeScreen extends ConsumerWidget {
       onTap: onTap,
       scale: 0.97,
       child: Container(
-        width: 190,
+        width: 195,
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.70),
-          borderRadius: BorderRadius.circular(8),
+          color: AppColors.secondarySurface, // #F2EFE9
+          borderRadius: BorderRadius.circular(4),
           border: Border.all(
-            color: AppColors.subtleBorder.withValues(alpha: 0.4),
+            color: AppColors.hairlineDivider,
             width: 0.8,
           ),
         ),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(2),
               child: Container(
-                width: 44,
-                height: 48,
-                color: AppColors.paperRaised,
+                width: 46,
+                height: 52,
+                color: AppColors.primaryCanvas,
                 child: Image.network(
                   imageUrl,
                   fit: BoxFit.cover,
@@ -822,11 +962,11 @@ class HomeScreen extends ConsumerWidget {
                 children: [
                   Text(
                     category,
-                    style: AppType.label(
-                      size: 8,
-                      weight: FontWeight.w700,
+                    style: GoogleFonts.dmMono(
+                      fontSize: 8,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.secondaryMutedText,
-                      tracking: 0.8,
+                      letterSpacing: 0.8,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -834,19 +974,19 @@ class HomeScreen extends ConsumerWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppType.body(
-                      11.5,
-                      weight: FontWeight.w600,
-                      color: AppColors.primaryInkLight,
+                    style: GoogleFonts.cormorantGaramond(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryTypographyInk,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     price,
-                    style: AppType.label(
-                      size: 9.5,
-                      weight: FontWeight.w600,
-                      color: AppColors.primaryInkLight,
+                    style: GoogleFonts.dmMono(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.deepLuxuryAccent,
                     ),
                   ),
                 ],
@@ -858,81 +998,262 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
+  /// WARDROBE ANALYTICS SUMMARY: Editorial typographic block with large serif numbers and 1px hairlines
+  Widget _buildWardrobeAnalyticsSummary(
+    BuildContext context,
+    List<WardrobeItemModel> items,
+    int totalCount,
+  ) {
+    final utilization = _calculateUtilization(items);
+    final cpw = _calculateAverageCpw(items);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+      decoration: BoxDecoration(
+        color: AppColors.secondarySurface, // #F2EFE9 Warm Oatmeal
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(
+          color: AppColors.hairlineDivider,
+          width: 0.8,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'WARDROBE ROTATION & EFFICIENCY',
+                style: GoogleFonts.dmMono(
+                  fontSize: 9,
+                  letterSpacing: 1.8,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.secondaryMutedText,
+                ),
+              ),
+              Text(
+                'LIVE METRICS',
+                style: GoogleFonts.dmMono(
+                  fontSize: 8.5,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primaryBrandAccent,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                // Stat 1: Utilization %
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$utilization%',
+                        style: GoogleFonts.cormorantGaramond(
+                          fontSize: 36,
+                          fontWeight: FontWeight.w600,
+                          height: 1.0,
+                          color: AppColors.primaryTypographyInk,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'UTILIZATION',
+                        style: GoogleFonts.dmMono(
+                          fontSize: 8.5,
+                          letterSpacing: 1.2,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.secondaryMutedText,
+                        ),
+                      ),
+                      Text(
+                        'Active rotation',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10.5,
+                          color: AppColors.secondaryMutedText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Hairline Divider 1
+                Container(
+                  width: 1,
+                  color: AppColors.hairlineDivider,
+                  margin: const EdgeInsets.symmetric(horizontal: 14),
+                ),
+
+                // Stat 2: Cost Per Wear
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        cpw,
+                        style: GoogleFonts.cormorantGaramond(
+                          fontSize: 34,
+                          fontWeight: FontWeight.w600,
+                          height: 1.0,
+                          color: AppColors.primaryTypographyInk,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'AVG COST / WEAR',
+                        style: GoogleFonts.dmMono(
+                          fontSize: 8.5,
+                          letterSpacing: 1.2,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.secondaryMutedText,
+                        ),
+                      ),
+                      Text(
+                        'High efficiency',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10.5,
+                          color: AppColors.secondaryMutedText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Hairline Divider 2
+                Container(
+                  width: 1,
+                  color: AppColors.hairlineDivider,
+                  margin: const EdgeInsets.symmetric(horizontal: 14),
+                ),
+
+                // Stat 3: Total Archive
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$totalCount',
+                        style: GoogleFonts.cormorantGaramond(
+                          fontSize: 36,
+                          fontWeight: FontWeight.w600,
+                          height: 1.0,
+                          color: AppColors.primaryTypographyInk,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'CURATED PIECES',
+                        style: GoogleFonts.dmMono(
+                          fontSize: 8.5,
+                          letterSpacing: 1.2,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.secondaryMutedText,
+                        ),
+                      ),
+                      Text(
+                        'Archived styles',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 10.5,
+                          color: AppColors.secondaryMutedText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildEmptyArchiveHero(
     BuildContext context,
     AppLocalizations? l10n,
     String? userId,
   ) {
     return Container(
-      height: 340,
       decoration: BoxDecoration(
-        color: AppColors.paperRaised,
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.secondarySurface,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(
+          color: AppColors.hairlineDivider,
+          width: 0.8,
+        ),
       ),
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'PERSONAL ARCHIVE',
-                style: AppType.label(
-                  size: 10,
-                  weight: FontWeight.w700,
-                  tracking: 2.0,
-                  color: AppColors.mutedTaupe,
+                'PERSONAL ARCHIVE // 00',
+                style: GoogleFonts.dmMono(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2.0,
+                  color: AppColors.secondaryMutedText,
                 ),
               ),
               const Icon(
                 Icons.checkroom_outlined,
                 size: 20,
-                color: AppColors.softBlack,
+                color: AppColors.deepLuxuryAccent,
               ),
             ],
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'The Archival Canvas',
-                style: AppType.display(34, color: AppColors.softBlack),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Digitize your garments to initiate automated silhouette harmony, weather calibration, and curated outfit generation.',
-                style: AppType.body(14, color: AppColors.mutedText, height: 1.5),
-              ),
-            ],
+          const SizedBox(height: 16),
+          Text(
+            'The Archival Canvas',
+            style: GoogleFonts.cormorantGaramond(
+              fontSize: 32,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primaryTypographyInk,
+            ),
           ),
+          const SizedBox(height: 8),
+          Text(
+            'Digitize your garments to initiate automated silhouette harmony, weather calibration, and curated outfit generation.',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              color: AppColors.secondaryMutedText,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 20),
           Pressable(
             scale: 0.96,
             onTap: () => context.push('/wardrobe/add', extra: userId),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               decoration: BoxDecoration(
-                color: AppColors.softBlack,
-                borderRadius: BorderRadius.circular(999),
+                color: AppColors.deepLuxuryAccent,
+                borderRadius: BorderRadius.circular(2),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'Digitize First Garment',
-                    style: AppType.label(
-                      size: 11,
-                      weight: FontWeight.w700,
-                      color: AppColors.warmIvory,
-                      tracking: 1.0,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryCanvas,
                     ),
                   ),
                   const SizedBox(width: 8),
                   const Icon(
                     Icons.arrow_forward_rounded,
                     size: 14,
-                    color: AppColors.warmIvory,
+                    color: AppColors.primaryCanvas,
                   ),
                 ],
               ),
@@ -960,10 +1281,10 @@ class HomeScreen extends ConsumerWidget {
     return Container(
       decoration: const BoxDecoration(
         border: Border.symmetric(
-          horizontal: BorderSide(color: AppColors.subtleBorder, width: 0.8),
+          horizontal: BorderSide(color: AppColors.hairlineDivider, width: 0.8),
         ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -972,20 +1293,20 @@ class HomeScreen extends ConsumerWidget {
             children: [
               Text(
                 "EDITOR'S NOTE",
-                style: AppType.label(
-                  size: 9.5,
-                  weight: FontWeight.w700,
-                  tracking: 2.2,
-                  color: AppColors.mutedTaupe,
+                style: GoogleFonts.dmMono(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2.2,
+                  color: AppColors.secondaryMutedText,
                 ),
               ),
               Text(
                 '$totalItems PIECES INDEXED',
-                style: AppType.label(
-                  size: 9,
-                  weight: FontWeight.w600,
-                  tracking: 1.5,
-                  color: AppColors.mutedText,
+                style: GoogleFonts.dmMono(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.5,
+                  color: AppColors.secondaryMutedText,
                 ),
               ),
             ],
@@ -993,13 +1314,15 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: 14),
           Text(
             '“$quote”',
-            style: AppType.display(
-              22,
-              italic: true,
-              color: AppColors.softBlack,
-            ).copyWith(height: 1.35),
+            style: GoogleFonts.cormorantGaramond(
+              fontSize: 22,
+              fontStyle: FontStyle.italic,
+              fontWeight: FontWeight.w500,
+              color: AppColors.primaryTypographyInk,
+              height: 1.35,
+            ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Pressable(
             onTap: () => context.go('/stylist'),
             child: Row(
@@ -1007,18 +1330,17 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 Text(
                   'Consult AI Stylist',
-                  style: AppType.label(
-                    size: 11,
-                    weight: FontWeight.w700,
-                    color: AppColors.softBlack,
-                    tracking: 1.0,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.deepLuxuryAccent,
                   ),
                 ),
                 const SizedBox(width: 6),
                 const Icon(
                   Icons.arrow_forward_rounded,
                   size: 13,
-                  color: AppColors.softBlack,
+                  color: AppColors.deepLuxuryAccent,
                 ),
               ],
             ),
@@ -1042,12 +1364,15 @@ class HomeScreen extends ConsumerWidget {
             scale: 0.97,
             onTap: () => context.push('/wardrobe/add', extra: userId),
             child: Container(
-              height: 145,
+              height: 140,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.pureWhite,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.subtleBorder),
+                color: AppColors.secondarySurface,
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(
+                  color: AppColors.hairlineDivider,
+                  width: 0.8,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1056,25 +1381,25 @@ class HomeScreen extends ConsumerWidget {
                   const Icon(
                     Icons.add_a_photo_outlined,
                     size: 20,
-                    color: AppColors.softBlack,
+                    color: AppColors.deepLuxuryAccent,
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Catalogue Piece',
-                        style: AppType.body(
-                          14,
-                          weight: FontWeight.w700,
-                          color: AppColors.softBlack,
+                        style: GoogleFonts.cormorantGaramond(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryTypographyInk,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Text(
                         'Digitize new garment',
-                        style: AppType.label(
-                          size: 9.5,
-                          color: AppColors.mutedText,
+                        style: GoogleFonts.dmMono(
+                          fontSize: 9,
+                          color: AppColors.secondaryMutedText,
                         ),
                       ),
                     ],
@@ -1084,19 +1409,22 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 12),
         // Shop Curated Complements
         Expanded(
           child: Pressable(
             scale: 0.97,
             onTap: () => context.go('/shop'),
             child: Container(
-              height: 145,
+              height: 140,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.pureWhite,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.subtleBorder),
+                color: AppColors.secondarySurface,
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(
+                  color: AppColors.hairlineDivider,
+                  width: 0.8,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1105,25 +1433,25 @@ class HomeScreen extends ConsumerWidget {
                   const Icon(
                     Icons.shopping_bag_outlined,
                     size: 20,
-                    color: AppColors.softBlack,
+                    color: AppColors.deepLuxuryAccent,
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Shop Sense',
-                        style: AppType.body(
-                          14,
-                          weight: FontWeight.w700,
-                          color: AppColors.softBlack,
+                        style: GoogleFonts.cormorantGaramond(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryTypographyInk,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Text(
                         'Curated additions',
-                        style: AppType.label(
-                          size: 9.5,
-                          color: AppColors.mutedText,
+                        style: GoogleFonts.dmMono(
+                          fontSize: 9,
+                          color: AppColors.secondaryMutedText,
                         ),
                       ),
                     ],
@@ -1139,18 +1467,22 @@ class HomeScreen extends ConsumerWidget {
 
   Widget _buildEditorialTag(String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
       decoration: BoxDecoration(
-        color: AppColors.warmIvory.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(4),
+        color: AppColors.primaryCanvas.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(
+          color: AppColors.hairlineDivider,
+          width: 0.8,
+        ),
       ),
       child: Text(
         label,
-        style: AppType.label(
-          size: 8,
-          weight: FontWeight.w700,
-          color: AppColors.softBlack,
-          tracking: 1.2,
+        style: GoogleFonts.dmMono(
+          fontSize: 8,
+          fontWeight: FontWeight.w700,
+          color: AppColors.primaryTypographyInk,
+          letterSpacing: 1.0,
         ),
       ),
     );
@@ -1158,12 +1490,12 @@ class HomeScreen extends ConsumerWidget {
 
   Widget _buildGarmentPlaceholder() {
     return Container(
-      color: AppColors.paperRaised,
+      color: AppColors.secondarySurface,
       child: const Center(
         child: Icon(
           Icons.checkroom_outlined,
-          size: 32,
-          color: AppColors.subtleBorder,
+          size: 30,
+          color: AppColors.primaryBrandAccent,
         ),
       ),
     );
@@ -1200,9 +1532,9 @@ class _DigitalWardrobeCarousel extends StatelessWidget {
               width: 195,
               height: 290,
               decoration: BoxDecoration(
-                color: AppColors.pureWhite,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.subtleBorder),
+                color: AppColors.secondarySurface,
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
               ),
             );
           },
@@ -1215,9 +1547,9 @@ class _DigitalWardrobeCarousel extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 22),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.pureWhite,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.subtleBorder),
+            color: AppColors.secondarySurface,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
           ),
           padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
           child: Column(
@@ -1225,18 +1557,25 @@ class _DigitalWardrobeCarousel extends StatelessWidget {
               const Icon(
                 Icons.checkroom_outlined,
                 size: 28,
-                color: AppColors.mutedText,
+                color: AppColors.secondaryMutedText,
               ),
               const SizedBox(height: 12),
               Text(
                 'Archive Uninitialized',
-                style: AppType.display(22, color: AppColors.softBlack),
+                style: GoogleFonts.cormorantGaramond(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primaryTypographyInk,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
                 'Add your first wardrobe pieces to begin generating combinations.',
                 textAlign: TextAlign.center,
-                style: AppType.body(13, color: AppColors.mutedText),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  color: AppColors.secondaryMutedText,
+                ),
               ),
               const SizedBox(height: 18),
               Pressable(
@@ -1248,15 +1587,15 @@ class _DigitalWardrobeCarousel extends StatelessWidget {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.softBlack,
-                    borderRadius: BorderRadius.circular(999),
+                    color: AppColors.deepLuxuryAccent,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                   child: Text(
                     'Add First Piece',
-                    style: AppType.label(
-                      size: 11,
-                      weight: FontWeight.w700,
-                      color: AppColors.warmIvory,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryCanvas,
                     ),
                   ),
                 ),
@@ -1322,9 +1661,9 @@ class _WardrobeCarouselCard extends StatelessWidget {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.pureWhite,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.subtleBorder, width: 0.8),
+          color: AppColors.secondarySurface,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -1336,17 +1675,17 @@ class _WardrobeCarouselCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   ColoredBox(
-                    color: AppColors.paperRaised,
+                    color: AppColors.primaryCanvas,
                     child: AppNetworkImage(
                       rawUrl: resolved,
                       fit: BoxFit.cover,
                       placeholder: Container(
-                        color: AppColors.paperRaised,
+                        color: AppColors.primaryCanvas,
                         child: const Center(
                           child: Icon(
                             Icons.checkroom_outlined,
                             size: 26,
-                            color: AppColors.subtleBorder,
+                            color: AppColors.primaryBrandAccent,
                           ),
                         ),
                       ),
@@ -1354,18 +1693,18 @@ class _WardrobeCarouselCard extends StatelessWidget {
                   ),
                   if (item.isFavorite)
                     Positioned(
-                      top: 10,
-                      right: 10,
+                      top: 8,
+                      right: 8,
                       child: Container(
                         padding: const EdgeInsets.all(5),
                         decoration: BoxDecoration(
-                          color: AppColors.warmIvory.withValues(alpha: 0.9),
+                          color: AppColors.primaryCanvas.withValues(alpha: 0.9),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.favorite_rounded,
                           size: 11,
-                          color: AppColors.softBlack,
+                          color: AppColors.deepLuxuryAccent,
                         ),
                       ),
                     ),
@@ -1383,23 +1722,23 @@ class _WardrobeCarouselCard extends StatelessWidget {
                     item.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppType.body(
-                      13,
-                      weight: FontWeight.w600,
-                      color: AppColors.softBlack,
+                    style: GoogleFonts.cormorantGaramond(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryTypographyInk,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 2),
                   Text(
                     (item.brand != null && item.brand!.trim().isNotEmpty)
                         ? '${item.brand!.toUpperCase()} · ${item.category.name.toUpperCase()}'
                         : item.category.name.toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppType.label(
-                      size: 8.5,
-                      color: AppColors.mutedText,
-                      tracking: 0.8,
+                    style: GoogleFonts.dmMono(
+                      fontSize: 8.5,
+                      color: AppColors.secondaryMutedText,
+                      letterSpacing: 0.8,
                     ),
                   ),
                 ],
@@ -1446,12 +1785,12 @@ class _StickyHomeMastheadDelegate extends SliverPersistentHeaderDelegate {
         child: Container(
           decoration: BoxDecoration(
             color: isScrolled
-                ? AppColors.warmIvory.withValues(alpha: 0.95)
-                : AppColors.warmIvory.withValues(alpha: 0.88),
+                ? AppColors.primaryCanvas.withValues(alpha: 0.95)
+                : AppColors.primaryCanvas.withValues(alpha: 0.90),
             border: Border(
               bottom: BorderSide(
                 color: isScrolled
-                    ? AppColors.subtleBorder
+                    ? AppColors.hairlineDivider
                     : Colors.transparent,
                 width: 0.8,
               ),
@@ -1469,11 +1808,11 @@ class _StickyHomeMastheadDelegate extends SliverPersistentHeaderDelegate {
                 children: [
                   Text(
                     'WARDROBE SENSE',
-                    style: AppType.label(
-                      size: 11.5,
-                      weight: FontWeight.w700,
-                      color: AppColors.softBlack,
-                      tracking: 3.0,
+                    style: GoogleFonts.dmMono(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primaryTypographyInk,
+                      letterSpacing: 3.0,
                     ),
                   ),
                   Row(
@@ -1529,11 +1868,11 @@ class _MinimalHeaderButton extends StatelessWidget {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: AppColors.pureWhite,
+            color: AppColors.primaryCanvas,
             shape: BoxShape.circle,
-            border: Border.all(color: AppColors.subtleBorder),
+            border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
           ),
-          child: Icon(icon, size: 18, color: AppColors.softBlack),
+          child: Icon(icon, size: 18, color: AppColors.primaryTypographyInk),
         ),
       ),
     );

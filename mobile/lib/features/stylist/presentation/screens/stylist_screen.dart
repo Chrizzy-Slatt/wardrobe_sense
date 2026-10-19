@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../core/network/image_url_resolver.dart';
@@ -58,46 +59,44 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
     return Scaffold(
       backgroundColor: AppColors.warmIvory,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.warmIvory,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              context.l10n.wardrobeIntelligenceTitle,
-              style: AppType.label(
-                size: 9.5,
-                tracking: 1.5,
-                weight: FontWeight.w700,
-                color: AppColors.inkMuted,
+              context.l10n.wardrobeIntelligenceTitle.toUpperCase(),
+              style: GoogleFonts.dmMono(
+                fontSize: 9.5,
+                letterSpacing: 1.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.mutedSageGray,
               ),
             ),
             const SizedBox(height: 2),
             Text(
               context.l10n.stylistTitle,
-              style: AppType.display(
-                26,
-                color: AppColors.softBlack,
+              style: GoogleFonts.cormorantGaramond(
+                fontSize: 26,
+                fontWeight: FontWeight.w600,
+                color: AppColors.deepOlive,
               ),
             ),
           ],
         ),
         actions: [
-          GlassIconButton(
-            icon: Icons.auto_awesome,
+          IconButton(
+            icon: const Icon(Icons.auto_awesome, color: AppColors.deepOlive, size: 22),
             tooltip: context.l10n.aiStylistConsultation,
-            size: 40,
-            active: true,
             onPressed: () => context.push('/stylist/chat'),
           ),
-          const SizedBox(width: 8),
-          GlassIconButton(
-            icon: Icons.bookmarks_outlined,
+          IconButton(
+            icon: const Icon(Icons.bookmarks_outlined, color: AppColors.deepOlive, size: 22),
             tooltip: context.l10n.savedOutfitsTooltip,
-            size: 40,
             onPressed: () => context.push('/stylist/saved'),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
@@ -188,9 +187,9 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
       onTap: () => context.push('/stylist/chat'),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.paperRaised,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.hairlineStrong),
+          color: AppColors.warmStone,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: AppColors.hairline),
         ),
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -199,8 +198,8 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: AppColors.charcoal,
-                borderRadius: BorderRadius.circular(10),
+                color: AppColors.deepOlive,
+                borderRadius: BorderRadius.circular(4),
               ),
               child: const Icon(
                 Icons.auto_awesome,
@@ -217,11 +216,11 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                     children: [
                       Text(
                         'ATELIER CONSULTATION',
-                        style: AppType.label(
-                          size: 9.5,
-                          weight: FontWeight.w800,
-                          color: AppColors.olive,
-                          tracking: 1.2,
+                        style: GoogleFonts.dmMono(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.deepOlive,
+                          letterSpacing: 1.2,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -231,15 +230,16 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.pureWhite,
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: AppColors.hairlineStrong),
+                          color: AppColors.sageSurfaceTint,
+                          borderRadius: BorderRadius.circular(2),
+                          border: Border.all(color: AppColors.hairline),
                         ),
                         child: Text(
                           'ACTIVE',
-                          style: AppType.label(
-                            size: 8,
-                            color: AppColors.charcoal,
+                          style: GoogleFonts.dmMono(
+                            fontSize: 8,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.deepOlive,
                           ),
                         ),
                       ),
@@ -248,9 +248,9 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                   const SizedBox(height: 4),
                   Text(
                     context.l10n.stylistChatBannerDesc,
-                    style: AppType.body(
-                      12.5,
-                      color: AppColors.inkSecondary,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12.5,
+                      color: AppColors.mutedSageGray,
                     ),
                   ),
                 ],
@@ -259,7 +259,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
             const Icon(
               Icons.arrow_forward_ios_rounded,
               size: 13,
-              color: AppColors.inkMuted,
+              color: AppColors.mutedSageGray,
             ),
           ],
         ),
@@ -273,18 +273,11 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
   ) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.pureWhite,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.hairlineStrong),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.charcoal.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: AppColors.warmStone,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.hairline),
       ),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -293,26 +286,26 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
             children: [
               Text(
                 'OCCASION',
-                style: AppType.label(
-                  size: 10,
-                  tracking: 1.2,
-                  weight: FontWeight.w700,
-                  color: AppColors.inkMuted,
+                style: GoogleFonts.dmMono(
+                  fontSize: 10,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.mutedSageGray,
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.paperRaised,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: AppColors.hairlineStrong),
+                  color: AppColors.sageSurfaceTint,
+                  borderRadius: BorderRadius.circular(2),
+                  border: Border.all(color: AppColors.hairline),
                 ),
                 child: Text(
                   '${state.temperatureC.round()}°C',
-                  style: AppType.label(
-                    size: 11,
-                    weight: FontWeight.w700,
-                    color: AppColors.charcoal,
+                  style: GoogleFonts.dmMono(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.deepOlive,
                   ),
                 ),
               ),
@@ -342,11 +335,11 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
           const SizedBox(height: 16),
           Text(
             'STYLE TARGET',
-            style: AppType.label(
-              size: 10,
-              tracking: 1.2,
-              weight: FontWeight.w700,
-              color: AppColors.inkMuted,
+            style: GoogleFonts.dmMono(
+              fontSize: 10,
+              letterSpacing: 1.2,
+              fontWeight: FontWeight.w700,
+              color: AppColors.mutedSageGray,
             ),
           ),
           const SizedBox(height: 10),
@@ -396,8 +389,9 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: AppColors.aiSlate,
-                    borderRadius: BorderRadius.circular(6),
+                    color: AppColors.sageSurfaceTint,
+                    borderRadius: BorderRadius.circular(2),
+                    border: Border.all(color: AppColors.hairline),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -406,18 +400,18 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                         width: 5,
                         height: 5,
                         decoration: const BoxDecoration(
-                          color: AppColors.acidVolt,
+                          color: AppColors.lightSage,
                           shape: BoxShape.circle,
                         ),
                       ),
                       const SizedBox(width: 6),
                       Text(
                         '${outfit.score.round()}% MATCH',
-                        style: AppType.label(
-                          size: 10,
-                          color: AppColors.acidVolt,
-                          weight: FontWeight.w800,
-                          tracking: 0.5,
+                        style: GoogleFonts.dmMono(
+                          fontSize: 10.5,
+                          color: AppColors.deepOlive,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.0,
                         ),
                       ),
                     ],
@@ -426,29 +420,26 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                 const SizedBox(width: 10),
                 Text(
                   'Look $current of $total',
-                  style: AppType.label(
-                    size: 11,
-                    color: AppColors.inkMuted,
-                    weight: FontWeight.w600,
+                  style: GoogleFonts.dmMono(
+                    fontSize: 11,
+                    color: AppColors.mutedSageGray,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
             Row(
               children: [
-                GlassIconButton(
-                  icon: Icons.chevron_left,
+                IconButton(
+                  icon: const Icon(Icons.chevron_left, color: AppColors.deepOlive, size: 22),
                   tooltip: 'Previous look',
-                  size: 36,
                   onPressed: state.currentIndex > 0
                       ? () => notifier.selectOutfit(state.currentIndex - 1)
                       : null,
                 ),
-                const SizedBox(width: 6),
-                GlassIconButton(
-                  icon: Icons.chevron_right,
+                IconButton(
+                  icon: const Icon(Icons.chevron_right, color: AppColors.deepOlive, size: 22),
                   tooltip: 'Next look',
-                  size: 36,
                   onPressed: state.currentIndex < total - 1
                       ? () => notifier.selectOutfit(state.currentIndex + 1)
                       : null,
@@ -459,28 +450,30 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
         ),
         const SizedBox(height: 14),
 
-        // Garments List in Tailored Cards
+        // Garments List in Tailored Lookbook Cards
         ListView.separated(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: outfit.items.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 10),
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final item = outfit.items[index];
             return Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFEFECE6),
-                borderRadius: BorderRadius.circular(14),
+                color: AppColors.warmStone,
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(color: AppColors.hairline),
               ),
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
                   Container(
-                    width: 58,
-                    height: 58,
+                    width: 60,
+                    height: 80,
                     decoration: BoxDecoration(
-                      color: AppColors.paperRaised,
-                      borderRadius: BorderRadius.circular(10),
+                      color: AppColors.warmIvory,
+                      borderRadius: BorderRadius.circular(2),
+                      border: Border.all(color: AppColors.hairline),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: resolveImageUrl(item.imageUrl) != null
@@ -491,7 +484,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                               return Center(
                                 child: Icon(
                                   _categoryIcon(item.category),
-                                  color: AppColors.inkMuted,
+                                  color: AppColors.mutedSageGray,
                                   size: 24,
                                 ),
                               );
@@ -500,45 +493,45 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                         : Center(
                             child: Icon(
                               _categoryIcon(item.category),
-                              color: AppColors.inkMuted,
+                              color: AppColors.mutedSageGray,
                               size: 24,
                             ),
                           ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           item.category.toUpperCase(),
-                          style: AppType.label(
-                            size: 9.5,
-                            tracking: 1.2,
-                            weight: FontWeight.w700,
-                            color: AppColors.inkMuted,
+                          style: GoogleFonts.dmMono(
+                            fontSize: 9.5,
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.mutedSageGray,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Text(
                           item.name,
-                          style: AppType.body(
-                            14,
-                            weight: FontWeight.w600,
-                            color: AppColors.charcoal,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.botanicalCharcoal,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Text(
                           [
                             item.primaryColor,
                             if (item.style != null) item.style,
                           ].join(' • '),
-                          style: AppType.label(
-                            size: 10,
-                            color: AppColors.inkSecondary,
+                          style: GoogleFonts.dmMono(
+                            fontSize: 10.5,
+                            color: AppColors.mutedSageGray,
                           ),
                         ),
                       ],
@@ -558,8 +551,8 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
           decoration: const BoxDecoration(
             border: Border(
               left: BorderSide(
-                color: AppColors.primaryInkLight,
-                width: 2.5,
+                color: AppColors.lightSage,
+                width: 2.0,
               ),
             ),
           ),
@@ -572,18 +565,18 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                     width: 6,
                     height: 6,
                     decoration: const BoxDecoration(
-                      color: AppColors.acidVolt,
+                      color: AppColors.lightSage,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     'STYLIST RATIONALE',
-                    style: AppType.label(
-                      size: 10,
-                      tracking: 1.2,
-                      weight: FontWeight.w700,
-                      color: AppColors.secondaryMutedText,
+                    style: GoogleFonts.dmMono(
+                      fontSize: 10,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.mutedSageGray,
                     ),
                   ),
                 ],
@@ -591,11 +584,12 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
               const SizedBox(height: 10),
               Text(
                 '“${outfit.explanation}”',
-                style: AppType.display(
-                  16.5,
+                style: GoogleFonts.cormorantGaramond(
+                  fontSize: 18,
                   height: 1.45,
-                  weight: FontWeight.w500,
-                  color: AppColors.primaryInkLight,
+                  fontStyle: FontStyle.italic,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.botanicalCharcoal,
                 ),
               ),
             ],
@@ -676,8 +670,9 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
   Widget _buildBreakdownSection(MatchPercentagesDto match) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFEFECE6),
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.warmStone,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.hairline),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: Column(
@@ -688,20 +683,20 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
             children: [
               Text(
                 'COMPATIBILITY MATRIX',
-                style: AppType.label(
-                  size: 9.5,
-                  weight: FontWeight.w700,
-                  color: AppColors.secondaryMutedText,
-                  tracking: 1.2,
+                style: GoogleFonts.dmMono(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.mutedSageGray,
+                  letterSpacing: 1.2,
                 ),
               ),
               Text(
                 'AI SYNTHESIS',
-                style: AppType.label(
-                  size: 9.0,
-                  weight: FontWeight.w700,
-                  color: AppColors.secondaryMutedText,
-                  tracking: 1.0,
+                style: GoogleFonts.dmMono(
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.mutedSageGray,
+                  letterSpacing: 1.0,
                 ),
               ),
             ],
@@ -723,14 +718,14 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
     return Row(
       children: [
         SizedBox(
-          width: 105,
+          width: 110,
           child: Text(
             label.toUpperCase(),
-            style: AppType.label(
-              size: 9.5,
-              weight: FontWeight.w600,
-              color: AppColors.secondaryMutedText,
-              tracking: 0.6,
+            style: GoogleFonts.dmMono(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: AppColors.mutedSageGray,
+              letterSpacing: 0.6,
             ),
           ),
         ),
@@ -740,11 +735,9 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
             child: LinearProgressIndicator(
               value: value / 100.0,
               minHeight: 2.0,
-              backgroundColor: const Color(0xFFE4E4E0),
-              valueColor: AlwaysStoppedAnimation<Color>(
-                value >= 90
-                    ? AppColors.primaryInkLight
-                    : AppColors.secondaryMutedText,
+              backgroundColor: AppColors.hairline,
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppColors.deepOlive,
               ),
             ),
           ),
@@ -755,11 +748,10 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
           child: Text(
             '$value%',
             textAlign: TextAlign.right,
-            style: AppType.label(
-              size: 11,
-              weight: FontWeight.w700,
-              color: AppColors.primaryInkLight,
-              tracking: 0.5,
+            style: GoogleFonts.dmMono(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: AppColors.deepOlive,
             ),
           ),
         ),
@@ -775,9 +767,9 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.pureWhite,
+      backgroundColor: AppColors.warmIvory,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
       ),
       builder: (ctx) => _OutfitCritiqueSheet(
         outfit: outfit,
@@ -829,7 +821,7 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
               width: 38,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.hairlineStrong,
+                color: AppColors.hairline,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -837,15 +829,15 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
           const SizedBox(height: 18),
           Row(
             children: [
-              const Icon(Icons.auto_awesome, size: 20, color: AppColors.mutedOlive),
+              const Icon(Icons.auto_awesome, size: 20, color: AppColors.deepOlive),
               const SizedBox(width: 8),
               Text(
                 'AI STYLIST CRITIQUE',
-                style: AppType.label(
-                  size: 12,
-                  weight: FontWeight.w800,
-                  tracking: 1.2,
-                  color: AppColors.softBlack,
+                style: GoogleFonts.dmMono(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                  color: AppColors.deepOlive,
                 ),
               ),
             ],
@@ -871,15 +863,19 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                             children: [
                               Text(
                                 'Overall Styling Index',
-                                style: AppType.label(
-                                  size: 11,
-                                  color: AppColors.inkMuted,
+                                style: GoogleFonts.dmMono(
+                                  fontSize: 11,
+                                  color: AppColors.mutedSageGray,
                                 ),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 '${critique.overallScore}/100',
-                                style: AppType.display(24, color: AppColors.softBlack),
+                                style: GoogleFonts.cormorantGaramond(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.deepOlive,
+                                ),
                               ),
                             ],
                           ),
@@ -889,17 +885,21 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                     const SizedBox(height: 18),
                     Text(
                       critique.critique,
-                      style: AppType.body(13.5, height: 1.5, color: AppColors.charcoal),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        height: 1.5,
+                        color: AppColors.botanicalCharcoal,
+                      ),
                     ),
                     if (critique.strengths.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       Text(
                         'STRENGTHS',
-                        style: AppType.label(
-                          size: 10,
-                          weight: FontWeight.w700,
-                          color: AppColors.mutedOlive,
-                          tracking: 1.0,
+                        style: GoogleFonts.dmMono(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.deepOlive,
+                          letterSpacing: 1.0,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -909,11 +909,14 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('• ', style: TextStyle(color: AppColors.mutedOlive)),
+                              const Text('• ', style: TextStyle(color: AppColors.deepOlive)),
                               Expanded(
                                 child: Text(
                                   s,
-                                  style: AppType.body(12.5, color: AppColors.charcoal),
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13,
+                                    color: AppColors.botanicalCharcoal,
+                                  ),
                                 ),
                               ),
                             ],
@@ -925,11 +928,11 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                       const SizedBox(height: 16),
                       Text(
                         'POTENTIAL IMPROVEMENTS',
-                        style: AppType.label(
-                          size: 10,
-                          weight: FontWeight.w700,
-                          color: AppColors.terracotta,
-                          tracking: 1.0,
+                        style: GoogleFonts.dmMono(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.mutedSageGray,
+                          letterSpacing: 1.0,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -939,11 +942,14 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('• ', style: TextStyle(color: AppColors.terracotta)),
+                              const Text('• ', style: TextStyle(color: AppColors.mutedSageGray)),
                               Expanded(
                                 child: Text(
                                   imp,
-                                  style: AppType.body(12.5, color: AppColors.charcoal),
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 13,
+                                    color: AppColors.botanicalCharcoal,
+                                  ),
                                 ),
                               ),
                             ],
@@ -965,13 +971,16 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                     children: [
                       const Icon(
                         Icons.info_outline,
-                        color: AppColors.inkMuted,
+                        color: AppColors.mutedSageGray,
                         size: 28,
                       ),
                       const SizedBox(height: 12),
                       Text(
                         'Stylist analysis unavailable right now',
-                        style: AppType.body(13, color: AppColors.softBlack),
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          color: AppColors.botanicalCharcoal,
+                        ),
                       ),
                       const SizedBox(height: 14),
                       AppButton(

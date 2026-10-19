@@ -42,8 +42,12 @@ class ProductCard extends ConsumerWidget {
                   width: double.infinity,
                   height: double.infinity,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFECE6),
-                    borderRadius: BorderRadius.circular(14),
+                    color: AppColors.secondarySurface,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(
+                      color: AppColors.hairlineDivider,
+                      width: 1.0,
+                    ),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Hero(
@@ -52,7 +56,7 @@ class ProductCard extends ConsumerWidget {
                       rawUrl: product.primaryImageUrl,
                       fit: BoxFit.cover,
                       placeholder: Container(
-                        color: const Color(0xFFEFECE6),
+                        color: AppColors.secondarySurface,
                         child: const Center(
                           child: Icon(
                             Icons.image_not_supported_outlined,
@@ -65,39 +69,43 @@ class ProductCard extends ConsumerWidget {
                   ),
                 ),
 
-                // Monospace AI Compatibility Stamp
+                // Translucent Warm Ivory AI Compatibility Pill
                 if (score != null && score > 60)
                   Positioned(
-                    top: 10,
-                    left: 10,
+                    top: 8,
+                    left: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.aiSlate.withValues(alpha: 0.90),
-                        borderRadius: BorderRadius.circular(4),
+                        color: AppColors.primaryCanvas.withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(3),
+                        border: Border.all(
+                          color: AppColors.hairlineDivider,
+                          width: 0.8,
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 4,
-                            height: 4,
+                            width: 5,
+                            height: 5,
                             decoration: const BoxDecoration(
-                              color: AppColors.acidVolt,
+                              color: AppColors.primaryBrandAccent,
                               shape: BoxShape.circle,
                             ),
                           ),
                           const SizedBox(width: 5),
                           Text(
-                            '[$score% MATCH]',
+                            '$score% WARDROBE MATCH',
                             style: AppType.label(
                               size: 8.5,
                               weight: FontWeight.w700,
-                              tracking: 0.8,
-                              color: AppColors.acidVolt,
+                              tracking: 1.0,
+                              color: AppColors.deepLuxuryAccent,
                             ),
                           ),
                         ],
@@ -119,18 +127,22 @@ class ProductCard extends ConsumerWidget {
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: AppColors.warmIvory.withValues(alpha: 0.92),
+                        color: AppColors.primaryCanvas.withValues(alpha: 0.92),
                         shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.hairlineDivider,
+                          width: 0.8,
+                        ),
                       ),
                       child: Center(
                         child: Icon(
                           isWishlisted
-                              ? Icons.favorite
-                              : Icons.favorite_border_outlined,
-                          size: 16,
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          size: 15,
                           color: isWishlisted
-                              ? AppColors.terracotta
-                              : AppColors.primaryInkLight,
+                              ? AppColors.primaryBrandAccent
+                              : AppColors.deepLuxuryAccent,
                         ),
                       ),
                     ),
@@ -197,8 +209,8 @@ class ProductCard extends ConsumerWidget {
                     style: AppType.label(
                       size: 12.5,
                       weight: FontWeight.w700,
-                      color: AppColors.primaryInkLight,
-                      tracking: 0.5,
+                      color: AppColors.deepLuxuryAccent,
+                      tracking: 0.8,
                     ),
                   ),
                   if (product.formattedCompareAtPrice != null) ...[

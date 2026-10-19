@@ -2,14 +2,16 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-/// Wardrobe Sense — ANTIGRAVITY Spatial Glass Widget.
+import '../../design/tokens/app_colors.dart';
+
+/// Wardrobe Sense — Light Sage Green Luxury Editorial Frosted Container.
 ///
 /// Weightless frosted glass container implementing:
 /// - [ClipRRect] with configurable border radius (defaults to 24)
 /// - [BackdropFilter] with [ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16)]
-/// - Translucent white background with opacity: 0.78
-/// - 1px subtle white border with opacity: 0.4
-/// - Ultra-soft shadow (blurRadius: 24, opacity: 0.04)
+/// - Translucent Warm Ivory background (#FBF9F5 at 90% opacity)
+/// - 1px subtle botanical hairline border (#DCE2DD)
+/// - Whisper-soft ambient diffusion
 class FloatingGlassContainer extends StatelessWidget {
   const FloatingGlassContainer({
     super.key,
@@ -40,11 +42,11 @@ class FloatingGlassContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveBorderRadius =
         borderRadius.resolve(Directionality.of(context));
-    final defaultBg = Colors.white.withValues(alpha: 0.78);
-    final defaultBorder = Colors.white.withValues(alpha: 0.40);
+    final defaultBg = AppColors.primaryCanvas.withValues(alpha: 0.90);
+    final defaultBorder = AppColors.hairlineDivider;
     final defaultShadow = [
       BoxShadow(
-        color: Colors.black.withValues(alpha: 0.04),
+        color: AppColors.deepLuxuryAccent.withValues(alpha: 0.04),
         blurRadius: 24,
         offset: const Offset(0, 8),
       ),
@@ -91,4 +93,3 @@ class FloatingGlassContainer extends StatelessWidget {
     return blurred;
   }
 }
-

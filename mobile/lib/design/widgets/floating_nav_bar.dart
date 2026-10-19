@@ -1,8 +1,9 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../shared/widgets/floating_glass_container.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_motion.dart';
 
@@ -20,12 +21,15 @@ class FloatingNavItem {
   final bool isAccent;
 }
 
-/// ANTIGRAVITY Floating Navigation Dock.
+/// "LIGHT SAGE GREEN LUXURY EDITORIAL" Floating Navigation Dock.
 ///
-/// Weightless frosted glass pill dock hovering 24px above bottom safe area:
-/// - FloatingGlassContainer with 16px blur, translucent white veil, and ultra-soft shadow.
-/// - Gliding obsidian pill active indicator (#111111).
-/// - Minimal icons and JetBrains Mono typographic labels and active indicators.
+/// Refined Warm Ivory & frosted Sage dock:
+/// - Floating container hovering cleanly above bottom safe area.
+/// - BackdropFilter blur (16px) with Warm Ivory (#FBF9F5 at 90% opacity).
+/// - 1px subtle botanical hairline border (#DCE2DD).
+/// - Active destination highlighted with a subtle Sage Green pill (#E6ECE8) and Deep Olive (#233329) icon/text.
+/// - Inactive items in Muted Sage-Gray (#686E66).
+/// - Refined boutique typography in DM Mono.
 class FloatingNavBar extends StatelessWidget {
   const FloatingNavBar({
     required this.items,
@@ -43,58 +47,75 @@ class FloatingNavBar extends StatelessWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + bottom),
-      child: FloatingGlassContainer(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 20 + bottom),
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(999),
-        height: 64,
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final segment = constraints.maxWidth / items.length;
-            return Stack(
-              children: [
-                // Gliding obsidian pill active indicator
-                AnimatedPositioned(
-                  duration: AppMotion.slow,
-                  curve: AppMotion.expoOut,
-                  left: segment * currentIndex,
-                  top: 0,
-                  width: segment,
-                  height: constraints.maxHeight,
-                  child: Container(
-                    margin: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryInkLight,
-                      borderRadius: BorderRadius.circular(999),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Row(
-                  children: [
-                    for (var i = 0; i < items.length; i++)
-                      Expanded(
-                        child: _NavButton(
-                          item: items[i],
-                          selected: i == currentIndex,
-                          isStylist: i == 3,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            onSelected(i);
-                          },
-                        ),
-                      ),
-                  ],
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            height: 64,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.primaryCanvas.withValues(alpha: 0.90), // #FBF9F5 @ 90%
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: AppColors.hairlineDivider, // 1px border #DCE2DD
+                width: 1.0,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.deepLuxuryAccent.withValues(alpha: 0.05),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
                 ),
               ],
-            );
-          },
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final segment = constraints.maxWidth / items.length;
+                return Stack(
+                  children: [
+                    // Gliding subtle Sage Green pill (#E6ECE8) active indicator
+                    AnimatedPositioned(
+                      duration: AppMotion.slow,
+                      curve: AppMotion.expoOut,
+                      left: segment * currentIndex,
+                      top: 0,
+                      width: segment,
+                      height: constraints.maxHeight,
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: AppColors.sageSurfaceTint, // #E6ECE8 (Soft Mist Sage pill)
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: AppColors.primaryBrandAccent.withValues(alpha: 0.25),
+                            width: 0.8,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        for (var i = 0; i < items.length; i++)
+                          Expanded(
+                            child: _NavButton(
+                              item: items[i],
+                              selected: i == currentIndex,
+                              isStylist: i == 3,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                onSelected(i);
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
@@ -116,8 +137,10 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color =
-        selected ? AppColors.lightCanvas : AppColors.secondaryMutedText;
+    // Active: Deep Olive (#233329), Inactive: Muted Sage-Gray (#686E66)
+    final fgColor = selected
+        ? AppColors.deepLuxuryAccent
+        : AppColors.secondaryMutedText;
 
     return Semantics(
       button: true,
@@ -141,7 +164,7 @@ class _NavButton extends StatelessWidget {
                     child: Icon(
                       selected ? item.selectedIcon : item.icon,
                       size: 20,
-                      color: color,
+                      color: fgColor,
                     ),
                   ),
                   if (isStylist && !selected)
@@ -152,7 +175,7 @@ class _NavButton extends StatelessWidget {
                         width: 5,
                         height: 5,
                         decoration: const BoxDecoration(
-                          color: AppColors.acidVolt,
+                          color: AppColors.primaryBrandAccent,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -165,10 +188,10 @@ class _NavButton extends StatelessWidget {
                 children: [
                   Text(
                     item.label,
-                    style: GoogleFonts.jetBrainsMono(
+                    style: GoogleFonts.dmMono(
                       fontSize: 9.5,
-                      letterSpacing: 0.5,
-                      color: color,
+                      letterSpacing: 0.8,
+                      color: fgColor,
                       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
@@ -177,10 +200,8 @@ class _NavButton extends StatelessWidget {
                     Container(
                       width: 3,
                       height: 3,
-                      decoration: BoxDecoration(
-                        color: isStylist
-                            ? AppColors.acidVolt
-                            : AppColors.lightCanvas,
+                      decoration: const BoxDecoration(
+                        color: AppColors.deepLuxuryAccent,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -194,4 +215,3 @@ class _NavButton extends StatelessWidget {
     );
   }
 }
-

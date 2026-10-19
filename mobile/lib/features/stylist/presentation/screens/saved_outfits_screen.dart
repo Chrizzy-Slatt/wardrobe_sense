@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/network/image_url_resolver.dart';
 import '../../../../design/design.dart';
@@ -72,16 +73,9 @@ class SavedOutfitsScreen extends ConsumerWidget {
 
               return Container(
                 decoration: BoxDecoration(
-                  color: AppColors.pureWhite,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.hairlineStrong),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.charcoal.withValues(alpha: 0.03),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+                  color: AppColors.secondarySurface,
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: AppColors.hairlineDivider),
                 ),
                 padding: const EdgeInsets.all(18),
                 child: Column(
@@ -93,10 +87,10 @@ class SavedOutfitsScreen extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             outfit.name ?? 'Custom Look',
-                            style: AppType.body(
-                              16,
-                              weight: FontWeight.w700,
-                              color: AppColors.softBlack,
+                            style: GoogleFonts.cormorantGaramond(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primaryTypographyInk,
                             ),
                           ),
                         ),
@@ -165,9 +159,9 @@ class SavedOutfitsScreen extends ConsumerWidget {
                             width: 58,
                             height: 58,
                             decoration: BoxDecoration(
-                              color: AppColors.paperRaised,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.hairlineStrong),
+                              color: AppColors.secondarySurface,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: AppColors.hairlineDivider),
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: resolveImageUrl(item.imageUrl) != null
