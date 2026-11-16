@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/network/image_url_resolver.dart';
 import '../../../../design/design.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/feedback/loading_state.dart';
+import '../../../cart/data/models/cart_item_model.dart';
 import '../../../cart/presentation/providers/cart_providers.dart';
 import '../../data/models/shipping_quote_model.dart';
 import '../../data/models/user_address_model.dart';
@@ -149,9 +151,38 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Section 1: Numbered Serif Step Header
+                    // Section 1: Order Items Preview (PRD 2.A)
+                    cartAsync.maybeWhen(
+                      data: (cart) => cart.items.isNotEmpty
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildStepHeader(
+                                  stepNumber: '01',
+                                  title: 'Order Items',
+                                  icon: Icons.checkroom_outlined,
+                                  trailingText: '${cart.totalItems} PIECES',
+                                ),
+                                const SizedBox(height: 12),
+                                _buildOrderItemsList(
+                                  cart.items,
+                                  currencyFormat,
+                                ),
+                                const SizedBox(height: 24),
+                                const Divider(
+                                  height: 1,
+                                  color: AppColors.hairlineDivider,
+                                ),
+                                const SizedBox(height: 24),
+                              ],
+                            )
+                          : const SizedBox.shrink(),
+                      orElse: () => const SizedBox.shrink(),
+                    ),
+
+                    // Section 2: Delivery Destination (PRD 2.B)
                     _buildStepHeader(
-                      stepNumber: '01',
+                      stepNumber: '02',
                       title: 'Delivery Destination',
                       icon: Icons.location_on_outlined,
                     ),
@@ -177,9 +208,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     const Divider(height: 1, color: AppColors.hairlineDivider),
                     const SizedBox(height: 24),
 
-                    // Section 2: Numbered Serif Step Header
+                    // Section 3: Courier Service (PRD 2.C)
                     _buildStepHeader(
-                      stepNumber: '02',
+                      stepNumber: '03',
                       title: 'Courier Service',
                       icon: Icons.local_shipping_outlined,
                     ),
@@ -256,9 +287,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     const Divider(height: 1, color: AppColors.hairlineDivider),
                     const SizedBox(height: 24),
 
-                    // Section 3: Numbered Serif Step Header
+                    // Section 4: Voucher & Privilege Status (PRD 2.D)
                     _buildStepHeader(
-                      stepNumber: '03',
+                      stepNumber: '04',
+                      title: 'Voucher & Privilege',
+                      icon: Icons.confirmation_number_outlined,
+                    ),
+                    const SizedBox(height: 12),
+                    _buildVoucherCard(quoteAsync),
+                    const SizedBox(height: 24),
+                    const Divider(height: 1, color: AppColors.hairlineDivider),
+                    const SizedBox(height: 24),
+
+                    // Section 5: Payment Method & Trust (PRD 2.E / PRD 3.B)
+                    _buildStepHeader(
+                      stepNumber: '05',
                       title: 'Payment Method',
                       icon: Icons.payment_outlined,
                     ),
@@ -268,9 +311,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     const Divider(height: 1, color: AppColors.hairlineDivider),
                     const SizedBox(height: 24),
 
-                    // Section 4: Order Notes
+                    // Section 6: Order Notes (Optional)
                     _buildStepHeader(
-                      stepNumber: '04',
+                      stepNumber: '06',
                       title: 'Order Notes (Optional)',
                       icon: Icons.sticky_note_2_outlined,
                     ),
@@ -318,9 +361,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     const Divider(height: 1, color: AppColors.hairlineDivider),
                     const SizedBox(height: 24),
 
-                    // Section 5: Invoice Breakdown
+                    // Section 7: Invoice Summary Breakdown (PRD 2.E)
                     _buildStepHeader(
-                      stepNumber: '05',
+                      stepNumber: '07',
                       title: 'Order Summary',
                       icon: Icons.receipt_long_outlined,
                     ),
@@ -337,7 +380,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
             ),
 
-            // Bottom Place Order Bar
+            // Bottom Place Order Bar (PRD 2.F)
             _buildBottomPlaceOrderBar(
               quoteAsync: quoteAsync,
               currencyFormat: currencyFormat,
@@ -353,6 +396,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     required String stepNumber,
     required String title,
     required IconData icon,
+    String? trailingText,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -385,8 +429,245 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           ),
         ),
         const Spacer(),
+        if (trailingText != null) ...[
+          Text(
+            trailingText,
+            style: GoogleFonts.dmMono(
+              fontSize: 9.0,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.0,
+              color: AppColors.secondaryMutedText,
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
         Icon(icon, size: 16, color: AppColors.secondaryMutedText),
       ],
+    );
+  }
+
+  Widget _buildOrderItemsList(
+    List<CartItemModel> items,
+    NumberFormat currencyFormat,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.secondarySurface,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.hairlineDivider, width: 1.0),
+      ),
+      child: ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: items.length,
+        separatorBuilder: (context, index) => const Divider(
+          height: 1,
+          color: AppColors.hairlineDivider,
+        ),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          final resolvedImage = resolveImageUrl(item.imageUrl);
+
+          return Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Product Thumbnail
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: Container(
+                    width: 54,
+                    height: 68,
+                    color: AppColors.primaryCanvas,
+                    child: resolvedImage != null
+                        ? AppNetworkImage(
+                            rawUrl: resolvedImage,
+                            fit: BoxFit.cover,
+                            placeholder: Container(
+                              color: AppColors.primaryCanvas,
+                              child: const Icon(
+                                Icons.checkroom_outlined,
+                                size: 20,
+                                color: AppColors.secondaryMutedText,
+                              ),
+                            ),
+                          )
+                        : const Icon(
+                            Icons.checkroom_outlined,
+                            size: 20,
+                            color: AppColors.secondaryMutedText,
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+
+                // Details: Name, Brand, Size, Color, Qty
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.brandName.toUpperCase(),
+                        style: GoogleFonts.dmMono(
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.2,
+                          color: AppColors.secondaryMutedText,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        item.productName,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryTypographyInk,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.sageSurfaceTint,
+                              borderRadius: BorderRadius.circular(3),
+                              border: Border.all(
+                                color: AppColors.hairlineDivider,
+                                width: 0.8,
+                              ),
+                            ),
+                            child: Text(
+                              'Size: ${item.size}${item.color != null ? ' • ${item.color}' : ''}',
+                              style: GoogleFonts.dmMono(
+                                fontSize: 8.5,
+                                color: AppColors.deepLuxuryAccent,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Qty: ${item.quantity}',
+                            style: GoogleFonts.dmMono(
+                              fontSize: 10,
+                              color: AppColors.secondaryMutedText,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Line Total
+                Text(
+                  currencyFormat.format(item.lineTotalDouble),
+                  style: GoogleFonts.dmMono(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.deepLuxuryAccent,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildVoucherCard(AsyncValue<dynamic> quoteAsync) {
+    final discount = quoteAsync.maybeWhen(
+      data: (quote) => quote != null ? quote.discountAmount : 0,
+      orElse: () => 0,
+    );
+
+    final hasDiscount = discount > 0;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.secondarySurface,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.hairlineDivider, width: 1.0),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.primaryCanvas,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
+            ),
+            child: Icon(
+              hasDiscount
+                  ? Icons.discount_rounded
+                  : Icons.confirmation_number_outlined,
+              size: 16,
+              color: AppColors.deepLuxuryAccent,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  hasDiscount ? 'DISCOUNT APPLIED' : 'MEMBER PRIVILEGE STATUS',
+                  style: GoogleFonts.dmMono(
+                    fontSize: 9.0,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                    color: AppColors.secondaryMutedText,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  hasDiscount
+                      ? 'Exclusive atelier voucher active on this checkout'
+                      : 'Automatic atelier pricing and verified rates applied',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    color: AppColors.primaryTypographyInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(
+              color: hasDiscount
+                  ? AppColors.deepLuxuryAccent
+                  : AppColors.sageSurfaceTint,
+              borderRadius: BorderRadius.circular(3),
+              border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
+            ),
+            child: Text(
+              hasDiscount ? 'ACTIVE' : 'STANDARD',
+              style: GoogleFonts.dmMono(
+                fontSize: 8.5,
+                fontWeight: FontWeight.w700,
+                color: hasDiscount
+                    ? AppColors.primaryCanvas
+                    : AppColors.deepLuxuryAccent,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -398,68 +679,96 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: AppColors.hairlineDivider, width: 1.0),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.radio_button_checked_rounded,
-            size: 18,
-            color: AppColors.deepLuxuryAccent,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          Row(
+            children: [
+              const Icon(
+                Icons.radio_button_checked_rounded,
+                size: 18,
+                color: AppColors.deepLuxuryAccent,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Xendit Payment Gateway',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primaryTypographyInk,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          'Xendit Payment Gateway',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryTypographyInk,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.sageSurfaceTint,
+                            borderRadius: BorderRadius.circular(3),
+                            border: Border.all(
+                              color: AppColors.hairlineDivider,
+                              width: 0.8,
+                            ),
+                          ),
+                          child: Text(
+                            'INSTANT',
+                            style: GoogleFonts.dmMono(
+                              fontSize: 8.5,
+                              color: AppColors.deepLuxuryAccent,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.sageSurfaceTint,
-                        borderRadius: BorderRadius.circular(3),
-                        border: Border.all(
-                          color: AppColors.hairlineDivider,
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Text(
-                        'INSTANT',
-                        style: GoogleFonts.dmMono(
-                          fontSize: 8.5,
-                          color: AppColors.deepLuxuryAccent,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Virtual Account, QRIS, E-Wallet & Credit Card',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        color: AppColors.secondaryMutedText,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  'Virtual Account, QRIS, E-Wallet & Credit Card',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11.5,
+              ),
+              const Icon(
+                Icons.lock_outline_rounded,
+                size: 16,
+                color: AppColors.secondaryMutedText,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: AppColors.hairlineDivider),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(
+                Icons.shield_outlined,
+                size: 14,
+                color: AppColors.secondaryMutedText,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  '256-Bit SSL Encrypted & Official Bank Certified Integration',
+                  style: GoogleFonts.dmMono(
+                    fontSize: 8.5,
                     color: AppColors.secondaryMutedText,
+                    letterSpacing: 0.3,
                   ),
                 ),
-              ],
-            ),
-          ),
-          const Icon(
-            Icons.lock_outline_rounded,
-            size: 16,
-            color: AppColors.secondaryMutedText,
+              ),
+            ],
           ),
         ],
       ),
@@ -738,6 +1047,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           const SizedBox(height: 10),
           const Divider(height: 1, color: AppColors.hairlineDivider),
           const SizedBox(height: 12),
+
+          // Subtotal
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -768,6 +1079,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             ],
           ),
           const SizedBox(height: 10),
+
+          // Shipping Fee
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -790,9 +1103,46 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
             ],
           ),
+
+          // Discount Row (if supported / quote provides)
+          quoteAsync.maybeWhen(
+            data: (quote) {
+              if (quote != null && quote.discountAmount > 0) {
+                return Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Voucher Discount',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13.5,
+                          color: AppColors.primaryBrandAccent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        '- ${currencyFormat.format(quote.discountAmount)}',
+                        style: GoogleFonts.dmMono(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primaryBrandAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              return const SizedBox.shrink();
+            },
+            orElse: () => const SizedBox.shrink(),
+          ),
+
           const SizedBox(height: 12),
           const Divider(height: 1, color: AppColors.hairlineDivider),
           const SizedBox(height: 12),
+
+          // Total Final
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
