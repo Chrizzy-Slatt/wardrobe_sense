@@ -82,24 +82,14 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.auto_awesome,
-                  size: 13,
-                  color: AppColors.deepOlive,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'AI PERSONAL STYLIST',
-                  style: GoogleFonts.dmMono(
-                    fontSize: 9.5,
-                    letterSpacing: 1.4,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.mutedSageGray,
-                  ),
-                ),
-              ],
+            Text(
+              'AI PERSONAL STYLIST',
+              style: GoogleFonts.dmMono(
+                fontSize: 9.5,
+                letterSpacing: 1.4,
+                fontWeight: FontWeight.w700,
+                color: AppColors.secondaryMutedText,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
@@ -107,7 +97,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
               style: GoogleFonts.cormorantGaramond(
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
-                color: AppColors.deepOlive,
+                color: AppColors.deepLuxuryAccent,
               ),
             ),
           ],
@@ -125,25 +115,28 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
       ),
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            // Messages List
-            Expanded(
-              child: ListView.builder(
-                controller: _scrollController,
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                itemCount: chatState.messages.length + (chatState.isLoading ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index == chatState.messages.length && chatState.isLoading) {
-                    return _buildTypingIndicator();
-                  }
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: Column(
+              children: [
+                // Messages List
+                Expanded(
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    itemCount: chatState.messages.length + (chatState.isLoading ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index == chatState.messages.length && chatState.isLoading) {
+                        return _buildTypingIndicator();
+                      }
 
-                  final message = chatState.messages[index];
-                  return _buildMessageBubble(context, message);
-                },
-              ),
-            ),
+                      final message = chatState.messages[index];
+                      return _buildMessageBubble(context, message);
+                    },
+                  ),
+                ),
 
             // Error Notice if any
             if (chatState.error != null)
@@ -177,7 +170,9 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 
   Widget _buildMessageBubble(
@@ -199,13 +194,18 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: AppColors.deepOlive,
-                borderRadius: BorderRadius.circular(4),
+                color: AppColors.deepLuxuryAccent,
+                borderRadius: BorderRadius.circular(AppRadius.xs),
               ),
-              child: const Icon(
-                Icons.auto_awesome,
-                size: 16,
-                color: AppColors.warmIvory,
+              child: Center(
+                child: Text(
+                  'WS',
+                  style: GoogleFonts.cormorantGaramond(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryCanvas,
+                  ),
+                ),
               ),
             ),
           ],
@@ -213,18 +213,18 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
             child: isUser
                 ? Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
+                      horizontal: 16,
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.deepOlive,
-                      borderRadius: BorderRadius.circular(16),
+                      color: AppColors.deepLuxuryAccent,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Text(
                       message.text,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 14,
-                        color: AppColors.warmIvory,
+                        color: AppColors.primaryCanvas,
                         fontWeight: FontWeight.w500,
                         height: 1.45,
                       ),
@@ -334,13 +334,18 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: AppColors.deepOlive,
-              borderRadius: BorderRadius.circular(4),
+              color: AppColors.deepLuxuryAccent,
+              borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
-            child: const Icon(
-              Icons.auto_awesome,
-              size: 16,
-              color: AppColors.warmIvory,
+            child: Center(
+              child: Text(
+                'WS',
+                style: GoogleFonts.cormorantGaramond(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primaryCanvas,
+                ),
+              ),
             ),
           ),
           Container(
@@ -442,20 +447,24 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
               ),
             ),
             const SizedBox(width: 8),
-            Pressable(
-              onTap: isLoading ? null : () => _sendMessage(),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: isLoading ? AppColors.sageSurfaceTint : AppColors.deepOlive,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.arrow_upward,
-                    size: 18,
-                    color: isLoading ? AppColors.mutedSageGray : AppColors.warmIvory,
+            Semantics(
+              button: true,
+              label: 'Send message',
+              child: Pressable(
+                onTap: isLoading ? null : () => _sendMessage(),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: isLoading ? AppColors.sageSurfaceTint : AppColors.deepLuxuryAccent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Icon(
+                      Icons.arrow_upward,
+                      size: 18,
+                      color: isLoading ? AppColors.secondaryMutedText : AppColors.primaryCanvas,
+                    ),
                   ),
                 ),
               ),

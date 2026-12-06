@@ -18,7 +18,7 @@ class CategoryChipBar extends ConsumerWidget {
         if (categories.isEmpty) return const SizedBox.shrink();
 
         return SizedBox(
-          height: 40,
+          height: 44,
           child: ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             scrollDirection: Axis.horizontal,

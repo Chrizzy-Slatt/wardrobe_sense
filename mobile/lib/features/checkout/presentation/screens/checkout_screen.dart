@@ -11,6 +11,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/feedback/loading_state.dart';
 import '../../../cart/data/models/cart_item_model.dart';
 import '../../../cart/presentation/providers/cart_providers.dart';
+import '../../../payments/presentation/providers/payment_providers.dart';
+import '../../../payments/presentation/widgets/payment_channel_selector.dart';
 import '../../data/models/shipping_quote_model.dart';
 import '../../data/models/user_address_model.dart';
 import '../providers/checkout_providers.dart';
@@ -69,8 +71,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         notes: _notesController.text.trim(),
       );
 
-      // Refresh cart to show empty state
+      // Refresh cart & order history
       ref.read(cartNotifierProvider.notifier).refreshCart();
+      ref.invalidate(ordersListProvider);
 
       if (mounted) {
         context.pushReplacement('/order-confirmation', extra: order);
@@ -111,24 +114,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.primaryCanvas,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
-            ),
-            child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back,
-                color: AppColors.deepLuxuryAccent,
-                size: 19,
-              ),
-              tooltip: 'Back',
-              onPressed: () => context.pop(),
-            ),
-          ),
+        leadingWidth: 64,
+        leading: EditorialBackButton(
+          onPressed: () => context.pop(),
         ),
         title: Text(
           'CHECKOUT',
@@ -142,306 +130,335 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Section 1: Order Items Preview (PRD 2.A)
-                    cartAsync.maybeWhen(
-                      data: (cart) => cart.items.isNotEmpty
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _buildStepHeader(
-                                  stepNumber: '01',
-                                  title: 'Order Items',
-                                  icon: Icons.checkroom_outlined,
-                                  trailingText: '${cart.totalItems} PIECES',
-                                ),
-                                const SizedBox(height: 12),
-                                _buildOrderItemsList(
-                                  cart.items,
-                                  currencyFormat,
-                                ),
-                                const SizedBox(height: 24),
-                                const Divider(
-                                  height: 1,
-                                  color: AppColors.hairlineDivider,
-                                ),
-                                const SizedBox(height: 24),
-                              ],
-                            )
-                          : const SizedBox.shrink(),
-                      orElse: () => const SizedBox.shrink(),
-                    ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isDesktop = constraints.maxWidth >= 960;
 
-                    // Section 2: Delivery Destination (PRD 2.B)
-                    _buildStepHeader(
-                      stepNumber: '02',
-                      title: 'Delivery Destination',
-                      icon: Icons.location_on_outlined,
-                    ),
-                    const SizedBox(height: 12),
-                    addressesAsync.when(
-                      loading: () => const LoadingState(),
-                      error: (err, stack) => _buildAddAddressPrompt(),
-                      data: (addresses) {
-                        if (addresses.isEmpty) {
-                          return _buildAddAddressPrompt();
-                        }
-                        final selected = addresses.firstWhere(
-                          (a) => a.id == selectedAddressId,
-                          orElse: () => addresses.first,
-                        );
-                        return _buildSelectedAddressCard(
-                          selected,
-                          addresses,
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                    const Divider(height: 1, color: AppColors.hairlineDivider),
-                    const SizedBox(height: 24),
-
-                    // Section 3: Courier Service (PRD 2.C)
-                    _buildStepHeader(
-                      stepNumber: '03',
-                      title: 'Courier Service',
-                      icon: Icons.local_shipping_outlined,
-                    ),
-                    const SizedBox(height: 12),
-                    if (selectedAddressId != null)
-                      Consumer(
-                        builder: (context, ref, _) {
-                          final optionsAsync = ref.watch(
-                            shippingOptionsProvider(selectedAddressId),
-                          );
-                          return optionsAsync.when(
-                            loading: () => const LoadingState(),
-                            error: (e, _) => Text(
-                              'Unable to load shipping rates: $e',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13,
-                                color: AppColors.deepLuxuryAccent,
-                              ),
-                            ),
-                            data: (options) {
-                              if (options.isEmpty) {
-                                return Text(
-                                  'No couriers available for this address.',
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 13,
-                                    color: AppColors.secondaryMutedText,
-                                  ),
-                                );
-                              }
-
-                              if (selectedShipping == null &&
-                                  options.isNotEmpty) {
-                                WidgetsBinding.instance
-                                    .addPostFrameCallback((_) {
-                                  ref
-                                      .read(selectedShippingOptionProvider
-                                          .notifier)
-                                      .state = options.first;
-                                });
-                              }
-
-                              return Column(
-                                children: options.map((option) {
-                                  final isSelected = selectedShipping
-                                          ?.serviceCode ==
-                                      option.serviceCode;
-                                  return _CourierOptionTile(
-                                    option: option,
-                                    isSelected: isSelected,
-                                    currencyFormat: currencyFormat,
-                                    onTap: () {
-                                      HapticFeedback.selectionClick();
-                                      ref
-                                          .read(selectedShippingOptionProvider
-                                              .notifier)
-                                          .state = option;
-                                    },
-                                  );
-                                }).toList(),
-                              );
-                            },
-                          );
-                        },
+            final leftSections = <Widget>[
+              // Order Items Preview
+              cartAsync.maybeWhen(
+                data: (cart) => cart.items.isNotEmpty
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildStepHeader(
+                            title: 'Order Items',
+                            trailingText:
+                                '${cart.totalItems} ${cart.totalItems == 1 ? 'item' : 'items'}',
+                          ),
+                          const SizedBox(height: 12),
+                          _buildOrderItemsList(
+                            cart.items,
+                            currencyFormat,
+                          ),
+                          const SizedBox(height: 24),
+                          const Divider(
+                            height: 1,
+                            color: AppColors.hairlineDivider,
+                          ),
+                          const SizedBox(height: 24),
+                        ],
                       )
-                    else
-                      Text(
-                        'Please select a shipping address first.',
+                    : const SizedBox.shrink(),
+                orElse: () => const SizedBox.shrink(),
+              ),
+
+              // Delivery Destination
+              _buildStepHeader(title: 'Delivery Destination'),
+              const SizedBox(height: 12),
+              addressesAsync.when(
+                loading: () => const LoadingState(),
+                error: (err, stack) => _buildAddAddressPrompt(),
+                data: (addresses) {
+                  if (addresses.isEmpty) {
+                    return _buildAddAddressPrompt();
+                  }
+                  final selected = addresses.firstWhere(
+                    (a) => a.id == selectedAddressId,
+                    orElse: () => addresses.first,
+                  );
+                  return _buildSelectedAddressCard(
+                    selected,
+                    addresses,
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              const Divider(height: 1, color: AppColors.hairlineDivider),
+              const SizedBox(height: 24),
+
+              // Courier Service
+              _buildStepHeader(title: 'Courier Service'),
+              const SizedBox(height: 12),
+              if (selectedAddressId != null)
+                Consumer(
+                  builder: (context, ref, _) {
+                    final optionsAsync = ref.watch(
+                      shippingOptionsProvider(selectedAddressId),
+                    );
+                    return optionsAsync.when(
+                      loading: () => const LoadingState(),
+                      error: (e, _) => Text(
+                        'Unable to load shipping rates: $e',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
-                          color: AppColors.secondaryMutedText,
+                          color: AppColors.deepLuxuryAccent,
                         ),
                       ),
-                    const SizedBox(height: 24),
-                    const Divider(height: 1, color: AppColors.hairlineDivider),
-                    const SizedBox(height: 24),
+                      data: (options) {
+                        if (options.isEmpty) {
+                          return Text(
+                            'No couriers available for this address.',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              color: AppColors.secondaryMutedText,
+                            ),
+                          );
+                        }
 
-                    // Section 4: Voucher & Privilege Status (PRD 2.D)
-                    _buildStepHeader(
-                      stepNumber: '04',
-                      title: 'Voucher & Privilege',
-                      icon: Icons.confirmation_number_outlined,
-                    ),
-                    const SizedBox(height: 12),
-                    _buildVoucherCard(quoteAsync),
-                    const SizedBox(height: 24),
-                    const Divider(height: 1, color: AppColors.hairlineDivider),
-                    const SizedBox(height: 24),
+                        if (selectedShipping == null && options.isNotEmpty) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            ref
+                                .read(selectedShippingOptionProvider.notifier)
+                                .state = options.first;
+                          });
+                        }
 
-                    // Section 5: Payment Method & Trust (PRD 2.E / PRD 3.B)
-                    _buildStepHeader(
-                      stepNumber: '05',
-                      title: 'Payment Method',
-                      icon: Icons.payment_outlined,
-                    ),
-                    const SizedBox(height: 12),
-                    _buildPaymentMethodSection(),
-                    const SizedBox(height: 24),
-                    const Divider(height: 1, color: AppColors.hairlineDivider),
-                    const SizedBox(height: 24),
+                        return Column(
+                          children: options.map((option) {
+                            final isSelected =
+                                selectedShipping?.serviceCode == option.serviceCode;
+                            return _CourierOptionTile(
+                              option: option,
+                              isSelected: isSelected,
+                              currencyFormat: currencyFormat,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                ref
+                                    .read(selectedShippingOptionProvider.notifier)
+                                    .state = option;
+                              },
+                            );
+                          }).toList(),
+                        );
+                      },
+                    );
+                  },
+                )
+              else
+                Text(
+                  'Please select a shipping address first.',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    color: AppColors.secondaryMutedText,
+                  ),
+                ),
+              const SizedBox(height: 24),
+              const Divider(height: 1, color: AppColors.hairlineDivider),
+              const SizedBox(height: 24),
 
-                    // Section 6: Order Notes (Optional)
-                    _buildStepHeader(
-                      stepNumber: '06',
-                      title: 'Order Notes (Optional)',
-                      icon: Icons.sticky_note_2_outlined,
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _notesController,
-                      maxLines: 2,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13.5,
-                        color: AppColors.primaryTypographyInk,
-                      ),
-                      decoration: InputDecoration(
-                        hintText:
-                            'Drop-off instructions, gate code, or landmark...',
-                        hintStyle: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          color: AppColors.secondaryMutedText,
-                        ),
-                        filled: true,
-                        fillColor: AppColors.secondarySurface,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(4),
-                          borderSide: const BorderSide(
-                            color: AppColors.hairlineDivider,
-                            width: 1.0,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(4),
-                          borderSide: const BorderSide(
-                            color: AppColors.hairlineDivider,
-                            width: 1.0,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(4),
-                          borderSide: const BorderSide(
-                            color: AppColors.deepLuxuryAccent,
-                            width: 1.2,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    const Divider(height: 1, color: AppColors.hairlineDivider),
-                    const SizedBox(height: 24),
+              // Payment Method
+              _buildStepHeader(title: 'Payment Method'),
+              const SizedBox(height: 12),
+              _buildPaymentMethodSection(),
+              const SizedBox(height: 24),
+              const Divider(height: 1, color: AppColors.hairlineDivider),
+              const SizedBox(height: 24),
 
-                    // Section 7: Invoice Summary Breakdown (PRD 2.E)
-                    _buildStepHeader(
-                      stepNumber: '07',
-                      title: 'Order Summary',
-                      icon: Icons.receipt_long_outlined,
+              // Order Notes
+              _buildStepHeader(title: 'Order Notes (Optional)'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _notesController,
+                maxLines: 2,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13.5,
+                  color: AppColors.primaryTypographyInk,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'Drop-off instructions, gate code, or landmark...',
+                  hintStyle: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    color: AppColors.secondaryMutedText,
+                  ),
+                  filled: true,
+                  fillColor: AppColors.secondarySurface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                    borderSide: const BorderSide(
+                      color: AppColors.hairlineDivider,
+                      width: 1.0,
                     ),
-                    const SizedBox(height: 12),
-                    _buildSummaryCard(
-                      cartAsync: cartAsync,
-                      quoteAsync: quoteAsync,
-                      selectedShipping: selectedShipping,
-                      currencyFormat: currencyFormat,
-                      l10n: l10n,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                    borderSide: const BorderSide(
+                      color: AppColors.hairlineDivider,
+                      width: 1.0,
                     ),
-                  ],
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                    borderSide: const BorderSide(
+                      color: AppColors.deepLuxuryAccent,
+                      width: 1.2,
+                    ),
+                  ),
                 ),
               ),
-            ),
+            ];
 
-            // Bottom Place Order Bar (PRD 2.F)
-            _buildBottomPlaceOrderBar(
-              quoteAsync: quoteAsync,
-              currencyFormat: currencyFormat,
-              l10n: l10n,
-            ),
-          ],
+            if (isDesktop) {
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1120),
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(28, 16, 28, 40),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 7,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: leftSections,
+                          ),
+                        ),
+                        const SizedBox(width: 28),
+                        SizedBox(
+                          width: 380,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildStepHeader(title: 'Order Summary'),
+                              const SizedBox(height: 12),
+                              _buildSummaryCard(
+                                cartAsync: cartAsync,
+                                quoteAsync: quoteAsync,
+                                selectedShipping: selectedShipping,
+                                currencyFormat: currencyFormat,
+                                l10n: l10n,
+                              ),
+                              const SizedBox(height: 14),
+                              _buildVoucherCard(quoteAsync),
+                              const SizedBox(height: 20),
+                              SizedBox(
+                                height: 50,
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.deepLuxuryAccent,
+                                    foregroundColor: AppColors.primaryCanvas,
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(AppRadius.xs),
+                                    ),
+                                  ),
+                                  onPressed: _isSubmitting ? null : _placeOrder,
+                                  child: _isSubmitting
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: AppColors.primaryCanvas,
+                                          ),
+                                        )
+                                      : Text(
+                                          l10n?.placeOrder.toUpperCase() ??
+                                              'PLACE ORDER',
+                                          style: GoogleFonts.dmMono(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 1.5,
+                                            color: AppColors.primaryCanvas,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            return Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ...leftSections,
+                        const SizedBox(height: 24),
+                        const Divider(height: 1, color: AppColors.hairlineDivider),
+                        const SizedBox(height: 24),
+                        _buildVoucherCard(quoteAsync),
+                        const SizedBox(height: 24),
+                        _buildStepHeader(title: 'Order Summary'),
+                        const SizedBox(height: 12),
+                        _buildSummaryCard(
+                          cartAsync: cartAsync,
+                          quoteAsync: quoteAsync,
+                          selectedShipping: selectedShipping,
+                          currencyFormat: currencyFormat,
+                          l10n: l10n,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                _buildBottomPlaceOrderBar(
+                  quoteAsync: quoteAsync,
+                  currencyFormat: currencyFormat,
+                  l10n: l10n,
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
   }
 
   Widget _buildStepHeader({
-    required String stepNumber,
     required String title,
-    required IconData icon,
     String? trailingText,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-          decoration: BoxDecoration(
-            color: AppColors.sageSurfaceTint,
-            borderRadius: BorderRadius.circular(3),
-            border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
-          ),
+        Expanded(
           child: Text(
-            stepNumber,
-            style: GoogleFonts.dmMono(
-              fontSize: 9.5,
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.cormorantGaramond(
+              fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: AppColors.deepLuxuryAccent,
-              letterSpacing: 0.5,
+              color: AppColors.primaryTypographyInk,
+              letterSpacing: -0.2,
             ),
           ),
         ),
-        const SizedBox(width: 10),
-        Text(
-          title,
-          style: GoogleFonts.cormorantGaramond(
-            fontSize: 19,
-            fontWeight: FontWeight.w700,
-            color: AppColors.primaryTypographyInk,
-            letterSpacing: -0.2,
-          ),
-        ),
-        const Spacer(),
         if (trailingText != null) ...[
+          const SizedBox(width: 8),
           Text(
             trailingText,
             style: GoogleFonts.dmMono(
-              fontSize: 9.0,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.8,
               color: AppColors.secondaryMutedText,
             ),
           ),
-          const SizedBox(width: 8),
         ],
-        Icon(icon, size: 16, color: AppColors.secondaryMutedText),
       ],
     );
   }
@@ -530,7 +547,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -546,7 +566,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               ),
                             ),
                             child: Text(
-                              'Size: ${item.size}${item.color != null ? ' • ${item.color}' : ''}',
+                              'SIZE: ${item.size}${item.color != null ? ' • ${item.color}' : ''}',
                               style: GoogleFonts.dmMono(
                                 fontSize: 8.5,
                                 color: AppColors.deepLuxuryAccent,
@@ -554,7 +574,6 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
                           Text(
                             'Qty: ${item.quantity}',
                             style: GoogleFonts.dmMono(
@@ -624,54 +643,52 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  hasDiscount ? 'DISCOUNT APPLIED' : 'MEMBER PRIVILEGE STATUS',
+                  hasDiscount ? 'DISCOUNT APPLIED' : 'VOUCHER',
                   style: GoogleFonts.dmMono(
-                    fontSize: 9.0,
+                    fontSize: 9.5,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
+                    letterSpacing: 1.0,
                     color: AppColors.secondaryMutedText,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   hasDiscount
-                      ? 'Exclusive atelier voucher active on this checkout'
-                      : 'Automatic atelier pricing and verified rates applied',
+                      ? 'Discount applied to this checkout'
+                      : 'Standard pricing applied',
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     color: AppColors.primaryTypographyInk,
                   ),
                 ),
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-            decoration: BoxDecoration(
-              color: hasDiscount
-                  ? AppColors.deepLuxuryAccent
-                  : AppColors.sageSurfaceTint,
-              borderRadius: BorderRadius.circular(3),
-              border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
-            ),
-            child: Text(
-              hasDiscount ? 'ACTIVE' : 'STANDARD',
-              style: GoogleFonts.dmMono(
-                fontSize: 8.5,
-                fontWeight: FontWeight.w700,
-                color: hasDiscount
-                    ? AppColors.primaryCanvas
-                    : AppColors.deepLuxuryAccent,
-                letterSpacing: 0.8,
+          if (hasDiscount)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColors.sageSurfaceTint,
+                borderRadius: BorderRadius.circular(AppRadius.xs),
+                border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
+              ),
+              child: Text(
+                'APPLIED',
+                style: GoogleFonts.dmMono(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.deepLuxuryAccent,
+                  letterSpacing: 0.8,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
   }
 
   Widget _buildPaymentMethodSection() {
+    final selectedChannel = ref.watch(selectedPaymentChannelProvider);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -694,41 +711,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          'Xendit Payment Gateway',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryTypographyInk,
-                          ),
+                      Text(
+                        'Xendit Hosted Checkout',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primaryTypographyInk,
                         ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.sageSurfaceTint,
-                            borderRadius: BorderRadius.circular(3),
-                            border: Border.all(
-                              color: AppColors.hairlineDivider,
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Text(
-                            'INSTANT',
-                            style: GoogleFonts.dmMono(
-                              fontSize: 8.5,
-                              color: AppColors.deepLuxuryAccent,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
                     const SizedBox(height: 3),
                     Text(
                       'Virtual Account, QRIS, E-Wallet & Credit Card',
@@ -747,12 +737,32 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: AppColors.hairlineDivider),
+          const SizedBox(height: 12),
+          Text(
+            'PREFERRED HOSTED CHANNEL',
+            style: GoogleFonts.dmMono(
+              fontSize: 9.0,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+              color: AppColors.secondaryMutedText,
+            ),
+          ),
+          const SizedBox(height: 8),
+          PaymentChannelSelector(
+            selected: selectedChannel,
+            onSelected: (channel) {
+              ref.read(selectedPaymentChannelProvider.notifier).state = channel;
+            },
+            compact: true,
+          ),
           const SizedBox(height: 12),
           const Divider(height: 1, color: AppColors.hairlineDivider),
           const SizedBox(height: 10),
           Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.shield_outlined,
                 size: 14,
                 color: AppColors.secondaryMutedText,
@@ -760,7 +770,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '256-Bit SSL Encrypted & Official Bank Certified Integration',
+                  '256-Bit SSL Encrypted • Payment details entered on Xendit hosted checkout',
                   style: GoogleFonts.dmMono(
                     fontSize: 8.5,
                     color: AppColors.secondaryMutedText,
@@ -827,43 +837,47 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Text(
-                    address.recipientName,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryTypographyInk,
-                    ),
-                  ),
-                  if (address.isDefault) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.sageSurfaceTint,
-                        borderRadius: BorderRadius.circular(3),
-                        border: Border.all(
-                          color: AppColors.hairlineDivider,
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Text(
-                        'DEFAULT',
-                        style: GoogleFonts.dmMono(
-                          fontSize: 8.5,
-                          color: AppColors.deepLuxuryAccent,
-                          fontWeight: FontWeight.w700,
-                        ),
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      address.recipientName,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryTypographyInk,
                       ),
                     ),
+                    if (address.isDefault)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.sageSurfaceTint,
+                          borderRadius: BorderRadius.circular(3),
+                          border: Border.all(
+                            color: AppColors.hairlineDivider,
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Text(
+                          'DEFAULT',
+                          style: GoogleFonts.dmMono(
+                            fontSize: 8.5,
+                            color: AppColors.deepLuxuryAccent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
                   ],
-                ],
+                ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => _showAddressSelectionModal(allAddresses),
                 child: Text(
@@ -903,6 +917,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   void _showAddressSelectionModal(List<UserAddressModel> addresses) {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
+      showDragHandle: false,
       backgroundColor: AppColors.primaryCanvas,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -1024,15 +1040,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'INVOICE BREAKDOWN // ISSUE 01',
-                style: GoogleFonts.dmMono(
-                  fontSize: 8.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
-                  color: AppColors.secondaryMutedText,
+              Expanded(
+                child: Text(
+                  'PRICE BREAKDOWN',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.dmMono(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                    color: AppColors.secondaryMutedText,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 'ESTIMATED',
                 style: GoogleFonts.dmMono(
@@ -1052,27 +1073,38 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                l10n?.subtotal ?? 'Subtotal',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13.5,
-                  color: AppColors.secondaryMutedText,
-                ),
-              ),
-              cartAsync.maybeWhen(
-                data: (cart) => Text(
-                  currencyFormat.format(cart.subtotalDouble),
-                  style: GoogleFonts.dmMono(
+              Expanded(
+                child: Text(
+                  l10n?.subtotal ?? 'Subtotal',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primaryTypographyInk,
+                    color: AppColors.secondaryMutedText,
                   ),
                 ),
-                orElse: () => Text(
-                  '-',
-                  style: GoogleFonts.dmMono(
-                    fontSize: 13.5,
-                    color: AppColors.primaryTypographyInk,
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: cartAsync.maybeWhen(
+                    data: (cart) => Text(
+                      currencyFormat.format(cart.subtotalDouble),
+                      style: GoogleFonts.dmMono(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryTypographyInk,
+                      ),
+                    ),
+                    orElse: () => Text(
+                      '-',
+                      style: GoogleFonts.dmMono(
+                        fontSize: 13.5,
+                        color: AppColors.primaryTypographyInk,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1084,21 +1116,32 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                l10n?.shippingFee ?? 'Shipping Fee',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13.5,
-                  color: AppColors.secondaryMutedText,
+              Expanded(
+                child: Text(
+                  l10n?.shippingFee ?? 'Shipping Fee',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    color: AppColors.secondaryMutedText,
+                  ),
                 ),
               ),
-              Text(
-                selectedShipping != null
-                    ? currencyFormat.format(selectedShipping.cost)
-                    : '-',
-                style: GoogleFonts.dmMono(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryTypographyInk,
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    selectedShipping != null
+                        ? currencyFormat.format(selectedShipping.cost)
+                        : '-',
+                    style: GoogleFonts.dmMono(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primaryTypographyInk,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -1146,30 +1189,41 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                l10n?.estimatedTotal ?? 'Total Amount',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryTypographyInk,
-                ),
-              ),
-              quoteAsync.maybeWhen(
-                data: (quote) => Text(
-                  quote != null
-                      ? currencyFormat.format(quote.totalAmountDouble)
-                      : '-',
-                  style: GoogleFonts.dmMono(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.deepLuxuryAccent,
+              Expanded(
+                child: Text(
+                  l10n?.estimatedTotal ?? 'Total Amount',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryTypographyInk,
                   ),
                 ),
-                orElse: () => Text(
-                  '-',
-                  style: GoogleFonts.dmMono(
-                    fontSize: 18,
-                    color: AppColors.deepLuxuryAccent,
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: quoteAsync.maybeWhen(
+                    data: (quote) => Text(
+                      quote != null
+                          ? currencyFormat.format(quote.totalAmountDouble)
+                          : '-',
+                      style: GoogleFonts.dmMono(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.deepLuxuryAccent,
+                      ),
+                    ),
+                    orElse: () => Text(
+                      '-',
+                      style: GoogleFonts.dmMono(
+                        fontSize: 18,
+                        color: AppColors.deepLuxuryAccent,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1280,44 +1334,17 @@ class _CourierOptionTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          '${option.courierCode} - ${option.serviceName}',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primaryTypographyInk,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryCanvas,
-                            borderRadius: BorderRadius.circular(3),
-                            border: Border.all(
-                              color: AppColors.hairlineDivider,
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Text(
-                            option.etd,
-                            style: GoogleFonts.dmMono(
-                              fontSize: 9.0,
-                              color: AppColors.deepLuxuryAccent,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
                     Text(
-                      option.description,
+                      '${option.courierCode} - ${option.serviceName}',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryTypographyInk,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${option.etd} • ${option.description}',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.5,
                         color: AppColors.secondaryMutedText,

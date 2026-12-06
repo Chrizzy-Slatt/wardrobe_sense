@@ -1,6 +1,6 @@
 import { jest } from '@jest/globals';
 import { CartService } from './cart.service.js';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 
 describe('CartService', () => {
   let service: CartService;

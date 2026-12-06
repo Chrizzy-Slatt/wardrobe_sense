@@ -123,8 +123,19 @@ final checkoutQuoteProvider =
   );
 });
 
-final ordersListProvider = FutureProvider<List<OrderModel>>((ref) async {
-  final repo = ref.watch(checkoutRepositoryProvider);
-  return repo.getOrders();
-});
+final ordersListProvider = FutureProvider.autoDispose<List<OrderModel>>(
+  (ref) async {
+    final repo = ref.watch(checkoutRepositoryProvider);
+    return repo.getOrders();
+  },
+  retry: (_, _) => null,
+);
+
+final orderDetailProvider = FutureProvider.autoDispose.family<OrderModel, String>(
+  (ref, orderId) async {
+    final repo = ref.watch(checkoutRepositoryProvider);
+    return repo.getOrderById(orderId);
+  },
+  retry: (_, _) => null,
+);
 

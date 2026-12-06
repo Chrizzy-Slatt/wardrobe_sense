@@ -228,7 +228,7 @@ export class WardrobeService {
           : new Prisma.Decimal(input.purchasePrice);
     }
 
-    if ('currency' in input) {
+    if (input.currency !== undefined) {
       data.currency = input.currency?.trim().toUpperCase();
     }
 

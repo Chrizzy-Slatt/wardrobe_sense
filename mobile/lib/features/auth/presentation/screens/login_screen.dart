@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -123,36 +121,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           }
 
           // Mobile Viewport: Magazine Editorial Spread
-          final heroHeight = math.max(
-            300.0,
-            constraints.maxHeight * 0.44,
-          );
+          final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
-          return Stack(
-            children: [
-              const Positioned.fill(child: GrainOverlay()),
-              SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      height: heroHeight,
-                      child: _buildEditorialHero(isWide: false),
-                    ),
-                    Container(
-                      color: AppColors.primaryCanvas,
-                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 36),
-                      child: _buildAuthenticationForm(
-                        authState: authState,
-                        isLoading: isLoading,
-                        isWide: false,
-                      ),
-                    ),
-                  ],
+          return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.only(bottom: keyboardInset),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildEditorialHero(isWide: false),
+                Container(
+                  color: AppColors.primaryCanvas,
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 36),
+                  child: _buildAuthenticationForm(
+                    authState: authState,
+                    isLoading: isLoading,
+                    isWide: false,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
@@ -165,7 +153,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Container(
       color: AppColors.sageSurfaceTint, // #E6ECE8 Soft Sage block
       child: Stack(
-        fit: StackFit.expand,
+        fit: isWide ? StackFit.expand : StackFit.loose,
         children: [
           // Background subtle botanical border
           Positioned(
@@ -197,12 +185,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       children: [
                         // Masthead Label
                         Text(
-                          'WARDROBE SENSE // ISSUE 01',
+                          'WARDROBE SENSE',
                           style: GoogleFonts.dmMono(
-                            fontSize: 10,
-                            letterSpacing: 1.6,
+                            fontSize: 10.5,
+                            letterSpacing: 1.8,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.secondaryMutedText,
+                            color: AppColors.sageInk,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -253,8 +241,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: Container(
-                        height: isWide ? 360 : 230,
-                        width: isWide ? 220 : 145,
+                        height: isWide ? 360 : 185,
+                        width: isWide ? 220 : 120,
                         decoration: BoxDecoration(
                           color: AppColors.secondarySurface,
                           // Tall editorial arch: rounded top, sharp bottom
@@ -266,13 +254,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             color: AppColors.hairlineDivider,
                             width: 1.0,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.deepLuxuryAccent.withValues(alpha: 0.06),
-                              blurRadius: 16,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: Stack(
@@ -285,7 +266,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 color: AppColors.secondarySurface,
                                 child: const Center(
                                   child: Icon(
-                                    Icons.auto_awesome,
+                                    Icons.checkroom_outlined,
                                     color: AppColors.secondaryMutedText,
                                     size: 28,
                                   ),
@@ -330,18 +311,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Overline for section
-          Text(
-            'ACCOUNT VERIFICATION',
-            style: GoogleFonts.dmMono(
-              fontSize: 10,
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w600,
-              color: AppColors.secondaryMutedText,
-            ),
-          ),
-          const SizedBox(height: 8),
-
           // Welcome Back Header
           Text(
             context.l10n.welcomeBack,
@@ -441,9 +410,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   controller: _passwordController,
                   obscureText: _obscurePassword,
                   textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _submit(),
                   autofillHints: const [AutofillHints.password],
                   prefixIcon: Icons.lock_outline,
                   suffixIcon: IconButton(
+                    tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_outlined
@@ -474,15 +445,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: TextButton(
                     onPressed: () => context.push('/auth/forgot-password'),
                     style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                      minimumSize: const Size(44, 44),
                     ),
                     child: Text(
                       context.l10n.forgotPassword,
                       style: GoogleFonts.dmMono(
-                        fontSize: 10.5,
-                        letterSpacing: 0.8,
+                        fontSize: 11.5,
+                        letterSpacing: 0.6,
                         fontWeight: FontWeight.w600,
                         color: AppColors.deepLuxuryAccent,
                       ),
@@ -515,12 +485,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     color: AppColors.secondaryMutedText,
                   ),
                 ),
-                Pressable(
-                  onTap: () => context.push('/auth/register'),
+                TextButton(
+                  onPressed: () => context.push('/auth/register'),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(44, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                  ),
                   child: Text(
                     context.l10n.createOne,
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                       color: AppColors.deepLuxuryAccent,
                     ),

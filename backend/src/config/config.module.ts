@@ -24,9 +24,38 @@ function validateEnvironment(
         throw new Error('PORT must be a valid TCP port.');
     }
 
+    const rawProvider = config['PAYMENT_PROVIDER'];
+    const paymentProvider =
+        typeof rawProvider === 'string' && rawProvider.trim().length > 0
+            ? rawProvider.trim().toUpperCase()
+            : 'MOCK';
+    if (paymentProvider !== 'MOCK' && paymentProvider !== 'XENDIT') {
+        throw new Error('PAYMENT_PROVIDER must be either MOCK or XENDIT.');
+    }
+
+    const rawXenditMode = config['XENDIT_MODE'];
+    const xenditMode =
+        typeof rawXenditMode === 'string' && rawXenditMode.trim().length > 0
+            ? rawXenditMode.trim().toLowerCase()
+            : 'test';
+    if (xenditMode !== 'test') {
+        throw new Error('XENDIT_MODE must remain "test" for Test Mode exclusivity.');
+    }
+
+    const xenditSecret = typeof config['XENDIT_SECRET_KEY'] === 'string'
+        ? config['XENDIT_SECRET_KEY'].trim()
+        : '';
+    if (xenditSecret.length > 0 && !xenditSecret.startsWith('xnd_development_')) {
+        throw new Error(
+            'XENDIT_SECRET_KEY must be a Xendit Test Mode key (starting with xnd_development_). Live keys are blocked.',
+        );
+    }
+
     return {
         ...config,
         PORT: port,
+        PAYMENT_PROVIDER: paymentProvider,
+        XENDIT_MODE: xenditMode,
     };
 }
 

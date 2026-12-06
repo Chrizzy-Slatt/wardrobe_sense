@@ -119,7 +119,7 @@ RULES:
           role: h.role === 'assistant' ? 'model' : h.role,
           parts: [{ text: h.text }],
         }))
-        .filter((h, idx, arr) => {
+        .filter((h, idx) => {
           // If first message in history is model, drop it
           if (idx === 0 && h.role === 'model') return false;
           return true;

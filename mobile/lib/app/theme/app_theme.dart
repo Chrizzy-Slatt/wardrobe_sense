@@ -53,7 +53,8 @@ abstract final class AppTheme {
       textTheme: textTheme,
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
-      hoverColor: Colors.transparent,
+      hoverColor: AppColors.sageSurfaceTint.withValues(alpha: 0.55),
+      focusColor: AppColors.deepLuxuryAccent.withValues(alpha: 0.14),
       dividerColor: AppColors.hairlineDivider,
       dividerTheme: const DividerThemeData(
         color: AppColors.hairlineDivider,
@@ -98,10 +99,10 @@ abstract final class AppTheme {
         backgroundColor: AppColors.primaryCanvas,
         surfaceTintColor: Colors.transparent,
         modalBackgroundColor: AppColors.primaryCanvas,
-        showDragHandle: true,
+        showDragHandle: false,
         dragHandleColor: AppColors.hairlineStrong,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -241,7 +242,10 @@ abstract final class AppTheme {
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(foregroundColor: AppColors.primaryTypographyInk),
+        style: IconButton.styleFrom(
+          foregroundColor: AppColors.primaryTypographyInk,
+          minimumSize: const Size(44, 44),
+        ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.secondarySurface, // #F2EFE9
@@ -295,12 +299,12 @@ abstract final class AppTheme {
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
           color: AppColors.deepLuxuryAccent,
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(AppRadius.xs),
         ),
         textStyle: GoogleFonts.dmMono(
           color: AppColors.primaryCanvas,
-          fontSize: 10,
-          letterSpacing: 0.8,
+          fontSize: 11,
+          letterSpacing: 0.6,
         ),
       ),
       textSelectionTheme: const TextSelectionThemeData(
@@ -314,11 +318,11 @@ abstract final class AppTheme {
   static ThemeData get dark {
     // For consistency with Luxury Editorial styling while preserving dark support
     const colorScheme = ColorScheme.dark(
-      primary: AppColors.primaryBrandAccent,
+      primary: AppColors.sageSurfaceTint,
       onPrimary: AppColors.darkCanvas,
-      secondary: AppColors.sageSurfaceTint,
+      secondary: AppColors.primaryBrandAccent,
       onSecondary: AppColors.darkCanvas,
-      tertiary: AppColors.primaryBrandAccent,
+      tertiary: AppColors.sageSurfaceTint,
       onTertiary: AppColors.darkCanvas,
       surface: AppColors.darkCanvas,
       onSurface: AppColors.primaryInkDark,

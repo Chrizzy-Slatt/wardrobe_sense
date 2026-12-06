@@ -157,6 +157,13 @@ export class CheckoutService {
       const orderItemsData = [];
 
       for (const item of cart.items) {
+        const queryRawFn = (tx as unknown as { $queryRaw?: unknown }).$queryRaw;
+        if (typeof queryRawFn === 'function') {
+          await tx.$queryRaw`
+            SELECT id FROM "ProductVariant" WHERE id = ${item.variantId}::uuid FOR UPDATE
+          `;
+        }
+
         // Refresh locked variant state
         const variant = await tx.productVariant.findUnique({
           where: { id: item.variantId },
@@ -249,6 +256,7 @@ export class CheckoutService {
           shippingProvider: dto.courierCode.toUpperCase(),
           shippingService: dto.serviceCode.toUpperCase(),
           notes: dto.notes ?? null,
+          paymentExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
           items: {
             create: orderItemsData,
           },

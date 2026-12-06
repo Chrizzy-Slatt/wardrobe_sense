@@ -38,6 +38,38 @@ Map<String, dynamic> _$OrderItemModelToJson(_OrderItemModel instance) =>
       'imageUrl': instance.imageUrl,
     };
 
+_OrderPaymentSummaryModel _$OrderPaymentSummaryModelFromJson(
+  Map<String, dynamic> json,
+) => _OrderPaymentSummaryModel(
+  id: json['id'] as String,
+  referenceId: json['referenceId'] as String,
+  provider: json['provider'] as String,
+  status: json['status'] as String,
+  attemptNumber: (json['attemptNumber'] as num?)?.toInt(),
+  hostedUrl: json['hostedUrl'] as String?,
+  expiresAt: json['expiresAt'] == null
+      ? null
+      : DateTime.parse(json['expiresAt'] as String),
+  paidAt: json['paidAt'] == null
+      ? null
+      : DateTime.parse(json['paidAt'] as String),
+  failureReason: json['failureReason'] as String?,
+);
+
+Map<String, dynamic> _$OrderPaymentSummaryModelToJson(
+  _OrderPaymentSummaryModel instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'referenceId': instance.referenceId,
+  'provider': instance.provider,
+  'status': instance.status,
+  'attemptNumber': instance.attemptNumber,
+  'hostedUrl': instance.hostedUrl,
+  'expiresAt': instance.expiresAt?.toIso8601String(),
+  'paidAt': instance.paidAt?.toIso8601String(),
+  'failureReason': instance.failureReason,
+};
+
 _OrderModel _$OrderModelFromJson(Map<String, dynamic> json) => _OrderModel(
   id: json['id'] as String,
   orderNumber: json['orderNumber'] as String,
@@ -59,9 +91,26 @@ _OrderModel _$OrderModelFromJson(Map<String, dynamic> json) => _OrderModel(
   itemsCount: (json['itemsCount'] as num?)?.toInt(),
   firstItemName: json['firstItemName'] as String?,
   firstItemImage: json['firstItemImage'] as String?,
+  paymentExpiresAt: json['paymentExpiresAt'] == null
+      ? null
+      : DateTime.parse(json['paymentExpiresAt'] as String),
+  paidAt: json['paidAt'] == null
+      ? null
+      : DateTime.parse(json['paidAt'] as String),
+  cancelledAt: json['cancelledAt'] == null
+      ? null
+      : DateTime.parse(json['cancelledAt'] as String),
+  latestPayment: json['latestPayment'] == null
+      ? null
+      : OrderPaymentSummaryModel.fromJson(
+          json['latestPayment'] as Map<String, dynamic>,
+        ),
   createdAt: json['createdAt'] == null
       ? null
       : DateTime.parse(json['createdAt'] as String),
+  updatedAt: json['updatedAt'] == null
+      ? null
+      : DateTime.parse(json['updatedAt'] as String),
 );
 
 Map<String, dynamic> _$OrderModelToJson(_OrderModel instance) =>
@@ -82,5 +131,10 @@ Map<String, dynamic> _$OrderModelToJson(_OrderModel instance) =>
       'itemsCount': instance.itemsCount,
       'firstItemName': instance.firstItemName,
       'firstItemImage': instance.firstItemImage,
+      'paymentExpiresAt': instance.paymentExpiresAt?.toIso8601String(),
+      'paidAt': instance.paidAt?.toIso8601String(),
+      'cancelledAt': instance.cancelledAt?.toIso8601String(),
+      'latestPayment': instance.latestPayment,
       'createdAt': instance.createdAt?.toIso8601String(),
+      'updatedAt': instance.updatedAt?.toIso8601String(),
     };

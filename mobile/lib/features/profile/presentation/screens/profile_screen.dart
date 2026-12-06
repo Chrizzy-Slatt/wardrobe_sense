@@ -32,235 +32,259 @@ class ProfileScreen extends ConsumerWidget {
     final activeLocale = ref.watch(localeControllerProvider);
     final activeLanguage = AppLanguage.fromLocale(activeLocale);
 
+    Widget editorialGroup({required List<Widget> children}) {
+      return Material(
+        color: AppColors.secondarySurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          side: const BorderSide(color: AppColors.hairlineDivider),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: children,
+        ),
+      );
+    }
+
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
+      backgroundColor: AppColors.primaryCanvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.primaryCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: Text(
           l10n?.navProfile ?? 'Profile',
           style: AppType.display(
             28,
-            color: AppColors.charcoal,
+            color: AppColors.primaryTypographyInk,
           ),
         ),
         centerTitle: false,
       ),
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // User Identity Header Card (Editorial Dossier)
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.pureWhite,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.hairline),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.charcoal.withValues(alpha: 0.04),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 840),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // User Identity Header
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.secondarySurface,
+                      borderRadius: BorderRadius.circular(AppRadius.xs),
+                      border: Border.all(color: AppColors.hairlineDivider),
                     ),
-                  ],
-                ),
-                padding: const EdgeInsets.all(20),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: AppColors.paperRaised,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.hairlineStrong,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Center(
-                        child: Text(
-                          displayName.isNotEmpty
-                              ? displayName[0].toUpperCase()
-                              : 'W',
-                          style: AppType.display(
-                            30,
-                            color: AppColors.charcoal,
+                    padding: const EdgeInsets.all(20),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 58,
+                          height: 58,
+                          decoration: BoxDecoration(
+                            color: AppColors.sageSurfaceTint,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.hairlineDivider,
+                              width: 1.0,
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              displayName.isNotEmpty
+                                  ? displayName[0].toUpperCase()
+                                  : 'W',
+                              style: AppType.display(
+                                28,
+                                color: AppColors.deepLuxuryAccent,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Flexible(
-                                child: Text(
-                                  displayName,
-                                  style: AppType.body(
-                                    17,
-                                    weight: FontWeight.w700,
-                                    color: AppColors.charcoal,
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      displayName,
+                                      style: AppType.body(
+                                        17,
+                                        weight: FontWeight.w700,
+                                        color: AppColors.primaryTypographyInk,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primaryCanvas,
+                                      borderRadius: BorderRadius.circular(AppRadius.xs),
+                                      border: Border.all(color: AppColors.hairlineDivider),
+                                    ),
+                                    child: Text(
+                                      role,
+                                      style: AppType.label(
+                                        size: 9.5,
+                                        weight: FontWeight.w700,
+                                        color: AppColors.sageInk,
+                                        tracking: 1.0,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
+                              const SizedBox(height: 4),
+                              Text(
+                                email,
+                                style: AppType.body(
+                                  13,
+                                  color: AppColors.secondaryMutedText,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.paperRaised,
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: AppColors.hairline),
-                                ),
-                                child: Text(
-                                  role,
-                                  style: AppType.label(
-                                    size: 9,
-                                    weight: FontWeight.w700,
-                                    color: AppColors.olive,
-                                    tracking: 1.2,
-                                  ),
-                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            email,
-                            style: AppType.body(
-                              13,
-                              color: AppColors.muted,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 28),
-
-              // Section: Account Management
-              _buildSectionTitle(l10n?.accountAndIdentity ?? 'ACCOUNT & IDENTITY'),
-              const SizedBox(height: 10),
-              _buildSettingsCard(
-                children: [
-                  _buildListTile(
-                    context,
-                    icon: Icons.language_outlined,
-                    title: l10n?.languageSettingTitle ?? 'Language / Bahasa',
-                    subtitle: '${activeLanguage.nativeName} (${activeLanguage.name})',
-                    trailing: const LanguageSelectorButton(compact: true),
-                    onTap: () => LanguageSelectionSheet.show(context),
-                  ),
-                  _buildDivider(),
-                  _buildListTile(
-                    context,
-                    icon: Icons.edit_outlined,
-                    title: l10n?.editProfileTitle ?? 'Edit Profile',
-                    subtitle: l10n?.editProfileSubtitle ?? 'Update your display name and personal details',
-                    onTap: () => context.push('/profile/edit'),
-                  ),
-                  _buildDivider(),
-                  _buildListTile(
-                    context,
-                    icon: Icons.style_outlined,
-                    title: l10n?.stylePreferencesTitle ?? 'Style Preferences',
-                    subtitle: l10n?.stylePreferencesSubtitle ?? 'Re-tune your aesthetic, colors, and contexts',
-                    onTap: () => context.push('/onboarding'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Section: Wardrobe Shortcuts
-              _buildSectionTitle(l10n?.wardrobeIntelligenceTitle ?? 'WARDROBE INTELLIGENCE'),
-              const SizedBox(height: 10),
-              _buildSettingsCard(
-                children: [
-                  _buildListTile(
-                    context,
-                    icon: Icons.checkroom_outlined,
-                    title: l10n?.digitalWardrobeTitle ?? 'Digital Wardrobe',
-                    subtitle: l10n?.digitalWardrobeSubtitle ?? 'View, filter, and manage your digitized pieces',
-                    onTap: () => context.go('/wardrobe'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Section: Environment & System
-              _buildSectionTitle(l10n?.systemAndEnvironmentTitle ?? 'SYSTEM & ENVIRONMENT'),
-              const SizedBox(height: 10),
-              _buildSettingsCard(
-                children: [
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-                    leading: const Icon(Icons.cloud_outlined, color: AppColors.charcoal, size: 22),
-                    title: Text(
-                      l10n?.environmentLabel ?? 'Environment',
-                      style: AppType.body(14, weight: FontWeight.w600, color: AppColors.charcoal),
-                    ),
-                    trailing: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: AppColors.paperRaised,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.hairline),
-                      ),
-                      child: Text(
-                        appConfig.environment.name.toUpperCase(),
-                        style: AppType.label(
-                          size: 10,
-                          weight: FontWeight.w700,
-                          color: AppColors.charcoal,
-                          tracking: 1.2,
-                        ),
-                      ),
-                    ),
-                  ),
-                  _buildDivider(),
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-                    leading: const Icon(Icons.api_outlined, color: AppColors.olive, size: 22),
-                    title: Row(
-                      children: [
-                        Text(
-                          l10n?.apiBaseUrlLabel ?? 'API Base URL',
-                          style: AppType.body(14, weight: FontWeight.w600, color: AppColors.charcoal),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppColors.paperRaised,
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: AppColors.hairline),
-                          ),
-                          child: Text(
-                            'CHANGE',
-                            style: AppType.label(
-                              size: 8.5,
-                              weight: FontWeight.w800,
-                              color: AppColors.olive,
-                              tracking: 0.8,
-                            ),
                           ),
                         ),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Section: Account Management
+                  _buildSectionTitle(l10n?.accountAndIdentity ?? 'ACCOUNT & IDENTITY'),
+                  const SizedBox(height: 10),
+                  editorialGroup(
+                    children: [
+                      _buildListTile(
+                        context,
+                        icon: Icons.language_outlined,
+                        title: l10n?.languageSettingTitle ?? 'Language / Bahasa',
+                        subtitle: '${activeLanguage.nativeName} (${activeLanguage.name})',
+                        trailing: const LanguageSelectorButton(compact: true),
+                        onTap: () => LanguageSelectionSheet.show(context),
+                      ),
+                      _buildDivider(),
+                      _buildListTile(
+                        context,
+                        icon: Icons.edit_outlined,
+                        title: l10n?.editProfileTitle ?? 'Edit Profile',
+                        subtitle: l10n?.editProfileSubtitle ?? 'Update your display name and personal details',
+                        onTap: () => context.push('/profile/edit'),
+                      ),
+                      _buildDivider(),
+                      _buildListTile(
+                        context,
+                        icon: Icons.style_outlined,
+                        title: l10n?.stylePreferencesTitle ?? 'Style Preferences',
+                        subtitle: l10n?.stylePreferencesSubtitle ?? 'Re-tune your aesthetic, colors, and contexts',
+                        onTap: () => context.push('/onboarding'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+
+                  // Section: Orders & Transactions
+                  _buildSectionTitle('ORDERS & PURCHASES'),
+                  const SizedBox(height: 10),
+                  editorialGroup(
+                    children: [
+                      _buildListTile(
+                        context,
+                        icon: Icons.receipt_long_outlined,
+                        title: 'My Orders & Payments',
+                        subtitle: 'Track orders, pending payments & receipts',
+                        onTap: () => context.push('/orders'),
+                      ),
+                      _buildDivider(),
+                      _buildListTile(
+                        context,
+                        icon: Icons.checkroom_outlined,
+                        title: l10n?.digitalWardrobeTitle ?? 'Digital Wardrobe',
+                        subtitle: l10n?.digitalWardrobeSubtitle ?? 'View, filter, and manage your digitized pieces',
+                        onTap: () => context.go('/wardrobe'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 28),
+                  const Divider(height: 1, color: AppColors.hairlineDivider),
+                  const SizedBox(height: 20),
+
+                  // Section: Developer & System
+                  _buildSectionTitle('${l10n?.systemAndEnvironmentTitle ?? 'SYSTEM & ENVIRONMENT'} • DEVELOPER'),
+                  const SizedBox(height: 10),
+                  editorialGroup(
+                    children: [
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                        leading: const Icon(Icons.cloud_outlined, color: AppColors.deepLuxuryAccent, size: 22),
+                        title: Text(
+                          l10n?.environmentLabel ?? 'Environment',
+                          style: AppType.body(14, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
+                        ),
+                        trailing: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryCanvas,
+                            borderRadius: BorderRadius.circular(AppRadius.xs),
+                            border: Border.all(color: AppColors.hairlineDivider),
+                          ),
+                          child: Text(
+                            appConfig.environment.name.toUpperCase(),
+                            style: AppType.label(
+                              size: 10,
+                              weight: FontWeight.w700,
+                              color: AppColors.deepLuxuryAccent,
+                              tracking: 1.0,
+                            ),
+                          ),
+                        ),
+                      ),
+                      _buildDivider(),
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                        leading: const Icon(Icons.api_outlined, color: AppColors.sageInk, size: 22),
+                        title: Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              l10n?.apiBaseUrlLabel ?? 'API Base URL',
+                              style: AppType.body(14, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryCanvas,
+                                borderRadius: BorderRadius.circular(AppRadius.xs),
+                                border: Border.all(color: AppColors.hairlineDivider),
+                              ),
+                              child: Text(
+                                'CHANGE',
+                                style: AppType.label(
+                                  size: 8.5,
+                                  weight: FontWeight.w700,
+                                  color: AppColors.sageInk,
+                                  tracking: 0.8,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                     subtitle: ValueListenableBuilder<String?>(
                       valueListenable: AppConfig.runtimeBaseUrlNotifier,
                       builder: (context, runtimeUrl, _) {
@@ -281,6 +305,14 @@ class ProfileScreen extends ConsumerWidget {
                       color: AppColors.muted,
                     ),
                     onTap: () => DevHostSelectionSheet.show(context),
+                  ),
+                  _buildDivider(),
+                  _buildListTile(
+                    context,
+                    icon: Icons.dataset_outlined,
+                    title: 'JSON Catalog Archive (Dev)',
+                    subtitle: 'Inspect offline sample catalog payload',
+                    onTap: () => context.push('/shop/json-catalog'),
                   ),
                 ],
               ),
@@ -303,16 +335,11 @@ class ProfileScreen extends ConsumerWidget {
                 },
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColors.pureWhite,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.terracotta.withValues(alpha: 0.35)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.charcoal.withValues(alpha: 0.03),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    color: AppColors.secondarySurface,
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                    border: Border.all(
+                      color: AppColors.danger.withValues(alpha: 0.4),
+                    ),
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Row(
@@ -321,7 +348,7 @@ class ProfileScreen extends ConsumerWidget {
                       const Icon(
                         Icons.logout,
                         size: 18,
-                        color: AppColors.terracotta,
+                        color: AppColors.danger,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -329,7 +356,7 @@ class ProfileScreen extends ConsumerWidget {
                         style: AppType.body(
                           14,
                           weight: FontWeight.w700,
-                          color: AppColors.terracotta,
+                          color: AppColors.danger,
                         ),
                       ),
                     ],
@@ -342,41 +369,23 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
         ),
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildSectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4),
+      padding: const EdgeInsets.only(left: 2),
       child: Text(
         title,
         style: AppType.label(
           size: 10,
           weight: FontWeight.w700,
-          tracking: 2.0,
-          color: AppColors.muted,
+          tracking: 1.6,
+          color: AppColors.secondaryMutedText,
         ),
-      ),
-    );
-  }
-
-  Widget _buildSettingsCard({required List<Widget> children}) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.pureWhite,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.hairline),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.charcoal.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        children: children,
       ),
     );
   }
@@ -391,27 +400,27 @@ class ProfileScreen extends ConsumerWidget {
   }) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-      leading: Icon(icon, color: AppColors.charcoal, size: 22),
+      leading: Icon(icon, color: AppColors.deepLuxuryAccent, size: 22),
       title: Text(
         title,
         style: AppType.body(
           14,
           weight: FontWeight.w600,
-          color: AppColors.charcoal,
+          color: AppColors.primaryTypographyInk,
         ),
       ),
       subtitle: Text(
         subtitle,
         style: AppType.body(
           12,
-          color: AppColors.muted,
+          color: AppColors.secondaryMutedText,
         ),
       ),
       trailing: trailing ??
           const Icon(
             Icons.chevron_right,
             size: 20,
-            color: AppColors.muted,
+            color: AppColors.secondaryMutedText,
           ),
       onTap: onTap,
     );
@@ -421,7 +430,7 @@ class ProfileScreen extends ConsumerWidget {
     return const Divider(
       height: 1,
       thickness: 1,
-      color: AppColors.hairline,
+      color: AppColors.hairlineDivider,
       indent: 18,
       endIndent: 18,
     );

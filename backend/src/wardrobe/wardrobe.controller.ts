@@ -4,7 +4,6 @@ import {
   Controller,
   Delete,
   Get,
-  Headers,
   HttpCode,
   HttpStatus,
   Param,
@@ -15,8 +14,6 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-
-import type { FastifyRequest } from 'fastify';
 
 import { AccessTokenGuard } from '../auth/security/access-token.guard.js';
 import type { AuthenticatedRequest } from '../auth/security/access-token.guard.js';

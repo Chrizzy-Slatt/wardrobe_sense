@@ -249,6 +249,11 @@ describe('WardrobeService', () => {
         isFavorite: true,
         brand: null,
       },
+      include: {
+        images: {
+          orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+        },
+      },
     });
 
     expect(result).toEqual(
@@ -412,6 +417,11 @@ describe('WardrobeService', () => {
           increment: 1,
         },
         lastWornAt: wornAt,
+      },
+      include: {
+        images: {
+          orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+        },
       },
     });
 

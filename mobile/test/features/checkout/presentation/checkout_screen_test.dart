@@ -127,6 +127,8 @@ void main() {
       expect(find.text('Febriyan'), findsOneWidget);
       expect(find.text('DEFAULT'), findsOneWidget);
       expect(find.text('PLACE ORDER'), findsOneWidget);
+      expect(find.text('ALL PAYMENT METHODS'), findsOneWidget);
+      expect(find.text('QRIS'), findsOneWidget);
     });
   });
 }

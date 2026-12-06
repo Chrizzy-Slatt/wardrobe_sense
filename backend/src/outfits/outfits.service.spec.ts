@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 
 import type { PrismaService } from '../database/prisma.service.js';
 import type { StorageService } from '../storage/storage.service.js';

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -96,34 +94,24 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           }
 
           // Mobile Viewport: Magazine Editorial Spread
-          final heroHeight = math.max(
-            300.0,
-            constraints.maxHeight * 0.44,
-          );
+          final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
 
-          return Stack(
-            children: [
-              const Positioned.fill(child: GrainOverlay()),
-              SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      height: heroHeight,
-                      child: _buildEditorialHero(isWide: false),
-                    ),
-                    Container(
-                      color: AppColors.primaryCanvas,
-                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 36),
-                      child: _submitted
-                          ? _buildSuccess(isWide: false)
-                          : _buildForm(isWide: false),
-                    ),
-                  ],
+          return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.only(bottom: keyboardInset),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildEditorialHero(isWide: false),
+                Container(
+                  color: AppColors.primaryCanvas,
+                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 36),
+                  child: _submitted
+                      ? _buildSuccess(isWide: false)
+                      : _buildForm(isWide: false),
                 ),
-              ),
-            ],
+              ],
+            ),
           );
         },
       ),
@@ -135,7 +123,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Container(
       color: AppColors.sageSurfaceTint, // #E6ECE8 Soft Sage block
       child: Stack(
-        fit: StackFit.expand,
+        fit: isWide ? StackFit.expand : StackFit.loose,
         children: [
           // Background subtle botanical border
           Positioned(
@@ -191,18 +179,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ),
                       ),
                       Text(
-                        'ATELIER SECURITY',
+                        'WARDROBE SENSE',
                         style: GoogleFonts.dmMono(
-                          fontSize: 9.5,
-                          letterSpacing: 2.0,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.secondaryMutedText,
+                          fontSize: 10.5,
+                          letterSpacing: 1.8,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.sageInk,
                         ),
                       ),
                     ],
                   ),
 
-                  const Spacer(),
+                  if (isWide) const Spacer() else const SizedBox(height: 16),
 
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -214,30 +202,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primaryCanvas,
-                                borderRadius: BorderRadius.circular(2),
-                                border: Border.all(
-                                  color: AppColors.hairlineDivider,
-                                  width: 0.8,
-                                ),
-                              ),
-                              child: Text(
-                                'CREDENTIAL DISPATCH',
-                                style: GoogleFonts.dmMono(
-                                  fontSize: 8.5,
-                                  letterSpacing: 1.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.deepLuxuryAccent,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 10),
                             Text.rich(
                               TextSpan(
                                 children: [
@@ -282,8 +246,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         child: Align(
                           alignment: Alignment.centerRight,
                           child: Container(
-                            height: isWide ? 320 : 190,
-                            width: isWide ? 200 : 130,
+                            height: isWide ? 320 : 175,
+                            width: isWide ? 200 : 115,
                             decoration: BoxDecoration(
                               color: AppColors.secondarySurface,
                               borderRadius: const BorderRadius.only(
@@ -296,13 +260,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 color: AppColors.hairlineDivider,
                                 width: 1.0,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.deepLuxuryAccent.withValues(alpha: 0.08),
-                                  blurRadius: 18,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: Image.network(
@@ -378,6 +335,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(),
               prefixIcon: Icons.email_outlined,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -397,14 +355,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
             const SizedBox(height: 20),
             Center(
-              child: GestureDetector(
-                onTap: () {
+              child: TextButton(
+                onPressed: () {
                   if (context.canPop()) {
                     context.pop();
                   } else {
                     context.go('/auth/login');
                   }
                 },
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(44, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                ),
                 child: Text(
                   'Back to sign in',
                   style: GoogleFonts.plusJakartaSans(

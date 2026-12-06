@@ -25,6 +25,24 @@ abstract class OrderItemModel with _$OrderItemModel {
 }
 
 @freezed
+abstract class OrderPaymentSummaryModel with _$OrderPaymentSummaryModel {
+  const factory OrderPaymentSummaryModel({
+    required String id,
+    required String referenceId,
+    required String provider,
+    required String status,
+    int? attemptNumber,
+    String? hostedUrl,
+    DateTime? expiresAt,
+    DateTime? paidAt,
+    String? failureReason,
+  }) = _OrderPaymentSummaryModel;
+
+  factory OrderPaymentSummaryModel.fromJson(Map<String, dynamic> json) =>
+      _$OrderPaymentSummaryModelFromJson(json);
+}
+
+@freezed
 abstract class OrderModel with _$OrderModel {
   const OrderModel._();
 
@@ -45,7 +63,12 @@ abstract class OrderModel with _$OrderModel {
     int? itemsCount,
     String? firstItemName,
     String? firstItemImage,
+    DateTime? paymentExpiresAt,
+    DateTime? paidAt,
+    DateTime? cancelledAt,
+    OrderPaymentSummaryModel? latestPayment,
     DateTime? createdAt,
+    DateTime? updatedAt,
   }) = _OrderModel;
 
   factory OrderModel.fromJson(Map<String, dynamic> json) =>

@@ -52,15 +52,7 @@ class StyleArchetypeCard extends StatelessWidget {
                   : AppColors.hairlineDivider, // 1px subtle botanical border (#DCE2DD)
               width: isSelected ? 1.5 : 1.0,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.deepLuxuryAccent.withValues(
-                  alpha: isSelected ? 0.06 : 0.02,
-                ),
-                blurRadius: isSelected ? 12 : 6,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            boxShadow: const [],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,7 +78,6 @@ class StyleArchetypeCard extends StatelessWidget {
                           : AppColors.deepLuxuryAccent,
                     ),
                   ),
-                  // Light Sage Badge (#8FA395) when selected
                   if (isSelected)
                     Container(
                       padding: const EdgeInsets.symmetric(
@@ -94,8 +85,11 @@ class StyleArchetypeCard extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryBrandAccent, // #8FA395 Light Sage Badge
-                        borderRadius: BorderRadius.circular(2),
+                        color: AppColors.sageSurfaceTint,
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
+                        border: Border.all(
+                          color: AppColors.deepLuxuryAccent.withValues(alpha: 0.35),
+                        ),
                       ),
                       child: Text(
                         'SELECTED',

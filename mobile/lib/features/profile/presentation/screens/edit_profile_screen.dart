@@ -115,30 +115,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.warmIvory,
+      backgroundColor: AppColors.primaryCanvas,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.primaryCanvas,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.pureWhite,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.hairline),
-            ),
-            child: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.charcoal, size: 20),
-              tooltip: 'Back',
-              onPressed: () => context.pop(),
-            ),
-          ),
+        leadingWidth: 64,
+        leading: EditorialBackButton(
+          onPressed: () => context.pop(),
         ),
         title: Text(
           'Edit Profile',
           style: AppType.display(
             24,
-            color: AppColors.charcoal,
+            color: AppColors.primaryTypographyInk,
           ),
         ),
         centerTitle: false,
@@ -147,80 +137,84 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ? const Center(
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.charcoal,
+                color: AppColors.deepLuxuryAccent,
               ),
             )
           : SafeArea(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4),
-                        child: Text(
-                          'PERSONAL DETAILS',
-                          style: AppType.label(
-                            size: 10,
-                            weight: FontWeight.w700,
-                            tracking: 2.0,
-                            color: AppColors.muted,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 640),
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      16,
+                      20,
+                      24 + MediaQuery.viewInsetsOf(context).bottom,
+                    ),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 2),
+                            child: Text(
+                              'PERSONAL DETAILS',
+                              style: AppType.label(
+                                size: 10.5,
+                                weight: FontWeight.w700,
+                                tracking: 1.5,
+                                color: AppColors.secondaryMutedText,
+                              ),
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 12),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.secondarySurface,
+                              borderRadius: BorderRadius.circular(AppRadius.xs),
+                              border: Border.all(color: AppColors.hairlineDivider),
+                            ),
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              children: [
+                                AppTextField(
+                                  label: 'First Name',
+                                  hint: 'Your first name',
+                                  controller: _firstNameController,
+                                  prefixIcon: Icons.person_outline,
+                                  textInputAction: TextInputAction.next,
+                                ),
+                                const SizedBox(height: 18),
+                                AppTextField(
+                                  label: 'Last Name',
+                                  hint: 'Your last name',
+                                  controller: _lastNameController,
+                                  prefixIcon: Icons.person_outline,
+                                  textInputAction: TextInputAction.next,
+                                ),
+                                const SizedBox(height: 18),
+                                AppTextField(
+                                  label: 'Display Name',
+                                  hint: 'How you appear in styling',
+                                  controller: _displayNameController,
+                                  prefixIcon: Icons.badge_outlined,
+                                  textInputAction: TextInputAction.done,
+                                  onFieldSubmitted: (_) => _saveProfile(),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 28),
+                          PrimaryButton(
+                            label: 'Save Changes',
+                            isLoading: _isSaving,
+                            onPressed: _saveProfile,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 12),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.pureWhite,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.hairline),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.charcoal.withValues(alpha: 0.03),
-                              blurRadius: 12,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          children: [
-                            AppTextField(
-                              label: 'First Name',
-                              hint: 'Your first name',
-                              controller: _firstNameController,
-                              prefixIcon: Icons.person_outline,
-                              textInputAction: TextInputAction.next,
-                            ),
-                            const SizedBox(height: 18),
-                            AppTextField(
-                              label: 'Last Name',
-                              hint: 'Your last name',
-                              controller: _lastNameController,
-                              prefixIcon: Icons.person_outline,
-                              textInputAction: TextInputAction.next,
-                            ),
-                            const SizedBox(height: 18),
-                            AppTextField(
-                              label: 'Display Name',
-                              hint: 'How you appear in styling',
-                              controller: _displayNameController,
-                              prefixIcon: Icons.badge_outlined,
-                              textInputAction: TextInputAction.done,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      PrimaryButton(
-                        label: 'Save Changes',
-                        isLoading: _isSaving,
-                        onPressed: _saveProfile,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
