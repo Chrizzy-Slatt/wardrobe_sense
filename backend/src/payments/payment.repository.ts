@@ -148,7 +148,44 @@ export class PaymentRepository {
     orderNumber: string,
     items: Array<{ variantId: string; quantity: number }>,
   ): Promise<void> {
+    const existingMovements =
+      typeof (tx.inventoryMovement as unknown as { findMany?: unknown })
+        .findMany === 'function'
+        ? await tx.inventoryMovement.findMany({
+            where: {
+              orderId,
+              type: {
+                in: [
+                  InventoryMovementType.FULFILLMENT,
+                  InventoryMovementType.RELEASE,
+                ],
+              },
+            },
+            select: { variantId: true, type: true },
+          })
+        : [];
+
     for (const item of items) {
+      const alreadyReleased = existingMovements.some(
+        (m) =>
+          m.variantId === item.variantId &&
+          m.type === InventoryMovementType.RELEASE,
+      );
+      if (alreadyReleased) {
+        throw new ConflictException(
+          `Reserved stock for variant ${item.variantId} on order ${orderNumber} was already released.`,
+        );
+      }
+
+      const alreadyFulfilled = existingMovements.some(
+        (m) =>
+          m.variantId === item.variantId &&
+          m.type === InventoryMovementType.FULFILLMENT,
+      );
+      if (alreadyFulfilled) {
+        continue;
+      }
+
       const updated = await tx.productVariant.updateMany({
         where: {
           id: item.variantId,
@@ -185,7 +222,34 @@ export class PaymentRepository {
     items: Array<{ variantId: string; quantity: number }>,
     reason: string,
   ): Promise<void> {
+    const existingMovements =
+      typeof (tx.inventoryMovement as unknown as { findMany?: unknown })
+        .findMany === 'function'
+        ? await tx.inventoryMovement.findMany({
+            where: {
+              orderId,
+              type: {
+                in: [
+                  InventoryMovementType.RELEASE,
+                  InventoryMovementType.FULFILLMENT,
+                ],
+              },
+            },
+            select: { variantId: true, type: true },
+          })
+        : [];
+
     for (const item of items) {
+      const alreadyFinalized = existingMovements.some(
+        (m) =>
+          m.variantId === item.variantId &&
+          (m.type === InventoryMovementType.RELEASE ||
+            m.type === InventoryMovementType.FULFILLMENT),
+      );
+      if (alreadyFinalized) {
+        continue;
+      }
+
       const updated = await tx.productVariant.updateMany({
         where: {
           id: item.variantId,

@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
 import { PrismaService } from '../database/prisma.service.js';
 import {
@@ -49,6 +50,7 @@ export class PaymentLifecycleService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly paymentRepo: PaymentRepository,
+    @Optional() private readonly configService?: ConfigService,
   ) {}
 
   sanitizeMetadata(
@@ -265,6 +267,81 @@ export class PaymentLifecycleService {
           };
         }
 
+        const expectedBusinessId =
+          this.configService?.get<string>('XENDIT_BUSINESS_ID')?.trim() ||
+          process.env.XENDIT_BUSINESS_ID?.trim() ||
+          null;
+        if (
+          expectedBusinessId &&
+          event.businessId &&
+          event.businessId !== expectedBusinessId
+        ) {
+          const reason = `Webhook business_id mismatch: expected ${expectedBusinessId}, got ${event.businessId}`;
+          await tx.payment.update({
+            where: { id: payment.id },
+            data: {
+              requiresReconciliation: true,
+              reconciliationReason: reason,
+            },
+          });
+          await tx.paymentWebhookEvent.update({
+            where: { id: webhookEvent.id },
+            data: {
+              processingStatus: WebhookProcessingStatus.RECONCILIATION_REQUIRED,
+              processedAt: now,
+              processingNote: reason,
+            },
+          });
+          return {
+            processed: false,
+            deduplicated: false,
+            requiresReconciliation: true,
+            processingStatus: WebhookProcessingStatus.RECONCILIATION_REQUIRED,
+            paymentId: payment.id,
+            orderId: order.id,
+            orderStatus: order.status,
+            paymentStatus: payment.status,
+            note: reason,
+          };
+        }
+
+        if (
+          payment.providerSessionId &&
+          event.providerSessionId &&
+          payment.providerSessionId !== event.providerSessionId
+        ) {
+          const reason = `Conflicting remote payment_session_id: expected ${payment.providerSessionId}, got ${event.providerSessionId}`;
+          await tx.payment.update({
+            where: { id: payment.id },
+            data: {
+              requiresReconciliation: true,
+              reconciliationReason: reason,
+            },
+          });
+          await tx.paymentWebhookEvent.update({
+            where: { id: webhookEvent.id },
+            data: {
+              processingStatus: WebhookProcessingStatus.RECONCILIATION_REQUIRED,
+              processedAt: now,
+              processingNote: reason,
+            },
+          });
+          return {
+            processed: false,
+            deduplicated: false,
+            requiresReconciliation: true,
+            processingStatus: WebhookProcessingStatus.RECONCILIATION_REQUIRED,
+            paymentId: payment.id,
+            orderId: order.id,
+            orderStatus: order.status,
+            paymentStatus: payment.status,
+            note: reason,
+          };
+        }
+
+        const boundSessionId =
+          payment.providerSessionId ?? event.providerSessionId ?? undefined;
+
         // Case 1: Order already moved out of PENDING_PAYMENT (PAID / CANCELLED / REFUNDED / etc.)
         if (order.status !== OrderStatus.PENDING_PAYMENT) {
           if (event.status === PaymentStatus.PAID) {
@@ -300,6 +377,7 @@ export class PaymentLifecycleService {
             await tx.payment.update({
               where: { id: payment.id },
               data: {
+                ...(boundSessionId ? { providerSessionId: boundSessionId } : {}),
                 requiresReconciliation: true,
                 reconciliationReason: reason,
                 providerPaymentRef:
@@ -427,18 +505,52 @@ export class PaymentLifecycleService {
             };
           }
 
+          const eventAmount =
+            event.amount == null ? null : Number(event.amount);
+          const expectedPaymentAmount = Number(payment.amount);
+          const expectedOrderAmount =
+            order.totalAmount != null
+              ? Number(order.totalAmount)
+              : expectedPaymentAmount;
+          const eventCurrency = event.currency?.trim().toUpperCase() ?? null;
+          const expectedCurrency = payment.currency.toUpperCase();
+          const expectedOrderCurrency = (
+            order.currency ?? payment.currency
+          ).toUpperCase();
+
+          let validationReason: string | null = null;
           if (
-            (event.amount != null &&
-              Math.abs(Number(event.amount) - Number(payment.amount)) > 0.01) ||
-            (event.currency &&
-              event.currency.toUpperCase() !== payment.currency.toUpperCase())
+            eventAmount === null ||
+            !Number.isFinite(eventAmount) ||
+            eventAmount <= 0 ||
+            !eventCurrency
           ) {
-            const reason = 'Provider amount or currency mismatch against authoritative order amount';
+            validationReason =
+              'Missing captured amount or currency from provider on PAID event';
+          } else if (
+            eventCurrency !== expectedCurrency ||
+            eventCurrency !== expectedOrderCurrency
+          ) {
+            validationReason = `Provider currency mismatch: expected ${expectedOrderCurrency}, got ${eventCurrency}`;
+          } else if (
+            Math.abs(eventAmount - expectedPaymentAmount) > 0.01 ||
+            Math.abs(eventAmount - expectedOrderAmount) > 0.01
+          ) {
+            const diffType =
+              eventAmount < expectedOrderAmount ? 'underpayment' : 'overpayment';
+            validationReason = `Provider ${diffType} mismatch: expected ${expectedOrderAmount}, got ${eventAmount}`;
+          }
+
+          if (validationReason) {
             await tx.payment.update({
               where: { id: payment.id },
               data: {
+                ...(boundSessionId ? { providerSessionId: boundSessionId } : {}),
                 requiresReconciliation: true,
-                reconciliationReason: reason,
+                reconciliationReason: validationReason,
+                providerPaymentRef:
+                  event.providerPaymentRef ?? payment.providerPaymentRef,
+                paymentMethod: event.paymentMethod ?? payment.paymentMethod,
               },
             });
             await tx.paymentWebhookEvent.update({
@@ -446,7 +558,7 @@ export class PaymentLifecycleService {
               data: {
                 processingStatus: WebhookProcessingStatus.RECONCILIATION_REQUIRED,
                 processedAt: now,
-                processingNote: reason,
+                processingNote: validationReason,
               },
             });
             return {
@@ -458,7 +570,7 @@ export class PaymentLifecycleService {
               orderId: order.id,
               orderStatus: order.status,
               paymentStatus: payment.status,
-              note: reason,
+              note: validationReason,
             };
           }
 
@@ -558,12 +670,15 @@ export class PaymentLifecycleService {
           await tx.payment.update({
             where: { id: payment.id },
             data: {
+              ...(boundSessionId ? { providerSessionId: boundSessionId } : {}),
               status: PaymentStatus.PAID,
               paidAt: paidTimestamp,
               providerPaymentRef:
                 event.providerPaymentRef ?? payment.providerPaymentRef,
               paymentMethod: event.paymentMethod ?? payment.paymentMethod,
               failureReason: null,
+              requiresReconciliation: false,
+              reconciliationReason: null,
             },
           });
 
@@ -607,6 +722,7 @@ export class PaymentLifecycleService {
           await tx.payment.update({
             where: { id: payment.id },
             data: {
+              ...(boundSessionId ? { providerSessionId: boundSessionId } : {}),
               status: PaymentStatus.PROCESSING,
               paymentMethod: event.paymentMethod ?? payment.paymentMethod,
             },
@@ -670,8 +786,11 @@ export class PaymentLifecycleService {
           await tx.payment.update({
             where: { id: payment.id },
             data: {
+              ...(boundSessionId ? { providerSessionId: boundSessionId } : {}),
               status: PaymentStatus.EXPIRED,
               failureReason: event.failureReason ?? 'Payment session expired',
+              requiresReconciliation: false,
+              reconciliationReason: null,
             },
           });
 
@@ -726,8 +845,11 @@ export class PaymentLifecycleService {
         await tx.payment.update({
           where: { id: payment.id },
           data: {
+            ...(boundSessionId ? { providerSessionId: boundSessionId } : {}),
             status: PaymentStatus.CANCELLED,
             failureReason: event.failureReason ?? 'Payment cancelled',
+            requiresReconciliation: false,
+            reconciliationReason: null,
           },
         });
 

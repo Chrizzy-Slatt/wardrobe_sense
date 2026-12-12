@@ -33,6 +33,7 @@ interface MockSessionRecord {
 export class MockPaymentProviderService implements PaymentProviderAdapter {
   readonly provider = PaymentProvider.MOCK;
   readonly supportsCancellation = true;
+  readonly supportsReferenceLookup = true;
 
   private readonly sessions = new Map<string, MockSessionRecord>();
 
@@ -132,11 +133,35 @@ export class MockPaymentProviderService implements PaymentProviderAdapter {
       providerSessionId: existing.providerSessionId,
       providerPaymentRef: existing.providerPaymentRef,
       status: existing.status,
+      amount: existing.amount,
+      currency: existing.currency,
       paymentMethod: existing.paymentMethod,
       paidAt: existing.paidAt,
       failureReason: existing.failureReason,
       rawStatus: existing.rawStatus,
     };
+  }
+
+  async findSessionByReference(
+    referenceId: string,
+  ): Promise<NormalizedProviderSession | null> {
+    this.assertNonProduction();
+
+    for (const session of this.sessions.values()) {
+      if (session.referenceId === referenceId) {
+        return {
+          provider: PaymentProvider.MOCK,
+          providerSessionId: session.providerSessionId,
+          providerPaymentRef: session.providerPaymentRef,
+          status: session.status,
+          hostedUrl: session.hostedUrl,
+          expiresAt: session.expiresAt,
+          paymentMethod: session.paymentMethod,
+          rawStatus: session.rawStatus,
+        };
+      }
+    }
+    return null;
   }
 
   async cancelSession(
@@ -166,6 +191,8 @@ export class MockPaymentProviderService implements PaymentProviderAdapter {
       providerSessionId: input.providerSessionId,
       providerPaymentRef: existing?.providerPaymentRef ?? null,
       status: PaymentStatus.CANCELLED,
+      amount: existing?.amount ?? null,
+      currency: existing?.currency ?? null,
       paymentMethod: existing?.paymentMethod ?? null,
       paidAt: null,
       failureReason: input.reason ?? 'Cancelled',

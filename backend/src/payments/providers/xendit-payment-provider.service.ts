@@ -53,6 +53,7 @@ const CHANNEL_GROUP_MAP: Readonly<
 export class XenditPaymentProviderService implements PaymentProviderAdapter {
   readonly provider = PaymentProvider.XENDIT;
   readonly supportsCancellation = true;
+  readonly supportsReferenceLookup = false;
 
   private readonly logger = new Logger(XenditPaymentProviderService.name);
   private fetchImpl: FetchLike;
@@ -293,9 +294,27 @@ export class XenditPaymentProviderService implements PaymentProviderAdapter {
       `/sessions/${encodeURIComponent(providerSessionId)}`,
     );
 
-    const normalized = this.normalizeStatus(data.status);
+    let normalized: PaymentStatus = PaymentStatus.PENDING;
+    let isUnknownStatus = false;
+    try {
+      normalized = this.normalizeStatus(data.status);
+    } catch (error) {
+      if (
+        error instanceof PaymentProviderError &&
+        error.code === 'UNKNOWN_PROVIDER_STATUS'
+      ) {
+        isUnknownStatus = true;
+        this.logger.warn(
+          `Unknown Xendit session status "${data.status}" for ${providerSessionId}; preserving local state for reconciliation.`,
+        );
+      } else {
+        throw error;
+      }
+    }
+
     let paymentMethod = data.payment_method ?? null;
     if (
+      !isUnknownStatus &&
       normalized === PaymentStatus.PAID &&
       !paymentMethod &&
       data.payment_request_id
@@ -310,9 +329,18 @@ export class XenditPaymentProviderService implements PaymentProviderAdapter {
       providerSessionId: data.payment_session_id || providerSessionId,
       providerPaymentRef: data.payment_id ?? null,
       status: normalized,
+      amount:
+        typeof data.amount === 'number' && Number.isFinite(data.amount)
+          ? data.amount
+          : null,
+      currency:
+        typeof data.currency === 'string' && data.currency.trim().length > 0
+          ? data.currency.trim().toUpperCase()
+          : null,
+      isUnknownStatus,
       paymentMethod,
       paidAt:
-        normalized === PaymentStatus.PAID && data.updated
+        !isUnknownStatus && normalized === PaymentStatus.PAID && data.updated
           ? new Date(data.updated)
           : null,
       failureReason: null,
@@ -376,6 +404,14 @@ export class XenditPaymentProviderService implements PaymentProviderAdapter {
       providerSessionId: data.payment_session_id || input.providerSessionId,
       providerPaymentRef: data.payment_id ?? null,
       status: this.normalizeStatus(data.status || 'CANCELLED'),
+      amount:
+        typeof data.amount === 'number' && Number.isFinite(data.amount)
+          ? data.amount
+          : null,
+      currency:
+        typeof data.currency === 'string' && data.currency.trim().length > 0
+          ? data.currency.trim().toUpperCase()
+          : null,
       paymentMethod: data.payment_method ?? null,
       paidAt: null,
       failureReason: input.reason ?? 'Session cancelled',

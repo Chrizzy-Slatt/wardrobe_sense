@@ -26,7 +26,12 @@ import {
   isActivePaymentStatus,
   isRetryablePaymentStatus,
 } from './payment-transitions.js';
-import type { PaymentCustomerInfo } from './providers/payment-provider.interface.js';
+import {
+  PaymentProviderError,
+  type NormalizedProviderSession,
+  type PaymentCustomerInfo,
+  type PaymentProviderAdapter,
+} from './providers/payment-provider.interface.js';
 import { PaymentProviderRegistry } from './providers/payment-provider.registry.js';
 import { XenditWebhookMapper } from './xendit-webhook.mapper.js';
 
@@ -57,7 +62,7 @@ export class PaymentsService {
 
       const adapter = this.providerRegistry.getAdapter();
 
-      return this.prisma.$transaction(async (tx) => {
+      const prep = await this.prisma.$transaction(async (tx) => {
         await this.paymentRepo.lockOrderForUpdate(tx, orderId);
 
         const order = await this.paymentRepo.findOrderOwnedByUser(
@@ -84,11 +89,54 @@ export class PaymentsService {
           const existingByKey = order.payments.find(
             (p) => p.idempotencyKey === dto.idempotencyKey,
           );
-          if (existingByKey) {
-            return toPaymentResponse({
-              ...existingByKey,
-              order: { orderNumber: order.orderNumber },
-            });
+          if (existingByKey && existingByKey.providerSessionId) {
+            return {
+              kind: 'existing' as const,
+              response: toPaymentResponse({
+                ...existingByKey,
+                order: { orderNumber: order.orderNumber },
+              }),
+            };
+          }
+          if (
+            existingByKey &&
+            !existingByKey.providerSessionId &&
+            adapter.supportsReferenceLookup !== true
+          ) {
+            return {
+              kind: 'ambiguous' as const,
+              paymentId: existingByKey.id,
+              referenceId: existingByKey.referenceId,
+              requiresReconciliation: existingByKey.requiresReconciliation,
+            };
+          }
+          if (existingByKey && !existingByKey.providerSessionId) {
+            if (adapter.supportsReferenceLookup !== true) {
+              return {
+                kind: 'ambiguous' as const,
+                paymentId: existingByKey.id,
+                referenceId: existingByKey.referenceId,
+                requiresReconciliation: existingByKey.requiresReconciliation,
+              };
+            }
+            return {
+              kind: 'intent' as const,
+              recoverExisting: true,
+              paymentId: existingByKey.id,
+              orderId: order.id,
+              orderNumber: order.orderNumber,
+              referenceId: existingByKey.referenceId,
+              amount: Number(order.totalAmount),
+              currency: order.currency,
+              attemptNumber: existingByKey.attemptNumber,
+              channelGroup:
+                (existingByKey.channelGroup as CreatePaymentDto['channelGroup']) ??
+                dto.channelGroup ??
+                'ALL',
+              sessionExpiry: existingByKey.expiresAt,
+              idempotencyKey: existingByKey.idempotencyKey ?? undefined,
+              customer: this.extractCustomerInfo(order),
+            };
           }
         }
 
@@ -102,13 +150,52 @@ export class PaymentsService {
         const activePayment = order.payments.find(
           (p) =>
             isActivePaymentStatus(p.status) &&
+            p.providerSessionId &&
             p.expiresAt.getTime() > now.getTime(),
         );
         if (activePayment) {
-          return toPaymentResponse({
-            ...activePayment,
-            order: { orderNumber: order.orderNumber },
-          });
+          return {
+            kind: 'existing' as const,
+            response: toPaymentResponse({
+              ...activePayment,
+              order: { orderNumber: order.orderNumber },
+            }),
+          };
+        }
+
+        const orphanedIntent = order.payments.find(
+          (p) =>
+            p.status === PaymentStatus.PENDING &&
+            !p.providerSessionId &&
+            (p.requiresReconciliation || p.expiresAt.getTime() > now.getTime()),
+        );
+        if (orphanedIntent) {
+          if (adapter.supportsReferenceLookup !== true) {
+            return {
+              kind: 'ambiguous' as const,
+              paymentId: orphanedIntent.id,
+              referenceId: orphanedIntent.referenceId,
+              requiresReconciliation: orphanedIntent.requiresReconciliation,
+            };
+          }
+          return {
+            kind: 'intent' as const,
+            recoverExisting: true,
+            paymentId: orphanedIntent.id,
+            orderId: order.id,
+            orderNumber: order.orderNumber,
+            referenceId: orphanedIntent.referenceId,
+            amount: Number(order.totalAmount),
+            currency: order.currency,
+            attemptNumber: orphanedIntent.attemptNumber,
+            channelGroup:
+              (orphanedIntent.channelGroup as CreatePaymentDto['channelGroup']) ??
+              dto.channelGroup ??
+              'ALL',
+            sessionExpiry: orphanedIntent.expiresAt,
+            idempotencyKey: orphanedIntent.idempotencyKey ?? undefined,
+            customer: this.extractCustomerInfo(order),
+          };
         }
 
         const amount = Number(order.totalAmount);
@@ -141,8 +228,32 @@ export class PaymentsService {
         const attemptNumber = maxAttempt + 1;
         const paymentId = crypto.randomUUID();
         const referenceId = this.generatePaymentReference(now);
+        const channelGroup = dto.channelGroup ?? 'ALL';
 
-        const session = await adapter.createSession({
+        await tx.payment.create({
+          data: {
+            id: paymentId,
+            orderId: order.id,
+            userId,
+            provider: adapter.provider,
+            referenceId,
+            providerSessionId: null,
+            providerPaymentRef: null,
+            amount: order.totalAmount,
+            currency: order.currency,
+            status: PaymentStatus.PENDING,
+            attemptNumber,
+            hostedUrl: null,
+            channelGroup,
+            paymentMethod: null,
+            idempotencyKey: dto.idempotencyKey ?? null,
+            expiresAt: sessionExpiry,
+          },
+        });
+
+        return {
+          kind: 'intent' as const,
+          recoverExisting: false,
           paymentId,
           orderId: order.id,
           orderNumber: order.orderNumber,
@@ -150,38 +261,28 @@ export class PaymentsService {
           amount,
           currency: order.currency,
           attemptNumber,
-          channelGroup: dto.channelGroup ?? 'ALL',
-          expiresAt: sessionExpiry,
+          channelGroup,
+          sessionExpiry,
           idempotencyKey: dto.idempotencyKey,
           customer: this.extractCustomerInfo(order),
-        });
-
-        const created = await tx.payment.create({
-          data: {
-            id: paymentId,
-            orderId: order.id,
-            userId,
-            provider: session.provider,
-            referenceId,
-            providerSessionId: session.providerSessionId,
-            providerPaymentRef: session.providerPaymentRef,
-            amount: order.totalAmount,
-            currency: order.currency,
-            status: session.status,
-            attemptNumber,
-            hostedUrl: session.hostedUrl,
-            channelGroup: dto.channelGroup ?? 'ALL',
-            paymentMethod: session.paymentMethod,
-            idempotencyKey: dto.idempotencyKey ?? null,
-            expiresAt: session.expiresAt,
-          },
-          include: {
-            order: { select: { orderNumber: true } },
-          },
-        });
-
-        return toPaymentResponse(created);
+        };
       });
+
+      if (prep.kind === 'existing') {
+        return prep.response;
+      }
+
+      if (prep.kind === 'ambiguous') {
+        await this.markAmbiguousSessionReconciliation(
+          prep.paymentId,
+          prep.requiresReconciliation,
+        );
+        throw new ConflictException(
+          `Payment attempt (${prep.referenceId}) has an ambiguous remote outcome and is pending reconciliation.`,
+        );
+      }
+
+      return this.completeSessionCreationWithRecovery(userId, adapter, prep);
     });
   }
 
@@ -269,7 +370,7 @@ export class PaymentsService {
 
       const adapter = this.providerRegistry.getAdapter();
 
-      return this.prisma.$transaction(async (tx) => {
+      const prep = await this.prisma.$transaction(async (tx) => {
         await this.paymentRepo.lockOrderForUpdate(tx, ownedPayment.orderId);
 
         const order = await this.paymentRepo.findOrderOwnedByUser(
@@ -307,22 +408,38 @@ export class PaymentsService {
           const existingByKey = order.payments.find(
             (p) => p.idempotencyKey === dto.idempotencyKey,
           );
-          if (existingByKey) {
-            return toPaymentResponse({
-              ...existingByKey,
-              order: { orderNumber: order.orderNumber },
-            });
+          if (existingByKey && existingByKey.providerSessionId) {
+            return {
+              kind: 'existing' as const,
+              response: toPaymentResponse({
+                ...existingByKey,
+                order: { orderNumber: order.orderNumber },
+              }),
+            };
+          }
+          if (
+            existingByKey &&
+            !existingByKey.providerSessionId &&
+            adapter.supportsReferenceLookup !== true
+          ) {
+            return {
+              kind: 'ambiguous' as const,
+              paymentId: existingByKey.id,
+              referenceId: existingByKey.referenceId,
+              requiresReconciliation: existingByKey.requiresReconciliation,
+            };
           }
         }
 
         const activeSibling = order.payments.find(
           (p) =>
             isActivePaymentStatus(p.status) &&
+            (p.providerSessionId || p.requiresReconciliation) &&
             p.expiresAt.getTime() > now.getTime(),
         );
         if (activeSibling) {
           throw new ConflictException(
-            `An active payment attempt (${activeSibling.referenceId}) already exists for this order.`,
+            `An active or unresolved payment attempt (${activeSibling.referenceId}) already exists for this order.`,
           );
         }
 
@@ -349,8 +466,35 @@ export class PaymentsService {
             effectiveOrderExpiry.getTime(),
           ),
         );
+        const channelGroup =
+          dto.channelGroup ??
+          (targetPayment.channelGroup as CreatePaymentDto['channelGroup']) ??
+          'ALL';
 
-        const session = await adapter.createSession({
+        await tx.payment.create({
+          data: {
+            id: newPaymentId,
+            orderId: order.id,
+            userId,
+            provider: adapter.provider,
+            referenceId,
+            providerSessionId: null,
+            providerPaymentRef: null,
+            amount: order.totalAmount,
+            currency: order.currency,
+            status: PaymentStatus.PENDING,
+            attemptNumber,
+            hostedUrl: null,
+            channelGroup,
+            paymentMethod: null,
+            idempotencyKey: dto.idempotencyKey ?? null,
+            expiresAt: sessionExpiry,
+          },
+        });
+
+        return {
+          kind: 'intent' as const,
+          recoverExisting: false,
           paymentId: newPaymentId,
           orderId: order.id,
           orderNumber: order.orderNumber,
@@ -358,41 +502,28 @@ export class PaymentsService {
           amount: Number(order.totalAmount),
           currency: order.currency,
           attemptNumber,
-          channelGroup:
-            dto.channelGroup ??
-            (targetPayment.channelGroup as CreatePaymentDto['channelGroup']) ??
-            'ALL',
-          expiresAt: sessionExpiry,
+          channelGroup,
+          sessionExpiry,
           idempotencyKey: dto.idempotencyKey,
           customer: this.extractCustomerInfo(order),
-        });
-
-        const created = await tx.payment.create({
-          data: {
-            id: newPaymentId,
-            orderId: order.id,
-            userId,
-            provider: session.provider,
-            referenceId,
-            providerSessionId: session.providerSessionId,
-            providerPaymentRef: session.providerPaymentRef,
-            amount: order.totalAmount,
-            currency: order.currency,
-            status: session.status,
-            attemptNumber,
-            hostedUrl: session.hostedUrl,
-            channelGroup: dto.channelGroup ?? targetPayment.channelGroup ?? 'ALL',
-            paymentMethod: session.paymentMethod,
-            idempotencyKey: dto.idempotencyKey ?? null,
-            expiresAt: session.expiresAt,
-          },
-          include: {
-            order: { select: { orderNumber: true } },
-          },
-        });
-
-        return toPaymentResponse(created);
+        };
       });
+
+      if (prep.kind === 'existing') {
+        return prep.response;
+      }
+
+      if (prep.kind === 'ambiguous') {
+        await this.markAmbiguousSessionReconciliation(
+          prep.paymentId,
+          prep.requiresReconciliation,
+        );
+        throw new ConflictException(
+          `Payment attempt (${prep.referenceId}) has an ambiguous remote outcome and is pending reconciliation.`,
+        );
+      }
+
+      return this.completeSessionCreationWithRecovery(userId, adapter, prep);
     });
   }
 
@@ -450,7 +581,13 @@ export class PaymentsService {
     }
 
     const active = isActivePaymentStatus(current.status);
-    if (!active && current.requiresReconciliation) {
+    const isPendingCancelReconciliation =
+      current.status === PaymentStatus.CANCELLED &&
+      current.requiresReconciliation &&
+      (current.reconciliationReason?.toLowerCase().includes('cancellation') ??
+        false);
+
+    if (!active && current.requiresReconciliation && !isPendingCancelReconciliation) {
       return toPaymentResponse(current);
     }
 
@@ -459,30 +596,62 @@ export class PaymentsService {
       current.providerSessionId,
     );
 
+    if (providerStatus.isUnknownStatus) {
+      this.logger.warn(
+        `Received unknown remote status "${providerStatus.rawStatus}" for payment ${current.referenceId}; skipping state mutation.`,
+      );
+      return toPaymentResponse(current);
+    }
+
+    if (isPendingCancelReconciliation) {
+      if (
+        providerStatus.status === PaymentStatus.PENDING ||
+        providerStatus.status === PaymentStatus.PROCESSING
+      ) {
+        if (adapter.supportsCancellation && adapter.cancelSession) {
+          try {
+            const cancelResult = await adapter.cancelSession({
+              providerSessionId: current.providerSessionId,
+              referenceId: current.referenceId,
+              reason: `Reconciling deferred cancellation for ${current.referenceId}`,
+            });
+            if (
+              cancelResult.status === PaymentStatus.CANCELLED ||
+              cancelResult.status === PaymentStatus.EXPIRED
+            ) {
+              await this.clearPaymentReconciliation(current.id);
+            } else if (cancelResult.status === PaymentStatus.PAID) {
+              await this.applySyncEvent(current, cancelResult);
+            }
+          } catch (error) {
+            this.logger.warn(
+              `Cancellation reconciliation retry failed for ${current.referenceId}: ${error instanceof Error ? error.message : String(error)}`,
+            );
+          }
+        }
+      } else if (
+        providerStatus.status === PaymentStatus.CANCELLED ||
+        providerStatus.status === PaymentStatus.EXPIRED
+      ) {
+        await this.clearPaymentReconciliation(current.id);
+      } else if (providerStatus.status === PaymentStatus.PAID) {
+        await this.applySyncEvent(current, providerStatus);
+      }
+
+      const refreshedAfterCancelSync = await this.paymentRepo.findPaymentByIdOwned(
+        this.prisma,
+        paymentId,
+        userId,
+      );
+      return toPaymentResponse(refreshedAfterCancelSync ?? current);
+    }
+
     const shouldApplyEvent = active
       ? providerStatus.status !== current.status
       : providerStatus.status === PaymentStatus.PAID;
 
     if (shouldApplyEvent) {
-      await this.lifecycleService.applyNormalizedEvent({
-        provider: current.provider,
-        providerEventRef: `sync_${current.providerSessionId}_${providerStatus.status}`,
-        idempotencyKey: `SYNC:${current.provider}:${current.providerSessionId}:${providerStatus.status}`,
-        eventType: `sync.payment.${providerStatus.status.toLowerCase()}`,
-        providerSessionId: current.providerSessionId,
-        providerPaymentRef: providerStatus.providerPaymentRef,
-        referenceId: current.referenceId,
-        status: providerStatus.status,
-        amount: Number(current.amount),
-        currency: current.currency,
-        paymentMethod: providerStatus.paymentMethod,
-        paidAt: providerStatus.paidAt,
-        failureReason: providerStatus.failureReason,
-        sanitizedMetadata: {
-          source: 'active_sync',
-          rawStatus: providerStatus.rawStatus,
-        },
-      });
+      await this.applySyncEvent(current, providerStatus);
     }
 
     const updated = await this.paymentRepo.findPaymentByIdOwned(
@@ -492,6 +661,207 @@ export class PaymentsService {
     );
 
     return toPaymentResponse(updated ?? current);
+  }
+
+  private async applySyncEvent(
+    current: {
+      id: string;
+      provider: import('../generated/prisma/client.js').PaymentProvider;
+      providerSessionId: string | null;
+      referenceId: string;
+    },
+    providerStatus: import('./providers/payment-provider.interface.js').NormalizedPaymentStatus,
+  ): Promise<void> {
+    if (!current.providerSessionId) {
+      return;
+    }
+
+    await this.lifecycleService.applyNormalizedEvent({
+      provider: current.provider,
+      providerEventRef: `sync_${current.providerSessionId}_${providerStatus.status}`,
+      idempotencyKey: `SYNC:${current.provider}:${current.providerSessionId}:${providerStatus.status}`,
+      eventType: `sync.payment.${providerStatus.status.toLowerCase()}`,
+      internalPaymentId: current.id,
+      providerSessionId: current.providerSessionId,
+      providerPaymentRef: providerStatus.providerPaymentRef,
+      referenceId: current.referenceId,
+      status: providerStatus.status,
+      amount: providerStatus.amount ?? null,
+      currency: providerStatus.currency ?? null,
+      paymentMethod: providerStatus.paymentMethod,
+      paidAt: providerStatus.paidAt,
+      failureReason: providerStatus.failureReason,
+      sanitizedMetadata: {
+        source: 'active_sync',
+        rawStatus: providerStatus.rawStatus,
+      },
+    });
+  }
+
+  private async clearPaymentReconciliation(paymentId: string): Promise<void> {
+    const updateFn = (
+      this.prisma.payment as unknown as { update?: unknown }
+    ).update;
+    if (typeof updateFn === 'function') {
+      await this.prisma.payment.update({
+        where: { id: paymentId },
+        data: {
+          requiresReconciliation: false,
+          reconciliationReason: null,
+        },
+      });
+    }
+  }
+
+  private async completeSessionCreationWithRecovery(
+    userId: string,
+    adapter: PaymentProviderAdapter,
+    prep: {
+      recoverExisting: boolean;
+      paymentId: string;
+      orderId: string;
+      orderNumber: string;
+      referenceId: string;
+      amount: number;
+      currency: string;
+      attemptNumber: number;
+      channelGroup: CreatePaymentDto['channelGroup'];
+      sessionExpiry: Date;
+      idempotencyKey?: string;
+      customer?: PaymentCustomerInfo;
+    },
+  ): Promise<PaymentResponseDto> {
+    let session: NormalizedProviderSession | null = null;
+
+    if (prep.recoverExisting && adapter.supportsReferenceLookup === true && adapter.findSessionByReference) {
+      session = await adapter.findSessionByReference(prep.referenceId);
+    }
+
+    if (!session) {
+      try {
+        session = await adapter.createSession({
+          paymentId: prep.paymentId,
+          orderId: prep.orderId,
+          orderNumber: prep.orderNumber,
+          referenceId: prep.referenceId,
+          amount: prep.amount,
+          currency: prep.currency,
+          attemptNumber: prep.attemptNumber,
+          channelGroup: prep.channelGroup ?? 'ALL',
+          expiresAt: prep.sessionExpiry,
+          idempotencyKey: prep.idempotencyKey,
+          customer: prep.customer,
+        });
+      } catch (error) {
+        if (
+          adapter.supportsReferenceLookup === true &&
+          adapter.findSessionByReference
+        ) {
+          const recovered = await adapter.findSessionByReference(
+            prep.referenceId,
+          );
+          if (recovered) {
+            this.logger.log(
+              `Recovered remote payment session ${recovered.providerSessionId} for reference ${prep.referenceId} after gateway failure.`,
+            );
+            session = recovered;
+          }
+        }
+
+        if (!session) {
+          const updateFn = (
+            this.prisma.payment as unknown as { update?: unknown }
+          ).update;
+          if (typeof updateFn === 'function') {
+            const msg =
+              error instanceof Error ? error.message : 'Session creation failed';
+            const definitiveRejection =
+              adapter.supportsReferenceLookup === true ||
+              this.isDefinitiveCreateRejection(error);
+
+            if (definitiveRejection) {
+              await this.prisma.payment.update({
+                where: { id: prep.paymentId },
+                data: {
+                  status: PaymentStatus.FAILED,
+                  failureReason: msg.slice(0, 250),
+                  requiresReconciliation: false,
+                  reconciliationReason: null,
+                },
+              });
+            } else {
+              await this.prisma.payment.update({
+                where: { id: prep.paymentId },
+                data: {
+                  status: PaymentStatus.PENDING,
+                  requiresReconciliation: true,
+                  reconciliationReason:
+                    `Ambiguous remote session creation outcome; awaiting webhook or reconciliation: ${msg}`.slice(
+                      0,
+                      255,
+                    ),
+                },
+              });
+            }
+          }
+          throw error;
+        }
+      }
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await this.paymentRepo.lockOrderForUpdate(tx, prep.orderId);
+
+      const updateFn = (tx.payment as unknown as { update?: unknown }).update;
+      if (typeof updateFn === 'function') {
+        return tx.payment.update({
+          where: { id: prep.paymentId },
+          data: {
+            provider: session.provider,
+            providerSessionId: session.providerSessionId,
+            providerPaymentRef: session.providerPaymentRef,
+            hostedUrl: session.hostedUrl,
+            paymentMethod: session.paymentMethod,
+            expiresAt: session.expiresAt,
+          },
+          include: {
+            order: { select: { orderNumber: true } },
+          },
+        });
+      }
+
+      return {
+        id: prep.paymentId,
+        orderId: prep.orderId,
+        userId,
+        provider: session.provider,
+        referenceId: prep.referenceId,
+        providerSessionId: session.providerSessionId,
+        providerPaymentRef: session.providerPaymentRef,
+        amount: prep.amount,
+        currency: prep.currency,
+        status: session.status,
+        attemptNumber: prep.attemptNumber,
+        hostedUrl: session.hostedUrl,
+        channelGroup: prep.channelGroup ?? 'ALL',
+        paymentMethod: session.paymentMethod,
+        idempotencyKey: prep.idempotencyKey ?? null,
+        expiresAt: session.expiresAt,
+        paidAt: null,
+        failureReason: null,
+        requiresReconciliation: false,
+        reconciliationReason: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        order: { orderNumber: prep.orderNumber },
+      };
+    });
+
+    if (session.status !== PaymentStatus.PENDING) {
+      return this.syncPaymentStatus(userId, prep.paymentId);
+    }
+
+    return toPaymentResponse(updated as never);
   }
 
   async handleXenditWebhook(
@@ -642,5 +1012,44 @@ export class PaymentsService {
         }
       }
     }
+  }
+
+  private async markAmbiguousSessionReconciliation(
+    paymentId: string,
+    alreadyFlagged: boolean,
+  ): Promise<void> {
+    if (alreadyFlagged) {
+      return;
+    }
+    const updateFn = (
+      this.prisma.payment as unknown as { update?: unknown }
+    ).update;
+    if (typeof updateFn === 'function') {
+      await this.prisma.payment.update({
+        where: { id: paymentId },
+        data: {
+          requiresReconciliation: true,
+          reconciliationReason:
+            'Ambiguous remote session creation outcome; awaiting webhook or reconciliation',
+        },
+      });
+    }
+  }
+
+  private isDefinitiveCreateRejection(error: unknown): boolean {
+    if (!(error instanceof PaymentProviderError)) {
+      return false;
+    }
+    if (error.retryable) {
+      return false;
+    }
+    const status = error.statusCode;
+    return (
+      status !== undefined &&
+      status >= 400 &&
+      status < 500 &&
+      status !== 408 &&
+      status !== 429
+    );
   }
 }

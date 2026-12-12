@@ -42,6 +42,9 @@ export interface NormalizedPaymentStatus {
   providerSessionId: string;
   providerPaymentRef: string | null;
   status: PaymentStatus;
+  amount?: number | null;
+  currency?: string | null;
+  isUnknownStatus?: boolean;
   paymentMethod: string | null;
   paidAt: Date | null;
   failureReason: string | null;
@@ -63,6 +66,7 @@ export interface NormalizedProviderEvent {
   providerSessionId?: string | null;
   providerPaymentRef?: string | null;
   referenceId?: string | null;
+  businessId?: string | null;
   status: PaymentStatus;
   amount?: number | null;
   currency?: string | null;
@@ -88,12 +92,16 @@ export class PaymentProviderError extends Error {
 export interface PaymentProviderAdapter {
   readonly provider: PaymentProvider;
   readonly supportsCancellation: boolean;
+  readonly supportsReferenceLookup?: boolean;
   createSession(
     input: CreatePaymentSessionRequest,
   ): Promise<NormalizedProviderSession>;
   getSessionStatus(
     providerSessionId: string,
   ): Promise<NormalizedPaymentStatus>;
+  findSessionByReference?(
+    referenceId: string,
+  ): Promise<NormalizedProviderSession | null>;
   cancelSession?(
     input: CancelPaymentSessionRequest,
   ): Promise<NormalizedPaymentStatus>;

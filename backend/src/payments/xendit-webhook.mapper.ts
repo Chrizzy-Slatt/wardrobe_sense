@@ -58,6 +58,8 @@ export class XenditWebhookMapper {
     const referenceId =
       asString(data.reference_id) ??
       asString(asRecord(data.metadata)?.referenceId);
+    const businessId =
+      asString(payload.business_id) ?? asString(data.business_id);
 
     const amount =
       asNumber(data.amount) ??
@@ -118,6 +120,7 @@ export class XenditWebhookMapper {
       providerSessionId,
       providerPaymentRef,
       referenceId,
+      businessId,
       status,
       amount,
       currency: asString(data.currency),
