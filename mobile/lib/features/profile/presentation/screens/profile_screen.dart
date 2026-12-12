@@ -193,6 +193,24 @@ class ProfileScreen extends ConsumerWidget {
                         subtitle: l10n?.stylePreferencesSubtitle ?? 'Re-tune your aesthetic, colors, and contexts',
                         onTap: () => context.push('/onboarding'),
                       ),
+                      _buildDivider(),
+                      const _EmailVerificationTile(),
+                      _buildDivider(),
+                      _buildListTile(
+                        context,
+                        icon: Icons.lock_reset_outlined,
+                        title: 'Change Password',
+                        subtitle: 'Update your password and sign out other devices',
+                        onTap: () => context.push('/profile/change-password'),
+                      ),
+                      _buildDivider(),
+                      _buildListTile(
+                        context,
+                        icon: Icons.devices_outlined,
+                        title: 'Active Sessions',
+                        subtitle: 'Review and revoke signed-in devices',
+                        onTap: () => context.push('/profile/sessions'),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 22),
@@ -433,6 +451,174 @@ class ProfileScreen extends ConsumerWidget {
       color: AppColors.hairlineDivider,
       indent: 18,
       endIndent: 18,
+    );
+  }
+}
+
+class _EmailVerificationTile extends ConsumerStatefulWidget {
+  const _EmailVerificationTile();
+
+  @override
+  ConsumerState<_EmailVerificationTile> createState() =>
+      _EmailVerificationTileState();
+}
+
+class _EmailVerificationTileState
+    extends ConsumerState<_EmailVerificationTile> {
+  DateTime? _verifiedAt;
+  bool _loading = true;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStatus();
+  }
+
+  Future<void> _loadStatus() async {
+    try {
+      final verifiedAt =
+          await ref.read(authRepositoryProvider).getEmailVerifiedAt();
+      if (!mounted) return;
+      setState(() {
+        _verifiedAt = verifiedAt;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _resendAndVerifyPrompt() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      final res = await ref.read(authRepositoryProvider).resendVerification();
+      if (!mounted) return;
+      if (res.verified) {
+        await _loadStatus();
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(res.message)),
+      );
+      await _showVerifyTokenDialog();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to send verification email.')),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _showVerifyTokenDialog() async {
+    final controller = TextEditingController();
+    final submittedToken = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.primaryCanvas,
+        title: Text('Verify Email', style: AppType.display(22)),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(
+            labelText: 'Verification Token',
+            hintText: 'Paste token from your email',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: const Text('Verify'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+
+    if (submittedToken == null || submittedToken.isEmpty || !mounted) {
+      return;
+    }
+
+    try {
+      final verifiedAt =
+          await ref.read(authRepositoryProvider).verifyEmail(submittedToken);
+      if (!mounted) return;
+      setState(() {
+        _verifiedAt = verifiedAt ?? DateTime.now();
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Email verified successfully.')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid or expired verification token.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isVerified = _verifiedAt != null;
+    final subtitle = _loading
+        ? 'Checking verification status...'
+        : isVerified
+            ? 'Verified account email'
+            : 'Not verified — tap to verify or resend token';
+
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+      leading: Icon(
+        isVerified ? Icons.verified_outlined : Icons.mark_email_unread_outlined,
+        color: isVerified
+            ? AppColors.deepLuxuryAccent
+            : AppColors.secondaryMutedText,
+        size: 22,
+      ),
+      title: Text(
+        'Email Verification',
+        style: AppType.body(
+          14,
+          weight: FontWeight.w600,
+          color: AppColors.primaryTypographyInk,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: AppType.body(12.5, color: AppColors.secondaryMutedText),
+      ),
+      trailing: isVerified
+          ? Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColors.sageSurfaceTint,
+                borderRadius: BorderRadius.circular(AppRadius.xs),
+              ),
+              child: Text(
+                'VERIFIED',
+                style: AppType.label(
+                  size: 9.5,
+                  weight: FontWeight.w700,
+                  color: AppColors.deepLuxuryAccent,
+                ),
+              ),
+            )
+          : const Icon(
+              Icons.chevron_right,
+              size: 20,
+              color: AppColors.secondaryMutedText,
+            ),
+      onTap: isVerified || _loading ? null : _resendAndVerifyPrompt,
     );
   }
 }

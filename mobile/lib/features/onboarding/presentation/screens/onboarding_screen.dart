@@ -304,6 +304,118 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.initState();
     _displayNameController = TextEditingController();
     _displayNameController.addListener(_onDisplayNameChanged);
+    Future.microtask(_loadExistingPreferences);
+  }
+
+  Future<void> _loadExistingPreferences() async {
+    final authState = ref.read(authControllerProvider);
+    if (authState case AuthStateAuthenticated(:final displayName)) {
+      if (displayName != null &&
+          displayName.isNotEmpty &&
+          _displayNameController.text.isEmpty) {
+        _displayNameController.text = displayName;
+      }
+    }
+
+    try {
+      final prefs = await ref.read(authRepositoryProvider).getPreferences();
+      if (!mounted) return;
+      setState(() {
+        if (prefs.preferredStyles.isNotEmpty) {
+          final parsedStyles = prefs.preferredStyles
+              .map(_parseStyleFromApi)
+              .whereType<WardrobeStyle>()
+              .toSet();
+          if (parsedStyles.isNotEmpty) {
+            _selectedStyles
+              ..clear()
+              ..addAll(parsedStyles);
+          }
+        }
+        if (prefs.preferredColors.isNotEmpty) {
+          _selectedColorNames
+            ..clear()
+            ..addAll(prefs.preferredColors);
+        }
+        if (prefs.occasions.isNotEmpty) {
+          final parsedOccasions = prefs.occasions
+              .map(_parseOccasionFromApi)
+              .whereType<WardrobeOccasion>()
+              .toSet();
+          if (parsedOccasions.isNotEmpty) {
+            _selectedOccasions
+              ..clear()
+              ..addAll(parsedOccasions);
+          }
+        }
+      });
+    } catch (_) {
+      // Keep default selections when offline or uninitialized.
+    }
+  }
+
+  String _styleToApi(WardrobeStyle style) {
+    return switch (style) {
+      WardrobeStyle.casual => 'CASUAL',
+      WardrobeStyle.smartCasual => 'SMART_CASUAL',
+      WardrobeStyle.formal => 'FORMAL',
+      WardrobeStyle.streetwear => 'STREETWEAR',
+      WardrobeStyle.sporty => 'SPORTY',
+      WardrobeStyle.minimal => 'MINIMAL',
+      WardrobeStyle.vintage => 'VINTAGE',
+      WardrobeStyle.workwear => 'WORKWEAR',
+      WardrobeStyle.preppy => 'PREPPY',
+      WardrobeStyle.other => 'OTHER',
+    };
+  }
+
+  WardrobeStyle? _parseStyleFromApi(String value) {
+    return switch (value.toUpperCase()) {
+      'CASUAL' => WardrobeStyle.casual,
+      'SMART_CASUAL' => WardrobeStyle.smartCasual,
+      'FORMAL' => WardrobeStyle.formal,
+      'STREETWEAR' => WardrobeStyle.streetwear,
+      'SPORTY' => WardrobeStyle.sporty,
+      'MINIMAL' => WardrobeStyle.minimal,
+      'VINTAGE' => WardrobeStyle.vintage,
+      'WORKWEAR' => WardrobeStyle.workwear,
+      'PREPPY' => WardrobeStyle.preppy,
+      'OTHER' => WardrobeStyle.other,
+      _ => null,
+    };
+  }
+
+  String _occasionToApi(WardrobeOccasion occasion) {
+    return switch (occasion) {
+      WardrobeOccasion.campus => 'CAMPUS',
+      WardrobeOccasion.casual => 'CASUAL',
+      WardrobeOccasion.work => 'WORK',
+      WardrobeOccasion.dinner => 'DINNER',
+      WardrobeOccasion.formalEvent => 'FORMAL_EVENT',
+      WardrobeOccasion.party => 'PARTY',
+      WardrobeOccasion.sport => 'SPORT',
+      WardrobeOccasion.travel => 'TRAVEL',
+      WardrobeOccasion.outdoor => 'OUTDOOR',
+      WardrobeOccasion.daily => 'DAILY',
+      WardrobeOccasion.other => 'OTHER',
+    };
+  }
+
+  WardrobeOccasion? _parseOccasionFromApi(String value) {
+    return switch (value.toUpperCase()) {
+      'CAMPUS' => WardrobeOccasion.campus,
+      'CASUAL' => WardrobeOccasion.casual,
+      'WORK' => WardrobeOccasion.work,
+      'DINNER' => WardrobeOccasion.dinner,
+      'FORMAL_EVENT' => WardrobeOccasion.formalEvent,
+      'PARTY' => WardrobeOccasion.party,
+      'SPORT' => WardrobeOccasion.sport,
+      'TRAVEL' => WardrobeOccasion.travel,
+      'OUTDOOR' => WardrobeOccasion.outdoor,
+      'DAILY' => WardrobeOccasion.daily,
+      'OTHER' => WardrobeOccasion.other,
+      _ => null,
+    };
   }
 
   void _onDisplayNameChanged() {
@@ -370,18 +482,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             .updateDisplayName(displayName);
       }
 
+      await authRepo.updatePreferences(
+        preferredStyles: _selectedStyles.map(_styleToApi).toList(),
+        preferredColors: _selectedColorNames.toList(),
+        occasions: _selectedOccasions.map(_occasionToApi).toList(),
+      );
+
       await ref.read(authControllerProvider.notifier).completeOnboarding();
       if (mounted) {
         if (context.canPop()) {
           context.pop();
-          final l10n = AppLocalizations.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                l10n != null
-                    ? '${l10n.stylePreferencesTitle} ${l10n.save.toLowerCase()}'
-                    : 'Style preferences updated',
-              ),
+            const SnackBar(
+              content: Text('Style preferences saved successfully'),
               backgroundColor: AppColors.charcoal,
             ),
           );

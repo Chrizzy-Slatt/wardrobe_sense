@@ -1,10 +1,13 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../../shared/widgets/inputs/app_text_field.dart';
+import '../providers/auth_providers.dart';
 
 /// Wardrobe Sense — Light Sage Green Luxury Editorial Forgot Password Screen.
 ///
@@ -14,20 +17,23 @@ import '../../../../shared/widgets/inputs/app_text_field.dart';
 /// - Clean, quiet input form on warm ivory canvas (#FBF9F5).
 /// - Keyboard-safe single-child scroll view.
 /// - Responsive horizontal split on desktop/tablet (width >= 900px).
-class ForgotPasswordScreen extends StatefulWidget {
+class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
 
   static const String editorialHeroImageUrl =
       'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&q=85';
 
   @override
-  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+  ConsumerState<ForgotPasswordScreen> createState() =>
+      _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _emailController;
   bool _submitted = false;
+  bool _isSubmitting = false;
+  String? _serverMessage;
 
   @override
   void initState() {
@@ -41,13 +47,48 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) {
+  Future<void> _submit() async {
+    if (_isSubmitting || !_formKey.currentState!.validate()) {
       return;
     }
+
     setState(() {
-      _submitted = true;
+      _isSubmitting = true;
     });
+
+    try {
+      final message = await ref
+          .read(authRepositoryProvider)
+          .forgotPassword(_emailController.text.trim());
+
+      if (!mounted) return;
+      setState(() {
+        _serverMessage = message;
+        _submitted = true;
+      });
+    } on DioException catch (e) {
+      if (!mounted) return;
+      final data = e.response?.data;
+      final msg = data is Map<String, dynamic> && data['message'] is String
+          ? data['message'] as String
+          : 'Unable to send reset instructions right now. Please try again.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to send reset instructions right now.'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+        });
+      }
+    }
   }
 
   @override
@@ -351,7 +392,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const SizedBox(height: 24),
             PrimaryButton(
               label: 'Send Instructions',
-              onPressed: _submit,
+              isLoading: _isSubmitting,
+              onPressed: _isSubmitting ? null : _submit,
+            ),
+            const SizedBox(height: 12),
+            Center(
+              child: TextButton(
+                onPressed: () => context.push('/auth/reset-password'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(44, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                ),
+                child: Text(
+                  'Already have a reset token?',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.sageInk,
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 20),
             Center(
@@ -423,7 +483,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'We have dispatched instructions to ${_emailController.text.trim()} if an active account is linked to it.',
+            _serverMessage ??
+                'We have dispatched instructions to ${_emailController.text.trim()} if an active account is linked to it.',
             textAlign: TextAlign.center,
             style: GoogleFonts.plusJakartaSans(
               fontSize: 13,
@@ -431,10 +492,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               height: 1.5,
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           PrimaryButton(
-            label: 'Back to Sign In',
+            label: 'Enter Reset Token',
+            onPressed: () => context.push('/auth/reset-password'),
+          ),
+          const SizedBox(height: 12),
+          TextButton(
             onPressed: () => context.go('/auth/login'),
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+            child: Text(
+              'Back to Sign In',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.deepLuxuryAccent,
+              ),
+            ),
           ),
         ],
       ),
