@@ -22,6 +22,7 @@ abstract interface class CheckoutRemoteDataSource {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? quoteId,
     String? notes,
   });
 
@@ -101,6 +102,7 @@ final class DioCheckoutRemoteDataSource implements CheckoutRemoteDataSource {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? quoteId,
     String? notes,
   }) =>
       _guard(() async {
@@ -110,6 +112,7 @@ final class DioCheckoutRemoteDataSource implements CheckoutRemoteDataSource {
             'addressId': addressId,
             'courierCode': courierCode,
             'serviceCode': serviceCode,
+            if (quoteId != null && quoteId.isNotEmpty) 'quoteId': quoteId,
             if (notes != null && notes.isNotEmpty) 'notes': notes,
           },
         );

@@ -43,6 +43,26 @@ abstract class OrderPaymentSummaryModel with _$OrderPaymentSummaryModel {
 }
 
 @freezed
+abstract class OrderShipmentSummaryModel with _$OrderShipmentSummaryModel {
+  const factory OrderShipmentSummaryModel({
+    required String id,
+    @Default('MOCK') String provider,
+    String? courierCode,
+    String? serviceCode,
+    required String status,
+    String? trackingNumber,
+    @Default(true) bool isSimulated,
+    String? etd,
+    @Default(<Map<String, dynamic>>[]) List<Map<String, dynamic>> trackingEvents,
+    DateTime? shippedAt,
+    DateTime? deliveredAt,
+  }) = _OrderShipmentSummaryModel;
+
+  factory OrderShipmentSummaryModel.fromJson(Map<String, dynamic> json) =>
+      _$OrderShipmentSummaryModelFromJson(json);
+}
+
+@freezed
 abstract class OrderModel with _$OrderModel {
   const OrderModel._();
 
@@ -57,6 +77,9 @@ abstract class OrderModel with _$OrderModel {
     required num totalAmount,
     required String shippingProvider,
     required String shippingService,
+    int? shippingWeightGrams,
+    String? shippingEtd,
+    OrderShipmentSummaryModel? shipment,
     Map<String, dynamic>? shippingAddress,
     String? notes,
     @Default(<OrderItemModel>[]) List<OrderItemModel> items,
@@ -76,4 +99,3 @@ abstract class OrderModel with _$OrderModel {
 
   double get totalAmountDouble => totalAmount.toDouble();
 }
-

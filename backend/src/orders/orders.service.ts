@@ -27,6 +27,7 @@ export class OrdersService {
       where: { userId },
       include: {
         items: true,
+        shipment: true,
         payments: {
           orderBy: { attemptNumber: 'desc' },
           take: 1,
@@ -48,6 +49,17 @@ export class OrdersService {
         totalAmount: Number(order.totalAmount),
         shippingProvider: order.shippingProvider,
         shippingService: order.shippingService,
+        shippingWeightGrams: order.shippingWeightGrams ?? null,
+        shippingEtd: order.shippingEtd ?? null,
+        shipment: order.shipment
+          ? {
+              id: order.shipment.id,
+              status: order.shipment.status,
+              trackingNumber: order.shipment.trackingNumber,
+              isSimulated: order.shipment.isSimulated,
+              etd: order.shipment.etd,
+            }
+          : null,
         itemsCount: order.items.reduce((acc, i) => acc + i.quantity, 0),
         firstItemName: order.items[0]?.productNameSnapshot ?? 'Item',
         firstItemImage: order.items[0]?.imageUrlSnapshot ?? null,
@@ -78,6 +90,7 @@ export class OrdersService {
       },
       include: {
         items: true,
+        shipment: true,
         payments: {
           orderBy: { attemptNumber: 'desc' },
           take: 1,
@@ -102,6 +115,26 @@ export class OrdersService {
       totalAmount: Number(order.totalAmount),
       shippingProvider: order.shippingProvider,
       shippingService: order.shippingService,
+      shippingWeightGrams: order.shippingWeightGrams ?? null,
+      shippingEtd: order.shippingEtd ?? null,
+      shippingOrigin: order.shippingOriginSnapshot ?? null,
+      shipment: order.shipment
+        ? {
+            id: order.shipment.id,
+            provider: order.shipment.provider,
+            courierCode: order.shipment.courierCode,
+            serviceCode: order.shipment.serviceCode,
+            status: order.shipment.status,
+            trackingNumber: order.shipment.trackingNumber,
+            isSimulated: order.shipment.isSimulated,
+            etd: order.shipment.etd,
+            trackingEvents: Array.isArray(order.shipment.trackingEvents)
+              ? order.shipment.trackingEvents
+              : [],
+            shippedAt: order.shipment.shippedAt,
+            deliveredAt: order.shipment.deliveredAt,
+          }
+        : null,
       shippingAddress: order.shippingAddressSnapshot,
       notes: order.notes,
       paymentExpiresAt: order.paymentExpiresAt ?? null,

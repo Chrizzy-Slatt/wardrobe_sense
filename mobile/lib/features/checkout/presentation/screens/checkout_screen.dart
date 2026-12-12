@@ -63,11 +63,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     setState(() => _isSubmitting = true);
 
     try {
+      final quoteId = ref.read(checkoutQuoteProvider).value?.quoteId;
       final repo = ref.read(checkoutRepositoryProvider);
       final order = await repo.createOrder(
         addressId: addressId,
         courierCode: shipping.courierCode,
         serviceCode: shipping.serviceCode,
+        quoteId: quoteId,
         notes: _notesController.text.trim(),
       );
 
@@ -79,6 +81,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         context.pushReplacement('/order-confirmation', extra: order);
       }
     } catch (e) {
+      final message = e.toString();
+      if (message.toLowerCase().contains('quote')) {
+        ref.invalidate(checkoutQuoteProvider);
+        ref.invalidate(shippingOptionsProvider(addressId));
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -225,21 +232,35 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         }
 
                         return Column(
-                          children: options.map((option) {
-                            final isSelected =
-                                selectedShipping?.serviceCode == option.serviceCode;
-                            return _CourierOptionTile(
-                              option: option,
-                              isSelected: isSelected,
-                              currencyFormat: currencyFormat,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                ref
-                                    .read(selectedShippingOptionProvider.notifier)
-                                    .state = option;
-                              },
-                            );
-                          }).toList(),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (options.first.totalWeightGrams != null)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Text(
+                                  'Estimated parcel weight: ${options.first.totalWeightGrams}g (${options.first.billableWeightKg ?? 1} kg billable) • Simulated rates',
+                                  style: GoogleFonts.dmMono(
+                                    fontSize: 10.5,
+                                    color: AppColors.secondaryMutedText,
+                                  ),
+                                ),
+                              ),
+                            ...options.map((option) {
+                              final isSelected =
+                                  selectedShipping?.serviceCode == option.serviceCode;
+                              return _CourierOptionTile(
+                                option: option,
+                                isSelected: isSelected,
+                                currencyFormat: currencyFormat,
+                                onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  ref
+                                      .read(selectedShippingOptionProvider.notifier)
+                                      .state = option;
+                                },
+                              );
+                            }),
+                          ],
                         );
                       },
                     );

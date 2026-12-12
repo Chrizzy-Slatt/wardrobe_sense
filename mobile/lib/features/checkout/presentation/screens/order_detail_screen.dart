@@ -7,6 +7,7 @@ import '../../../../design/design.dart';
 import '../../../../shared/widgets/feedback/empty_state.dart';
 import '../../../../shared/widgets/feedback/error_state.dart';
 import '../../../../shared/widgets/feedback/loading_state.dart';
+import '../../data/models/order_model.dart';
 import '../../../payments/data/models/payment_model.dart';
 import '../../../payments/presentation/providers/payment_providers.dart';
 import '../../../payments/presentation/providers/payment_sync_controller.dart';
@@ -209,6 +210,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen>
                           children: [
                             _OrderTimelineCard(orderStatus: order.status),
                             const SizedBox(height: 16),
+                            _ShipmentTrackingCard(order: order),
+                            const SizedBox(height: 16),
                             PaymentSyncNoticeBanner(
                               state: state,
                               onRetrySync: () => controller.syncNow(),
@@ -263,6 +266,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _OrderTimelineCard(orderStatus: order.status),
+                const SizedBox(height: 16),
+                _ShipmentTrackingCard(order: order),
                 const SizedBox(height: 16),
                 PaymentSyncNoticeBanner(
                   state: state,
@@ -526,6 +531,151 @@ class _PaymentAttemptsCard extends StatelessWidget {
               ),
             );
           }),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShipmentTrackingCard extends StatelessWidget {
+  const _ShipmentTrackingCard({required this.order});
+
+  final OrderModel order;
+
+  @override
+  Widget build(BuildContext context) {
+    final shipment = order.shipment;
+    final trackingNumber = shipment?.trackingNumber;
+    final events = shipment?.trackingEvents ?? const <Map<String, dynamic>>[];
+
+    return DossierCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  'SHIPMENT & TRACKING',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.dmMono(
+                    fontSize: 9.0,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.4,
+                    color: AppColors.secondaryMutedText,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.secondarySurface,
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
+                  border: Border.all(color: AppColors.hairlineDivider),
+                ),
+                child: Text(
+                  (shipment?.isSimulated ?? true)
+                      ? 'SIMULATED LOGISTICS'
+                      : 'CARRIER TRACKING',
+                  style: GoogleFonts.dmMono(
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.secondaryMutedText,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '${order.shippingProvider} • ${order.shippingService}'
+            '${order.shippingEtd != null ? ' • ETD ${order.shippingEtd}' : ''}'
+            '${order.shippingWeightGrams != null ? ' • ${order.shippingWeightGrams}g' : ''}',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primaryTypographyInk,
+            ),
+          ),
+          if (trackingNumber != null && trackingNumber.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Text(
+                  'Resi: ',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 12,
+                    color: AppColors.secondaryMutedText,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    trackingNumber,
+                    style: GoogleFonts.dmMono(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primaryTypographyInk,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ] else ...[
+            const SizedBox(height: 6),
+            Text(
+              shipment == null
+                  ? 'Shipment tracking will appear once the order is processed for dispatch.'
+                  : 'Shipment status: ${shipment.status} (awaiting dispatch)',
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 12,
+                color: AppColors.secondaryMutedText,
+              ),
+            ),
+          ],
+          if (events.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: AppColors.hairlineDivider),
+            const SizedBox(height: 10),
+            ...events.reversed.map((event) {
+              final title = (event['title'] ?? event['status'] ?? '').toString();
+              final desc = (event['description'] ?? '').toString();
+              final location = (event['location'] ?? '').toString();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryTypographyInk,
+                      ),
+                    ),
+                    if (location.isNotEmpty)
+                      Text(
+                        location,
+                        style: GoogleFonts.dmMono(
+                          fontSize: 10.5,
+                          color: AppColors.secondaryMutedText,
+                        ),
+                      ),
+                    if (desc.isNotEmpty)
+                      Text(
+                        desc,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11.5,
+                          color: AppColors.secondaryMutedText,
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            }),
+          ],
         ],
       ),
     );

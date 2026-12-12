@@ -13,9 +13,12 @@ export class CreateOrderDto {
   @IsNotEmpty()
   serviceCode!: string;
 
+  @IsUUID()
+  @IsOptional()
+  quoteId?: string;
+
   @IsString()
   @IsOptional()
   @MaxLength(500)
   notes?: string;
 }
-

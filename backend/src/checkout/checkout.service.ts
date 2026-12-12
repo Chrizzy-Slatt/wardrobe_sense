@@ -1,10 +1,11 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
-import { ShippingQuoteService } from './services/shipping-quote.service.js';
+import { ShippingQuoteService, type CartWeightItemInput } from './services/shipping-quote.service.js';
 import type { ShippingQuoteDto } from './dto/shipping-quote.dto.js';
 import type { CreateOrderDto } from './dto/create-order.dto.js';
 import { OrderStatus, InventoryMovementType } from '../generated/prisma/client.js';
@@ -27,13 +28,39 @@ export class CheckoutService {
 
     const cart = await this.prisma.cart.findUnique({
       where: { userId },
-      include: { items: true },
+      include: {
+        items: {
+          include: {
+            product: true,
+            variant: true,
+          },
+        },
+      },
     });
 
-    const totalWeightGrams = Math.max(500, (cart?.items.length ?? 1) * 450);
+    let totalWeightGrams = 500;
+    if (cart && cart.items.length > 0) {
+      const weightSummary = this.shippingQuoteService.computeCartWeightAndHash(
+        cart.items.map((item) => ({
+          variantId: item.variantId,
+          quantity: item.quantity,
+          unitPrice: Number(
+            item.variant?.priceOverride ?? item.product?.price ?? 0,
+          ),
+          productWeightGrams: item.product?.weightGrams ?? null,
+          variantWeightGrams: item.variant?.weightGrams ?? null,
+        })),
+      );
+      totalWeightGrams = weightSummary.totalWeightGrams;
+    }
 
-    return this.shippingQuoteService.getAvailableRates(
-      address.city,
+    return this.shippingQuoteService.getAvailableRatesAsync(
+      {
+        city: address.city,
+        province: address.province,
+        postalCode: address.postalCode,
+        country: address.country,
+      },
       totalWeightGrams,
     );
   }
@@ -69,12 +96,21 @@ export class CheckoutService {
     }
 
     let subtotal = 0;
+    const weightInputs: CartWeightItemInput[] = [];
     const items = cart.items.map((item) => {
       const unitPrice = Number(
         item.variant.priceOverride ?? item.product.price,
       );
       const lineTotal = unitPrice * item.quantity;
       subtotal += lineTotal;
+
+      weightInputs.push({
+        variantId: item.variantId,
+        quantity: item.quantity,
+        unitPrice,
+        productWeightGrams: item.product.weightGrams ?? null,
+        variantWeightGrams: item.variant.weightGrams ?? null,
+      });
 
       return {
         cartItemId: item.id,
@@ -90,18 +126,67 @@ export class CheckoutService {
       };
     });
 
-    const totalWeightGrams = Math.max(500, cart.items.length * 450);
-    const shipping = this.shippingQuoteService.calculateShippingCost(
-      address.city,
+    const { totalWeightGrams, billableWeightKg, cartHash } =
+      this.shippingQuoteService.computeCartWeightAndHash(weightInputs);
+
+    const origin = this.shippingQuoteService.getConfiguredOrigin();
+    const destination = {
+      city: address.city,
+      province: address.province,
+      postalCode: address.postalCode,
+      country: address.country,
+    };
+
+    const shipping = await this.shippingQuoteService.calculateShippingCostAsync(
+      destination,
       dto.courierCode,
       dto.serviceCode,
       totalWeightGrams,
     );
 
+    const ttlMinutes = this.shippingQuoteService.getQuoteTtlMinutes();
+    const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
+
+    let quoteId: string | null = null;
+    const quoteDelegate = (
+      this.prisma as unknown as {
+        shippingQuote?: PrismaService['shippingQuote'];
+      }
+    ).shippingQuote;
+
+    if (quoteDelegate && typeof quoteDelegate.create === 'function') {
+      const savedQuote = await quoteDelegate.create({
+        data: {
+          userId,
+          addressId: address.id,
+          cartId: cart.id,
+          cartHash,
+          provider: shipping.provider,
+          isSimulated: shipping.isSimulated,
+          originSnapshot: origin as unknown as object,
+          destinationSnapshot: destination as unknown as object,
+          courierCode: shipping.courierCode,
+          serviceCode: shipping.serviceCode,
+          totalWeightGrams,
+          shippingFee: shipping.cost,
+          etd: shipping.etd,
+          expiresAt,
+        },
+      });
+      quoteId = savedQuote.id;
+    }
+
     const discountAmount = 0;
     const totalAmount = subtotal + shipping.cost - discountAmount;
 
     return {
+      quoteId,
+      expiresAt: expiresAt.toISOString(),
+      totalWeightGrams,
+      billableWeightKg,
+      isSimulated: shipping.isSimulated,
+      shippingProvider: shipping.provider,
+      origin,
       subtotal,
       shippingFee: shipping.cost,
       shippingOption: shipping,
@@ -155,6 +240,7 @@ export class CheckoutService {
       // 2. Authoritative Stock Validation & Inventory Reservation
       let subtotal = 0;
       const orderItemsData = [];
+      const weightInputs: CartWeightItemInput[] = [];
 
       for (const item of cart.items) {
         const queryRawFn = (tx as unknown as { $queryRaw?: unknown }).$queryRaw;
@@ -196,6 +282,14 @@ export class CheckoutService {
         const lineSubtotal = unitPrice * item.quantity;
         subtotal += lineSubtotal;
 
+        weightInputs.push({
+          variantId: item.variantId,
+          quantity: item.quantity,
+          unitPrice,
+          productWeightGrams: item.product.weightGrams ?? null,
+          variantWeightGrams: variant.weightGrams ?? item.variant.weightGrams ?? null,
+        });
+
         const imageUrl = item.product.images[0]?.imageUrl ?? null;
 
         orderItemsData.push({
@@ -213,14 +307,75 @@ export class CheckoutService {
         });
       }
 
-      // 3. Shipping Calculation
-      const totalWeightGrams = Math.max(500, cart.items.length * 450);
-      const shippingOption = this.shippingQuoteService.calculateShippingCost(
-        address.city,
-        dto.courierCode,
-        dto.serviceCode,
-        totalWeightGrams,
-      );
+      // 3. Authoritative Shipping Weight, Quote Validation & Calculation
+      const { totalWeightGrams, cartHash } =
+        this.shippingQuoteService.computeCartWeightAndHash(weightInputs);
+      const origin = this.shippingQuoteService.getConfiguredOrigin();
+      const destination = {
+        city: address.city,
+        province: address.province,
+        postalCode: address.postalCode,
+        country: address.country,
+      };
+
+      const shippingOption =
+        await this.shippingQuoteService.calculateShippingCostAsync(
+          destination,
+          dto.courierCode,
+          dto.serviceCode,
+          totalWeightGrams,
+        );
+
+      const now = new Date();
+      let validatedQuoteId: string | null = null;
+      const txQuoteDelegate = (
+        tx as unknown as {
+          shippingQuote?: typeof tx.shippingQuote;
+        }
+      ).shippingQuote;
+
+      if (dto.quoteId && txQuoteDelegate) {
+        const queryRawFn = (tx as unknown as { $queryRaw?: unknown }).$queryRaw;
+        if (typeof queryRawFn === 'function') {
+          await tx.$queryRaw`
+            SELECT id FROM "ShippingQuote" WHERE id = ${dto.quoteId}::uuid FOR UPDATE
+          `;
+        }
+
+        const quote = await txQuoteDelegate.findUnique({
+          where: { id: dto.quoteId },
+        });
+
+        if (!quote) {
+          throw new NotFoundException(`Shipping quote not found: ${dto.quoteId}`);
+        }
+        if (quote.userId !== userId) {
+          throw new ForbiddenException('Shipping quote does not belong to the current user.');
+        }
+        if (quote.consumedAt) {
+          throw new BadRequestException('Shipping quote has already been consumed. Please refresh your quote.');
+        }
+        if (quote.expiresAt.getTime() <= now.getTime()) {
+          throw new BadRequestException('Shipping quote has expired. Please refresh your shipping quote.');
+        }
+        if (quote.addressId !== dto.addressId) {
+          throw new BadRequestException('Shipping address changed after quote was generated. Please refresh your quote.');
+        }
+        if (quote.cartHash !== cartHash) {
+          throw new BadRequestException('Cart contents or weights changed after quote was generated. Please refresh your quote.');
+        }
+        if (
+          quote.courierCode.toUpperCase() !== dto.courierCode.toUpperCase() ||
+          quote.serviceCode.toUpperCase() !== dto.serviceCode.toUpperCase()
+        ) {
+          throw new BadRequestException('Selected courier or service does not match the shipping quote.');
+        }
+        if (Math.abs(Number(quote.shippingFee) - shippingOption.cost) > 0.01) {
+          throw new BadRequestException('Shipping rate changed. Please refresh your shipping quote.');
+        }
+
+        validatedQuoteId = quote.id;
+      }
 
       const discountAmount = 0;
       const totalAmount = subtotal + shippingOption.cost - discountAmount;
@@ -255,6 +410,9 @@ export class CheckoutService {
           shippingAddressSnapshot: addressSnapshot,
           shippingProvider: dto.courierCode.toUpperCase(),
           shippingService: dto.serviceCode.toUpperCase(),
+          shippingWeightGrams: totalWeightGrams,
+          shippingEtd: shippingOption.etd,
+          shippingOriginSnapshot: origin as unknown as object,
           notes: dto.notes ?? null,
           paymentExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
           items: {
@@ -265,6 +423,26 @@ export class CheckoutService {
           items: true,
         },
       });
+
+      // 6b. Atomically consume validated ShippingQuote
+      if (validatedQuoteId && txQuoteDelegate) {
+        const consumed = await txQuoteDelegate.updateMany({
+          where: {
+            id: validatedQuoteId,
+            userId,
+            consumedAt: null,
+          },
+          data: {
+            consumedAt: now,
+            orderId: order.id,
+          },
+        });
+        if (consumed.count === 0) {
+          throw new BadRequestException(
+            'Shipping quote was already consumed concurrently. Please refresh your quote.',
+          );
+        }
+      }
 
       // 7. Record Inventory Movements
       for (const item of orderItemsData) {
@@ -288,4 +466,3 @@ export class CheckoutService {
     });
   }
 }
-

@@ -20,6 +20,7 @@ abstract interface class CheckoutRepository {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? quoteId,
     String? notes,
   });
 
@@ -69,12 +70,14 @@ final class DefaultCheckoutRepository implements CheckoutRepository {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? quoteId,
     String? notes,
   }) =>
       _remote.createOrder(
         addressId: addressId,
         courierCode: courierCode,
         serviceCode: serviceCode,
+        quoteId: quoteId,
         notes: notes,
       );
 
