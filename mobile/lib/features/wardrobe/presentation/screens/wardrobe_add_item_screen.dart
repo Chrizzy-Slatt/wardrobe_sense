@@ -365,7 +365,15 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
             : _notesController.text.trim(),
       );
 
-      final created = await repository.createItem(request);
+      var created = await repository.createItem(request);
+
+      if (_isFavorite && !created.isFavorite) {
+        created = await repository.updateItem(
+          userId: effectiveUserId,
+          itemId: created.id,
+          changes: const <String, dynamic>{'isFavorite': true},
+        );
+      }
 
       // If an image was selected, upload it
       if (_selectedImage != null) {

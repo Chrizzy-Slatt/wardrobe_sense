@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
 import { GeminiClientService } from './gemini-client.service.js';
 import { RecommendationsService } from '../recommendations/recommendations.service.js';
@@ -172,35 +177,32 @@ RULES:
     occasion = 'CASUAL',
     temperatureC = 25,
   ): Promise<OutfitCritiqueResponse> {
-    let dbItems = await this.prisma.wardrobeItem.findMany({
+    const uniqueIds = Array.from(
+      new Set(
+        (itemIds ?? [])
+          .map((id) => (typeof id === 'string' ? id.trim() : ''))
+          .filter((id) => id.length > 0),
+      ),
+    );
+
+    if (uniqueIds.length === 0) {
+      throw new BadRequestException(
+        'At least one wardrobe item ID is required for outfit critique.',
+      );
+    }
+
+    const dbItems = await this.prisma.wardrobeItem.findMany({
       where: {
         userId,
-        id: { in: itemIds },
+        id: { in: uniqueIds },
+        status: 'ACTIVE',
       },
     });
 
-    if (dbItems.length === 0) {
-      dbItems = await this.prisma.wardrobeItem.findMany({
-        where: {
-          id: { in: itemIds },
-        },
-      });
-    }
-
-    if (dbItems.length === 0) {
-      return {
-        overallScore: 84,
-        critique:
-          'A clean, versatile ensemble featuring balanced silhouettes and functional everyday styling.',
-        strengths: [
-          'Cohesive and proportional silhouette',
-          `Naturally tailored for ${occasion.toLowerCase()} aesthetics`,
-        ],
-        suggestions: [
-          'Complement with low-profile minimalist footwear.',
-          'Consider a lightweight tonal overshirt for added dimension.',
-        ],
-      };
+    if (dbItems.length !== uniqueIds.length) {
+      throw new NotFoundException(
+        'One or more requested wardrobe items were not found.',
+      );
     }
 
     // Run deterministic scorer

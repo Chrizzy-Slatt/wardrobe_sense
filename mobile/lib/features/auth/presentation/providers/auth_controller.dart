@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../wardrobe/presentation/providers/wardrobe_dependencies.dart';
+import '../../../wardrobe/presentation/providers/wardrobe_list_controller.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'auth_providers.dart';
 
@@ -69,10 +73,14 @@ class AuthController extends Notifier<AuthState> {
     required String email,
     required String password,
   }) async {
+    final previousUserId = state.userId;
     state = const AuthState.loading();
 
     try {
       final response = await _repository.register(email, password);
+      if (previousUserId != null && previousUserId != response.user.id) {
+        await _clearWardrobeCacheSafely(previousUserId);
+      }
 
       // A newly registered account always starts in an un-onboarded state.
       state = AuthState.authenticated(
@@ -95,10 +103,14 @@ class AuthController extends Notifier<AuthState> {
     required String email,
     required String password,
   }) async {
+    final previousUserId = state.userId;
     state = const AuthState.loading();
 
     try {
       final response = await _repository.login(email, password);
+      if (previousUserId != null && previousUserId != response.user.id) {
+        await _clearWardrobeCacheSafely(previousUserId);
+      }
 
       // Fetch full user profile after login.
       final user = await _repository.getCurrentUser();
@@ -120,6 +132,8 @@ class AuthController extends Notifier<AuthState> {
 
   /// Logs out the current session.
   Future<void> logout() async {
+    final previousUserId = state.userId;
+
     try {
       await _repository.logout();
     } catch (_) {
@@ -128,11 +142,32 @@ class AuthController extends Notifier<AuthState> {
 
     await _repository.clearSession();
     state = const AuthState.unauthenticated();
+
+    if (previousUserId != null) {
+      await _clearWardrobeCacheSafely(previousUserId);
+    }
   }
 
   /// Called by the Dio interceptor when the session has permanently expired.
   void onSessionExpired() {
+    final previousUserId = state.userId;
     state = const AuthState.unauthenticated();
+
+    if (previousUserId != null) {
+      unawaited(_clearWardrobeCacheSafely(previousUserId));
+    }
+  }
+
+  Future<void> _clearWardrobeCacheSafely(String userId) async {
+    if (!ref.mounted) return;
+    try {
+      await ref.read(wardrobeRepositoryProvider).clearCache(userId: userId);
+    } catch (_) {
+      // Cache cleanup failure must never block logout/session expiration.
+    }
+    if (ref.mounted) {
+      ref.invalidate(wardrobeListControllerProvider(userId));
+    }
   }
 
   /// Marks onboarding as completed and refreshes auth state.

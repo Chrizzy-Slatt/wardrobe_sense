@@ -14,6 +14,7 @@ import {
 } from '../generated/prisma/enums.js';
 
 import { PrismaService } from '../database/prisma.service.js';
+import type { StorageService } from '../storage/storage.service.js';
 
 import { CreateWardrobeItemDto } from './dto/create-wardrobe-item.dto.js';
 import { RecordWearDto } from './dto/record-wear.dto.js';
@@ -39,9 +40,15 @@ describe('WardrobeService', () => {
     $transaction: jest.fn(),
   } as unknown as PrismaService;
 
+  const storageService = {
+    getPublicUrl: jest.fn((key: string) => `http://localhost:3000/uploads/${key}`),
+    storeFile: jest.fn(),
+    deleteFile: jest.fn(),
+  } as unknown as StorageService;
+
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new WardrobeService(prisma);
+    service = new WardrobeService(prisma, storageService);
   });
 
   it('creates an item for the authenticated user and normalizes text', async () => {
@@ -372,6 +379,9 @@ describe('WardrobeService', () => {
         }),
       },
       wardrobeItem: {
+        findUnique: jest.fn().mockResolvedValue({
+          lastWornAt: null,
+        }),
         update: jest.fn().mockResolvedValue({
           id: 'item-1',
           userId: 'user-a',

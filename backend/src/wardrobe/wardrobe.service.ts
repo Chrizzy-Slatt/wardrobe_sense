@@ -52,6 +52,7 @@ export class WardrobeService {
         purchaseDate: input.purchaseDate
           ? new Date(input.purchaseDate)
           : undefined,
+        isFavorite: input.isFavorite ?? false,
         notes: this.normalizeOptionalText(input.notes),
       },
     });
@@ -325,6 +326,16 @@ export class WardrobeService {
     }
 
     const result = await this.prisma.$transaction(async (tx) => {
+      const current = await tx.wardrobeItem.findUnique({
+        where: { id: itemId },
+        select: { lastWornAt: true },
+      });
+
+      const nextLastWornAt =
+        !current?.lastWornAt || wornAt.getTime() > current.lastWornAt.getTime()
+          ? wornAt
+          : current.lastWornAt;
+
       const wear = await tx.wearHistory.create({
         data: {
           wardrobeItemId: itemId,
@@ -342,7 +353,7 @@ export class WardrobeService {
           wearCount: {
             increment: 1,
           },
-          lastWornAt: wornAt,
+          lastWornAt: nextLastWornAt,
         },
         include: {
           images: {
@@ -438,72 +449,123 @@ export class WardrobeService {
   ) {
     await this.ensureOwnedItem(userId, itemId);
 
-    const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    let normalizedMime = (file.mimetype || '').toLowerCase();
-    if (normalizedMime === 'image/jpg') {
-      normalizedMime = 'image/jpeg';
+    const maxBytes = 10 * 1024 * 1024;
+    if (!file.buffer || file.buffer.length === 0) {
+      throw new BadRequestException('Image file must not be empty.');
     }
-    if (!allowedMimeTypes.includes(normalizedMime)) {
-      const lowerName = (file.filename || '').toLowerCase();
-      if (lowerName.endsWith('.png')) {
-        normalizedMime = 'image/png';
-      } else if (lowerName.endsWith('.webp')) {
-        normalizedMime = 'image/webp';
-      } else if (
-        lowerName.endsWith('.jpg') ||
-        lowerName.endsWith('.jpeg') ||
-        lowerName.endsWith('.heic') ||
-        lowerName.endsWith('.heif') ||
-        normalizedMime === 'application/octet-stream'
-      ) {
-        normalizedMime = 'image/jpeg';
-      }
-    }
-
-    if (!allowedMimeTypes.includes(normalizedMime)) {
+    if (file.buffer.length > maxBytes) {
       throw new BadRequestException(
-        `Invalid file type ${file.mimetype}. Allowed types: ${allowedMimeTypes.join(', ')}`,
+        'Image file exceeds the maximum allowed size of 10 MB.',
       );
     }
 
-    const ext =
-      normalizedMime === 'image/png'
-        ? 'png'
-        : normalizedMime === 'image/webp'
-          ? 'webp'
-          : 'jpg';
-    const objectKey = `wardrobe/${userId}/${itemId}/${randomUUID()}.${ext}`;
+    const inspected = this.inspectImageBuffer(file.buffer);
+    if (!inspected) {
+      throw new BadRequestException(
+        'Unsupported or corrupted image file. Allowed formats: JPEG, PNG, WEBP.',
+      );
+    }
+
+    const rawMime = (file.mimetype || '').trim().toLowerCase();
+    const normalizedDeclaredMime =
+      rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
+
+    if (
+      normalizedDeclaredMime &&
+      normalizedDeclaredMime !== 'application/octet-stream' &&
+      normalizedDeclaredMime !== inspected.mimeType
+    ) {
+      throw new BadRequestException(
+        `Image MIME type (${file.mimetype}) does not match actual ${inspected.mimeType} content.`,
+      );
+    }
+
+    const objectKey = `wardrobe/${userId}/${itemId}/${randomUUID()}.${inspected.ext}`;
 
     const stored = await this.storageService.storeFile(
       file.buffer,
       objectKey,
-      normalizedMime,
+      inspected.mimeType,
     );
 
-    const existingImagesCount = await this.prisma.wardrobeItemImage.count({
-      where: { wardrobeItemId: itemId },
-    });
+    try {
+      const image = await this.prisma.$transaction(async (tx) => {
+        const existingImagesCount = await tx.wardrobeItemImage.count({
+          where: { wardrobeItemId: itemId },
+        });
 
-    const isPrimary = existingImagesCount === 0;
+        return tx.wardrobeItemImage.create({
+          data: {
+            wardrobeItemId: itemId,
+            objectKey: stored.objectKey,
+            mimeType: stored.mimeType,
+            byteSize: stored.byteSize,
+            width: inspected.width,
+            height: inspected.height,
+            checksumSha256: stored.checksumSha256,
+            isPrimary: existingImagesCount === 0,
+            sortOrder: existingImagesCount,
+          },
+        });
+      });
 
-    const image = await this.prisma.wardrobeItemImage.create({
-      data: {
-        wardrobeItemId: itemId,
-        objectKey: stored.objectKey,
-        mimeType: stored.mimeType,
-        byteSize: stored.byteSize,
-        width: 1080,
-        height: 1080,
-        checksumSha256: stored.checksumSha256,
-        isPrimary,
-        sortOrder: existingImagesCount,
-      },
-    });
+      return {
+        ...image,
+        url: stored.publicUrl,
+      };
+    } catch (error) {
+      await this.storageService.deleteFile(stored.objectKey);
+      throw error;
+    }
+  }
 
-    return {
-      ...image,
-      url: stored.publicUrl,
-    };
+  private inspectImageBuffer(buffer: Buffer): {
+    mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+    ext: 'jpg' | 'png' | 'webp';
+    width: number;
+    height: number;
+  } | null {
+    // PNG: 8-byte signature + IHDR chunk (width/height at bytes 16..23)
+    if (
+      buffer.length >= 24 &&
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47 &&
+      buffer[4] === 0x0d &&
+      buffer[5] === 0x0a &&
+      buffer[6] === 0x1a &&
+      buffer[7] === 0x0a &&
+      buffer.subarray(12, 16).toString('ascii') === 'IHDR'
+    ) {
+      const width = buffer.readUInt32BE(16);
+      const height = buffer.readUInt32BE(20);
+      if (width === 0 || height === 0) {
+        return null;
+      }
+      return { mimeType: 'image/png', ext: 'png', width, height };
+    }
+
+    // WEBP: RIFF....WEBP + chunk header (>= 20 bytes)
+    if (
+      buffer.length >= 20 &&
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+    ) {
+      return { mimeType: 'image/webp', ext: 'webp', width: 1080, height: 1080 };
+    }
+
+    // JPEG: SOI (FF D8 FF) + minimum structural payload (>= 32 bytes)
+    if (
+      buffer.length >= 32 &&
+      buffer[0] === 0xff &&
+      buffer[1] === 0xd8 &&
+      buffer[2] === 0xff
+    ) {
+      return { mimeType: 'image/jpeg', ext: 'jpg', width: 1080, height: 1080 };
+    }
+
+    return null;
   }
 
   async deleteImage(
