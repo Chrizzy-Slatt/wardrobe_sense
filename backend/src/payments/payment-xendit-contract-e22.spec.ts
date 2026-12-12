@@ -695,4 +695,36 @@ describe('Phase E2.2 — Xendit Contract Gap Fix & Webhook Recovery (E22-TC01..E
     expect(dbState.variantStock.reservedQuantity).toBe(1);
     expect(dbState.inventoryMovements).toHaveLength(0);
   });
+
+  it('E4-PRE-409: HTTP 409 Conflict during createSession keeps PENDING intent, flags reconciliation, and blocks blind retry', async () => {
+    let postCalls = 0;
+    xenditProvider.setFetchImpl(async () => {
+      postCalls += 1;
+      return {
+        ok: false,
+        status: 409,
+        text: async () =>
+          JSON.stringify({
+            error_code: 'DUPLICATE_ERROR',
+            message: 'Payment session reference already exists',
+          }),
+      } as Response;
+    });
+
+    await expect(
+      paymentsService.createPaymentForOrder('user-1', 'order-e22-1', {}),
+    ).rejects.toThrow(PaymentProviderError);
+
+    expect(dbState.payments).toHaveLength(1);
+    expect(dbState.payments[0].status).toBe(PaymentStatus.PENDING);
+    expect(dbState.payments[0].requiresReconciliation).toBe(true);
+    expect(dbState.variantStock.reservedQuantity).toBe(1);
+    expect(dbState.inventoryMovements).toHaveLength(0);
+
+    // Subsequent retry must be blocked without calling POST /sessions again
+    await expect(
+      paymentsService.createPaymentForOrder('user-1', 'order-e22-1', {}),
+    ).rejects.toThrow(ConflictException);
+    expect(postCalls).toBe(1);
+  });
 });

@@ -1049,6 +1049,7 @@ export class PaymentsService {
       status >= 400 &&
       status < 500 &&
       status !== 408 &&
+      status !== 409 &&
       status !== 429
     );
   }
