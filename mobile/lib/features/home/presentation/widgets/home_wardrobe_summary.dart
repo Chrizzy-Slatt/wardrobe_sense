@@ -30,7 +30,7 @@ class HomeWardrobeSummary extends StatelessWidget {
       rotationHint = '$wornCount of ${items.length} worn';
     }
 
-    final cpw = _computeAverageCpw(items);
+    final cpw = computeAverageCpw(items);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
@@ -132,7 +132,8 @@ class HomeWardrobeSummary extends StatelessWidget {
     );
   }
 
-  _CpwResult _computeAverageCpw(List<WardrobeItemModel> items) {
+  /// Computes the average Cost Per Wear across wardrobe items with valid price and wear count.
+  static CpwResult computeAverageCpw(List<WardrobeItemModel> items) {
     double totalCpw = 0;
     int counted = 0;
 
@@ -149,7 +150,7 @@ class HomeWardrobeSummary extends StatelessWidget {
     }
 
     if (counted == 0) {
-      return const _CpwResult(value: '—', hint: 'Add price & wears');
+      return const CpwResult(value: '—', hint: 'Add price & wears');
     }
 
     final avg = (totalCpw / counted).round();
@@ -159,15 +160,16 @@ class HomeWardrobeSummary extends StatelessWidget {
             ? 'Rp ${(avg / 1000).round()}k'
             : 'Rp $avg';
 
-    return _CpwResult(
+    return CpwResult(
       value: formatted,
       hint: '$counted ${counted == 1 ? 'item' : 'items'} tracked',
     );
   }
 }
 
-class _CpwResult {
-  const _CpwResult({required this.value, required this.hint});
+/// Formatted Cost Per Wear summary value and item count hint.
+class CpwResult {
+  const CpwResult({required this.value, required this.hint});
 
   final String value;
   final String hint;

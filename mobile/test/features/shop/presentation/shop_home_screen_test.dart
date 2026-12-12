@@ -35,7 +35,8 @@ void main() {
 
       expect(find.text('WARDROBE SENSE'), findsOneWidget);
       expect(find.text('Curated Commerce'), findsOneWidget);
-      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byKey(const ValueKey('shop_search_field')), findsOneWidget);
+      expect(find.byKey(const ValueKey('shop_filter_button')), findsOneWidget);
       expect(find.text('Search pieces, brands, styles...'), findsOneWidget);
     });
 
@@ -60,15 +61,37 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(430, 932));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(createTestWidget());
+      final container = ProviderContainer(
+        overrides: [
+          catalogRepositoryProvider.overrideWithValue(fakeRepository),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            home: ShopHomeScreen(),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
-      final searchField = find.byType(TextField);
+      final searchField = find.byKey(const ValueKey('shop_search_field'));
+      expect(searchField, findsOneWidget);
       await tester.enterText(searchField, 'linen');
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await tester.pumpAndSettle();
 
-      expect(find.text('linen'), findsOneWidget);
+      expect(container.read(productFilterProvider).search, 'linen');
+
+      final clearButton = find.byKey(const ValueKey('clear'));
+      expect(clearButton, findsOneWidget);
+      await tester.tap(clearButton);
+      await tester.pumpAndSettle();
+
+      expect(container.read(productFilterProvider).search, isNull);
     });
 
     testWidgets('tapping filter button opens catalog filter sheet',
@@ -79,7 +102,7 @@ void main() {
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
-      final filterButton = find.byIcon(Icons.tune_outlined);
+      final filterButton = find.byKey(const ValueKey('shop_filter_button'));
       expect(filterButton, findsOneWidget);
       await tester.tap(filterButton);
       await tester.pumpAndSettle();

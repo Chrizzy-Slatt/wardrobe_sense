@@ -356,6 +356,7 @@ class _StickyShopMastheadDelegate extends SliverPersistentHeaderDelegate {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _CommerceIconButton(
+                        key: const ValueKey('shop_filter_button'),
                         icon: Icons.tune_outlined,
                         tooltip: context.l10n.filterAndSortTooltip,
                         onPressed: onFilter,
@@ -437,6 +438,7 @@ class _CommerceEditorialHeader extends StatelessWidget {
             ),
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: TextField(
+              key: const ValueKey('shop_search_field'),
               controller: searchController,
               onSubmitted: onSearchSubmitted,
               textInputAction: TextInputAction.search,
@@ -485,6 +487,7 @@ class _CommerceEditorialHeader extends StatelessWidget {
 
 class _CommerceIconButton extends StatelessWidget {
   const _CommerceIconButton({
+    super.key,
     required this.icon,
     required this.tooltip,
     required this.onPressed,
