@@ -7,6 +7,7 @@ import '../../../../shared/widgets/feedback/empty_state.dart';
 import '../../../../shared/widgets/feedback/error_state.dart';
 import '../../../../shared/widgets/feedback/loading_state.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../stylist/presentation/providers/stylist_providers.dart';
 import '../../data/models/wardrobe_enums.dart';
 import '../../data/models/wardrobe_item_model.dart';
 import '../../presentation/providers/wardrobe_providers.dart';
@@ -334,6 +335,8 @@ class _WardrobeItemDetailScreenState
 
     ref.invalidate(wardrobeItemDetailProvider(args));
     ref.invalidate(wardrobeListControllerProvider(args.userId));
+    ref.invalidate(wardrobeGapsProvider);
+    ref.invalidate(outfitGeneratorProvider);
 
     if (!context.mounted) return;
     _showSnack(context, message: 'Item updated.');
@@ -355,6 +358,9 @@ class _WardrobeItemDetailScreenState
     if (!success) return;
     ref.invalidate(wardrobeItemDetailProvider(args));
     ref.invalidate(wardrobeListControllerProvider(args.userId));
+    ref.invalidate(wardrobeGapsProvider);
+    ref.invalidate(outfitGeneratorProvider);
+    ref.invalidate(savedOutfitsProvider);
   }
 
   Future<void> _archive(
@@ -430,6 +436,9 @@ class _WardrobeItemDetailScreenState
 
     ref.invalidate(wardrobeItemDetailProvider(args));
     ref.invalidate(wardrobeListControllerProvider(args.userId));
+    ref.invalidate(wardrobeGapsProvider);
+    ref.invalidate(outfitGeneratorProvider);
+    ref.invalidate(savedOutfitsProvider);
 
     Navigator.of(context).pop();
     messenger.showSnackBar(const SnackBar(content: Text('Item archived.')));
@@ -451,6 +460,9 @@ class _WardrobeItemDetailScreenState
     if (!success) return;
     ref.invalidate(wardrobeItemDetailProvider(args));
     ref.invalidate(wardrobeListControllerProvider(args.userId));
+    ref.invalidate(wardrobeGapsProvider);
+    ref.invalidate(outfitGeneratorProvider);
+    ref.invalidate(savedOutfitsProvider);
   }
 
   Future<bool> _runWithProgress({

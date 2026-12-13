@@ -1,9 +1,11 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
+import '../../../../core/network/api_exceptions.dart';
 import '../../../../core/network/image_url_resolver.dart';
 import '../../../../design/design.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
@@ -13,6 +15,29 @@ import '../../../../shared/widgets/feedback/loading_state.dart';
 import '../../../ai/presentation/providers/ai_providers.dart';
 import '../../data/models/outfit_recommendation_model.dart';
 import '../providers/stylist_providers.dart';
+
+/// Formats errors thrown while saving an outfit into a user-friendly message.
+String formatSaveOutfitError(Object error) {
+  if (error is ApiException) {
+    return error.message;
+  }
+  if (error is DioException) {
+    final statusCode = error.response?.statusCode;
+    if (statusCode != null) {
+      final parsed = ApiException.fromResponseData(
+        statusCode,
+        error.response?.data,
+      );
+      if (statusCode == 409 &&
+          parsed.message == 'An unexpected error occurred.') {
+        return 'This outfit combination has already been saved.';
+      }
+      return parsed.message;
+    }
+    return 'Network error while saving outfit. Please try again.';
+  }
+  return 'Failed to save outfit. Please try again.';
+}
 
 class StylistScreen extends ConsumerStatefulWidget {
   const StylistScreen({super.key});
@@ -701,7 +726,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
             } catch (e) {
               if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Failed to save outfit: $e')),
+                SnackBar(content: Text(formatSaveOutfitError(e))),
               );
             }
           },

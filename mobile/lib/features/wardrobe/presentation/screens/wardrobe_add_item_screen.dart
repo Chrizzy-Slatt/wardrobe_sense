@@ -14,6 +14,7 @@ import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../ai/data/models/clothing_analysis_model.dart';
 import '../../../ai/presentation/providers/ai_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../stylist/presentation/providers/stylist_providers.dart';
 import '../../data/models/create_wardrobe_item_request.dart';
 import '../../data/models/wardrobe_enums.dart';
 import '../providers/wardrobe_providers.dart';
@@ -390,8 +391,10 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
         }
       }
 
-      // Invalidate wardrobe list controller to refresh cache
+      // Invalidate wardrobe list, gaps, and outfit generator caches
       ref.invalidate(wardrobeListControllerProvider(effectiveUserId));
+      ref.invalidate(wardrobeGapsProvider);
+      ref.invalidate(outfitGeneratorProvider);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

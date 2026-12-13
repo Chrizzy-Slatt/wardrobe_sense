@@ -212,36 +212,69 @@ class SavedOutfitsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 16),
                       // Wear stats & Wear Today button
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Worn ${outfit.wearCount} ${outfit.wearCount == 1 ? 'time' : 'times'}',
-                            style: AppType.label(
-                              size: 11,
-                              color: AppColors.secondaryMutedText,
-                              tracking: 0.5,
-                            ),
-                          ),
-                          AppButton(
-                            label: 'Wear Today',
-                            variant: AppButtonVariant.filled,
-                            expand: false,
-                            height: 40,
-                            showArrow: false,
-                            onPressed: () async {
-                              await notifier.recordWear(outfit.id);
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                        'Logged outfit wear for today! Wardrobe wear counts updated.'),
+                      Builder(
+                        builder: (context) {
+                          final hasArchivedItem = outfit.items.any(
+                            (item) => item.status != 'ACTIVE',
+                          );
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  hasArchivedItem
+                                      ? 'Worn ${outfit.wearCount} ${outfit.wearCount == 1 ? 'time' : 'times'} • Contains archived item'
+                                      : 'Worn ${outfit.wearCount} ${outfit.wearCount == 1 ? 'time' : 'times'}',
+                                  style: AppType.label(
+                                    size: 11,
+                                    color: hasArchivedItem
+                                        ? AppColors.warning
+                                        : AppColors.secondaryMutedText,
+                                    tracking: 0.5,
                                   ),
-                                );
-                              }
-                            },
-                          ),
-                        ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              AppButton(
+                                label: hasArchivedItem
+                                    ? 'Archived Item'
+                                    : 'Wear Today',
+                                variant: AppButtonVariant.filled,
+                                expand: false,
+                                height: 40,
+                                showArrow: false,
+                                onPressed: hasArchivedItem
+                                    ? null
+                                    : () async {
+                                        try {
+                                          await notifier.recordWear(outfit.id);
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                  'Logged outfit wear for today! Wardrobe wear counts updated.',
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        } catch (_) {
+                                          if (context.mounted) {
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                  'Unable to log outfit wear right now.',
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        }
+                                      },
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),

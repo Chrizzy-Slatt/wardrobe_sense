@@ -29,6 +29,7 @@ class AuthController extends Notifier<AuthState> {
   Future<void> _initialize() async {
     try {
       final hasSession = await _repository.hasStoredSession();
+      if (!ref.mounted) return;
 
       if (!hasSession) {
         state = const AuthState.unauthenticated();
@@ -37,6 +38,7 @@ class AuthController extends Notifier<AuthState> {
 
       // Attempt to get current user with stored access token.
       final user = await _repository.getCurrentUser();
+      if (!ref.mounted) return;
 
       state = AuthState.authenticated(
         userId: user.id,
@@ -46,10 +48,13 @@ class AuthController extends Notifier<AuthState> {
         displayName: user.profile?.displayName,
       );
     } on DioException {
+      if (!ref.mounted) return;
       // Token expired or invalid — try refresh.
       try {
         await _repository.refresh();
+        if (!ref.mounted) return;
         final user = await _repository.getCurrentUser();
+        if (!ref.mounted) return;
 
         state = AuthState.authenticated(
           userId: user.id,
@@ -59,11 +64,15 @@ class AuthController extends Notifier<AuthState> {
           displayName: user.profile?.displayName,
         );
       } catch (_) {
+        if (!ref.mounted) return;
         await _repository.clearSession();
+        if (!ref.mounted) return;
         state = const AuthState.unauthenticated();
       }
     } catch (_) {
+      if (!ref.mounted) return;
       await _repository.clearSession();
+      if (!ref.mounted) return;
       state = const AuthState.unauthenticated();
     }
   }

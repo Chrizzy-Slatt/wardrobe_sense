@@ -10,6 +10,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../../shared/widgets/inputs/app_text_field.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../stylist/presentation/providers/stylist_providers.dart';
 import '../../../wardrobe/data/models/wardrobe_enums.dart';
 import '../widgets/color_swatch_card.dart';
 import '../widgets/curator_id_card.dart';
@@ -489,6 +490,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       );
 
       await ref.read(authControllerProvider.notifier).completeOnboarding();
+      ref.invalidate(wardrobeGapsProvider);
+      ref.invalidate(outfitGeneratorProvider);
+      ref.invalidate(savedOutfitsProvider);
       if (mounted) {
         if (context.canPop()) {
           context.pop();
