@@ -5,6 +5,8 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 
+import { validateImageBufferOrThrow } from '../common/utils/image-validation.js';
+
 import { Prisma, WardrobeItemStatus } from '../generated/prisma/client.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { StorageService } from '../storage/storage.service.js';
@@ -449,36 +451,7 @@ export class WardrobeService {
   ) {
     await this.ensureOwnedItem(userId, itemId);
 
-    const maxBytes = 10 * 1024 * 1024;
-    if (!file.buffer || file.buffer.length === 0) {
-      throw new BadRequestException('Image file must not be empty.');
-    }
-    if (file.buffer.length > maxBytes) {
-      throw new BadRequestException(
-        'Image file exceeds the maximum allowed size of 10 MB.',
-      );
-    }
-
-    const inspected = this.inspectImageBuffer(file.buffer);
-    if (!inspected) {
-      throw new BadRequestException(
-        'Unsupported or corrupted image file. Allowed formats: JPEG, PNG, WEBP.',
-      );
-    }
-
-    const rawMime = (file.mimetype || '').trim().toLowerCase();
-    const normalizedDeclaredMime =
-      rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
-
-    if (
-      normalizedDeclaredMime &&
-      normalizedDeclaredMime !== 'application/octet-stream' &&
-      normalizedDeclaredMime !== inspected.mimeType
-    ) {
-      throw new BadRequestException(
-        `Image MIME type (${file.mimetype}) does not match actual ${inspected.mimeType} content.`,
-      );
-    }
+    const inspected = validateImageBufferOrThrow(file.buffer, file.mimetype);
 
     const objectKey = `wardrobe/${userId}/${itemId}/${randomUUID()}.${inspected.ext}`;
 
@@ -517,55 +490,6 @@ export class WardrobeService {
       await this.storageService.deleteFile(stored.objectKey);
       throw error;
     }
-  }
-
-  private inspectImageBuffer(buffer: Buffer): {
-    mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
-    ext: 'jpg' | 'png' | 'webp';
-    width: number;
-    height: number;
-  } | null {
-    // PNG: 8-byte signature + IHDR chunk (width/height at bytes 16..23)
-    if (
-      buffer.length >= 24 &&
-      buffer[0] === 0x89 &&
-      buffer[1] === 0x50 &&
-      buffer[2] === 0x4e &&
-      buffer[3] === 0x47 &&
-      buffer[4] === 0x0d &&
-      buffer[5] === 0x0a &&
-      buffer[6] === 0x1a &&
-      buffer[7] === 0x0a &&
-      buffer.subarray(12, 16).toString('ascii') === 'IHDR'
-    ) {
-      const width = buffer.readUInt32BE(16);
-      const height = buffer.readUInt32BE(20);
-      if (width === 0 || height === 0) {
-        return null;
-      }
-      return { mimeType: 'image/png', ext: 'png', width, height };
-    }
-
-    // WEBP: RIFF....WEBP + chunk header (>= 20 bytes)
-    if (
-      buffer.length >= 20 &&
-      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
-      buffer.subarray(8, 12).toString('ascii') === 'WEBP'
-    ) {
-      return { mimeType: 'image/webp', ext: 'webp', width: 1080, height: 1080 };
-    }
-
-    // JPEG: SOI (FF D8 FF) + minimum structural payload (>= 32 bytes)
-    if (
-      buffer.length >= 32 &&
-      buffer[0] === 0xff &&
-      buffer[1] === 0xd8 &&
-      buffer[2] === 0xff
-    ) {
-      return { mimeType: 'image/jpeg', ext: 'jpg', width: 1080, height: 1080 };
-    }
-
-    return null;
   }
 
   async deleteImage(

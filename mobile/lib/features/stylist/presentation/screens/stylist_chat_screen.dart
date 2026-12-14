@@ -6,6 +6,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../design/design.dart';
 import '../../../ai/presentation/providers/ai_providers.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../wardrobe/data/models/wardrobe_enums.dart';
+import '../../../wardrobe/presentation/providers/wardrobe_list_controller.dart';
 
 class StylistChatScreen extends ConsumerStatefulWidget {
   const StylistChatScreen({super.key});
@@ -48,6 +51,9 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
   }
 
   void _sendMessage([String? customText]) {
+    final notifier = ref.read(stylistChatNotifierProvider.notifier);
+    if (ref.read(stylistChatNotifierProvider).isLoading) return;
+
     final text = customText ?? _textController.text;
     if (text.trim().isEmpty) return;
 
@@ -55,7 +61,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
       _textController.clear();
     }
 
-    ref.read(stylistChatNotifierProvider.notifier).sendMessage(text);
+    notifier.sendMessage(text);
     _scrollToBottom();
   }
 
@@ -158,12 +164,21 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                         style: AppType.body(12, color: AppColors.softBlack),
                       ),
                     ),
+                    if (chatState.lastFailedMessage != null)
+                      TextButton(
+                        onPressed: chatState.isLoading
+                            ? null
+                            : () => ref
+                                .read(stylistChatNotifierProvider.notifier)
+                                .retryLastMessage(),
+                        child: const Text('Retry'),
+                      ),
                   ],
                 ),
               ),
 
             // Quick Starter Chips
-            _buildQuickPrompts(),
+            _buildQuickPrompts(chatState.isLoading),
 
             // Input Bar
             _buildInputBar(chatState.isLoading),
@@ -271,6 +286,66 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                             height: 1.5,
                           ),
                         ),
+
+                        // Suggested Wardrobe Items (only active items owned by current user)
+                        if (message.suggestedItemIds.isNotEmpty) ...[
+                          Builder(
+                            builder: (context) {
+                              final userId =
+                                  ref.watch(authControllerProvider).userId;
+                              if (userId == null) {
+                                return const SizedBox.shrink();
+                              }
+                              final wardrobeItems = ref
+                                      .watch(wardrobeListControllerProvider(
+                                          userId))
+                                      .asData
+                                      ?.value
+                                      .items ??
+                                  const [];
+                              final matchedItems = wardrobeItems
+                                  .where((item) =>
+                                      item.status == WardrobeItemStatus.active &&
+                                      message.suggestedItemIds
+                                          .contains(item.id))
+                                  .toList(growable: false);
+                              if (matchedItems.isEmpty) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  children: matchedItems.map((item) {
+                                    return ActionChip(
+                                      avatar: const Icon(
+                                        Icons.checkroom_outlined,
+                                        size: 14,
+                                        color: AppColors.deepOlive,
+                                      ),
+                                      label: Text(
+                                        item.name,
+                                        style: GoogleFonts.dmMono(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.deepOlive,
+                                        ),
+                                      ),
+                                      backgroundColor:
+                                          AppColors.sageSurfaceTint,
+                                      side: const BorderSide(
+                                        color: AppColors.hairline,
+                                      ),
+                                      onPressed: () =>
+                                          context.push('/wardrobe/${item.id}'),
+                                    );
+                                  }).toList(growable: false),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
 
                         // Referenced Items or Gaps Chips
                         if (message.referencedGaps.isNotEmpty) ...[
@@ -382,7 +457,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
     );
   }
 
-  Widget _buildQuickPrompts() {
+  Widget _buildQuickPrompts(bool isLoading) {
     return SizedBox(
       height: 42,
       child: ListView.separated(
@@ -396,7 +471,7 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
           return AppChip(
             label: prompt,
             selected: false,
-            onTap: () => _sendMessage(prompt),
+            onTap: isLoading ? null : () => _sendMessage(prompt),
           );
         },
       ),

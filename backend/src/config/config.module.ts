@@ -1,6 +1,9 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const DEFAULT_GEMINI_TIMEOUT_MS = 15_000;
+
 function validateEnvironment(
     config: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -51,11 +54,37 @@ function validateEnvironment(
         );
     }
 
+    const rawGeminiModel = config['GEMINI_MODEL'];
+    const geminiModel =
+        typeof rawGeminiModel === 'string' && rawGeminiModel.trim().length > 0
+            ? rawGeminiModel.trim()
+            : DEFAULT_GEMINI_MODEL;
+
+    const rawGeminiTimeout = config['GEMINI_TIMEOUT_MS'];
+    const geminiTimeoutMs =
+        typeof rawGeminiTimeout === 'number'
+            ? rawGeminiTimeout
+            : typeof rawGeminiTimeout === 'string' &&
+                rawGeminiTimeout.trim().length > 0
+              ? Number(rawGeminiTimeout.trim())
+              : DEFAULT_GEMINI_TIMEOUT_MS;
+    if (
+        !Number.isInteger(geminiTimeoutMs) ||
+        geminiTimeoutMs < 1000 ||
+        geminiTimeoutMs > 120_000
+    ) {
+        throw new Error(
+            'GEMINI_TIMEOUT_MS must be an integer between 1000 and 120000.',
+        );
+    }
+
     return {
         ...config,
         PORT: port,
         PAYMENT_PROVIDER: paymentProvider,
         XENDIT_MODE: xenditMode,
+        GEMINI_MODEL: geminiModel,
+        GEMINI_TIMEOUT_MS: geminiTimeoutMs,
     };
 }
 

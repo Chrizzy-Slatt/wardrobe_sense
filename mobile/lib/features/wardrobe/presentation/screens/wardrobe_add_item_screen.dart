@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,7 @@ import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
+import '../../../../core/network/api_exceptions.dart';
 import '../../../../design/design.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
 import '../../../ai/data/models/clothing_analysis_model.dart';
@@ -18,6 +20,14 @@ import '../../../stylist/presentation/providers/stylist_providers.dart';
 import '../../data/models/create_wardrobe_item_request.dart';
 import '../../data/models/wardrobe_enums.dart';
 import '../providers/wardrobe_providers.dart';
+
+enum _AiAnalysisStatus {
+  idle,
+  analyzing,
+  aiSuccess,
+  fallback,
+  failure,
+}
 
 class WardrobeAddItemScreen extends ConsumerStatefulWidget {
   const WardrobeAddItemScreen({
@@ -38,6 +48,9 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
 
   XFile? _selectedImage;
   bool _isAnalyzingImage = false;
+  _AiAnalysisStatus _aiStatus = _AiAnalysisStatus.idle;
+  String? _aiErrorMessage;
+  int _analysisRequestId = 0;
 
   late final TextEditingController _nameController;
   late final TextEditingController _subcategoryController;
@@ -121,37 +134,15 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
       );
 
       if (picked != null) {
+        final requestId = ++_analysisRequestId;
         setState(() {
           _selectedImage = picked;
           _isAnalyzingImage = true;
+          _aiStatus = _AiAnalysisStatus.analyzing;
+          _aiErrorMessage = null;
         });
 
-        try {
-          final analysis = await ref
-              .read(aiRepositoryProvider)
-              .analyzeClothing(
-                filePath: picked.path,
-                filename: picked.name,
-              );
-
-          if (mounted) {
-            setState(() {
-              _applyAiAnalysis(analysis);
-              _isAnalyzingImage = false;
-            });
-          }
-        } catch (err) {
-          debugPrint('AI vision analysis error: $err');
-          if (mounted) {
-            setState(() {
-              _isAnalyzingImage = false;
-              if (_nameController.text.trim().isEmpty) {
-                final sub = _categorySubcategories[_category]?.first ?? 'Item';
-                _nameController.text = '${_primaryColorController.text} $sub';
-              }
-            });
-          }
-        }
+        await _runClothingAnalysis(picked, requestId);
       }
     } catch (e) {
       if (mounted) {
@@ -162,20 +153,87 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
     }
   }
 
+  Future<void> _retryAiAnalysis() async {
+    final image = _selectedImage;
+    if (image == null || _isAnalyzingImage) return;
+
+    final requestId = ++_analysisRequestId;
+    setState(() {
+      _isAnalyzingImage = true;
+      _aiStatus = _AiAnalysisStatus.analyzing;
+      _aiErrorMessage = null;
+    });
+
+    await _runClothingAnalysis(image, requestId);
+  }
+
+  Future<void> _runClothingAnalysis(XFile picked, int requestId) async {
+    try {
+      final analysis = await ref.read(aiRepositoryProvider).analyzeClothing(
+            filePath: picked.path,
+            filename: picked.name,
+          );
+
+      if (!mounted || requestId != _analysisRequestId) return;
+
+      final source = analysis.analysisSource.trim().toUpperCase();
+      setState(() {
+        _applyAiAnalysis(analysis);
+        _isAnalyzingImage = false;
+        _aiStatus = source == 'GEMINI'
+            ? _AiAnalysisStatus.aiSuccess
+            : _AiAnalysisStatus.fallback;
+        _aiErrorMessage = null;
+      });
+    } catch (err) {
+      debugPrint('AI vision analysis error: $err');
+      if (!mounted || requestId != _analysisRequestId) return;
+
+      setState(() {
+        _isAnalyzingImage = false;
+        _aiStatus = _AiAnalysisStatus.failure;
+        _aiErrorMessage = _formatAiErrorMessage(err);
+      });
+    }
+  }
+
+  String _formatAiErrorMessage(Object error) {
+    if (error is ApiException) {
+      return error.message;
+    }
+    if (error is DioException) {
+      final statusCode = error.response?.statusCode;
+      if (statusCode != null) {
+        return ApiException.fromResponseData(
+          statusCode,
+          error.response?.data,
+        ).message;
+      }
+      return 'Unable to reach AI clothing analyzer. You can retry or enter metadata manually.';
+    }
+    return 'AI clothing analysis could not be completed. You can retry or enter metadata manually.';
+  }
+
   void _applyAiAnalysis(ClothingAnalysisModel analysis) {
-    if (analysis.name.isNotEmpty) {
+    if (_nameController.text.trim().isEmpty && analysis.name.isNotEmpty) {
       _nameController.text = analysis.name;
     }
-    if (analysis.subcategory.isNotEmpty) {
+    if (_subcategoryController.text.trim().isEmpty &&
+        analysis.subcategory.isNotEmpty) {
       _subcategoryController.text = analysis.subcategory;
     }
-    if (analysis.primaryColor.isNotEmpty) {
+    if ((_primaryColorController.text.trim().isEmpty ||
+            _primaryColorController.text.trim() == 'Black') &&
+        analysis.primaryColor.isNotEmpty) {
       _primaryColorController.text = analysis.primaryColor;
     }
-    if (analysis.secondaryColor != null && analysis.secondaryColor!.isNotEmpty) {
+    if (_secondaryColorController.text.trim().isEmpty &&
+        analysis.secondaryColor != null &&
+        analysis.secondaryColor!.isNotEmpty) {
       _secondaryColorController.text = analysis.secondaryColor!;
     }
-    if (analysis.material.isNotEmpty) {
+    if (_materialController.text.trim().isEmpty &&
+        analysis.material.isNotEmpty) {
       _materialController.text = analysis.material;
     }
 
@@ -1192,6 +1250,35 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
   }
 
   void _showConfidenceInfoSheet() {
+    final (badgeTitle, heading, body) = switch (_aiStatus) {
+      _AiAnalysisStatus.aiSuccess => (
+          'AI ANALYZED • GEMINI',
+          'AI-Assisted Attribute Suggestions',
+          'Attributes were suggested from the uploaded garment photo. Please review and refine any pill or field—especially material and sizing—before saving.',
+        ),
+      _AiAnalysisStatus.fallback => (
+          'ESTIMATED FALLBACK',
+          'Local Fallback Estimate',
+          'Live Gemini Vision was not active for this request, so baseline category suggestions were prefilled. Review and customize all attributes before saving.',
+        ),
+      _AiAnalysisStatus.failure => (
+          'AI ANALYSIS UNAVAILABLE',
+          'Manual Metadata Entry',
+          _aiErrorMessage ??
+              'Automatic garment analysis did not succeed. You can retry analysis or fill in all attributes manually below.',
+        ),
+      _AiAnalysisStatus.analyzing => (
+          'ANALYZING...',
+          'Analyzing Garment Photo',
+          'Inspecting your garment photo for category, color, and styling suggestions.',
+        ),
+      _AiAnalysisStatus.idle => (
+          'MANUAL ENTRY',
+          'Garment Attributes',
+          'Tap any attribute chip or edit the form fields below to configure your garment.',
+        ),
+    };
+
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.warmIvory,
@@ -1211,14 +1298,16 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                     Container(
                       width: 8,
                       height: 8,
-                      decoration: const BoxDecoration(
-                        color: AppColors.lightSage,
+                      decoration: BoxDecoration(
+                        color: _aiStatus == _AiAnalysisStatus.failure
+                            ? AppColors.danger
+                            : AppColors.lightSage,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'AI CONFIDENCE • 98%',
+                      badgeTitle,
                       style: GoogleFonts.dmMono(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -1230,7 +1319,7 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Vision Analysis Precision',
+                  heading,
                   style: GoogleFonts.cormorantGaramond(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
@@ -1239,7 +1328,7 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Our vision model recognized the textile weave, silhouette structure, and tonal palette with 98% certainty. Tap any attribute chip to fine-tune before archiving.',
+                  body,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.5,
                     color: AppColors.mutedSageGray,
@@ -1485,7 +1574,47 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
         : _occasions.map((o) => _label(o.name)).join(', ');
     final materialDisplay = _materialController.text.isNotEmpty
         ? _materialController.text
-        : 'Cotton';
+        : 'Unspecified';
+
+    final (badgeLabel, badgeBg, badgeBorder, badgeTextColor, subtitleText) =
+        switch (_aiStatus) {
+      _AiAnalysisStatus.analyzing => (
+          'ANALYZING...',
+          AppColors.sageSurfaceTint,
+          AppColors.hairline,
+          AppColors.deepOlive,
+          'Analyzing garment photo for attribute suggestions...',
+        ),
+      _AiAnalysisStatus.aiSuccess => (
+          'AI ANALYZED',
+          AppColors.sageSurfaceTint,
+          AppColors.hairline,
+          AppColors.deepOlive,
+          'AI-suggested attributes from your garment photo. Review and tap any pill to adjust before saving.',
+        ),
+      _AiAnalysisStatus.fallback => (
+          'ESTIMATED FALLBACK',
+          AppColors.warmIvory,
+          AppColors.warning,
+          AppColors.warning,
+          'Local fallback estimate applied because live AI Vision was inactive. Please verify attributes below.',
+        ),
+      _AiAnalysisStatus.failure => (
+          'AI ANALYSIS UNAVAILABLE',
+          const Color(0x1AFF5555),
+          AppColors.danger,
+          AppColors.danger,
+          _aiErrorMessage ??
+              'AI analysis could not be completed. You can retry or enter metadata manually below.',
+        ),
+      _AiAnalysisStatus.idle => (
+          'MANUAL ENTRY',
+          AppColors.sageSurfaceTint,
+          AppColors.hairline,
+          AppColors.deepOlive,
+          'Tap any pill below or edit the form fields directly.',
+        ),
+    };
 
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
@@ -1510,48 +1639,63 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                   color: AppColors.deepOlive,
                 ),
               ),
-            InkWell(
-              onTap: _showConfidenceInfoSheet,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.sageSurfaceTint,
-                  borderRadius: BorderRadius.circular(2),
-                  border: Border.all(color: AppColors.hairline),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _isAnalyzingImage ? 'ANALYZING...' : 'AI VISION VERIFIED',
-                      style: GoogleFonts.dmMono(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1.0,
-                        color: AppColors.deepOlive,
+              InkWell(
+                onTap: _showConfidenceInfoSheet,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(2),
+                    border: Border.all(color: badgeBorder),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        badgeLabel,
+                        style: GoogleFonts.dmMono(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.0,
+                          color: badgeTextColor,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(
-                      Icons.info_outline,
-                      size: 11,
-                      color: AppColors.deepOlive,
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.info_outline,
+                        size: 11,
+                        color: badgeTextColor,
+                      ),
+                    ],
+                  ),
                 ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            subtitleText,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 12,
+              color: _aiStatus == _AiAnalysisStatus.failure
+                  ? AppColors.danger
+                  : AppColors.mutedSageGray,
+              height: 1.4,
+            ),
+          ),
+          if (_aiStatus == _AiAnalysisStatus.failure &&
+              _selectedImage != null) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _isAnalyzingImage ? null : _retryAiAnalysis,
+                icon: const Icon(Icons.refresh, size: 16),
+                label: const Text('Retry AI Analysis'),
               ),
             ),
           ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Textile attributes detected from garment photo. Tap any pill to refine calibration.',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 12,
-            color: AppColors.mutedSageGray,
-            height: 1.4,
-          ),
-        ),
         const SizedBox(height: 14),
         Wrap(
           spacing: 8,
