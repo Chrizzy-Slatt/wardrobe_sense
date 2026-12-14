@@ -15,11 +15,57 @@ import '../../data/models/cart_item_model.dart';
 import '../../data/models/cart_model.dart';
 import '../providers/cart_providers.dart';
 
-class CartScreen extends ConsumerWidget {
+class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends ConsumerState<CartScreen> {
+  final Set<String> _pendingItemIds = <String>{};
+  bool _isClearing = false;
+
+  Future<void> _runCartAction(
+    String? itemId,
+    Future<void> Function() action,
+  ) async {
+    if (_isClearing) return;
+    if (itemId != null && _pendingItemIds.contains(itemId)) return;
+
+    setState(() {
+      if (itemId != null) {
+        _pendingItemIds.add(itemId);
+      } else {
+        _isClearing = true;
+      }
+    });
+
+    try {
+      await action();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Unable to update bag: $e'),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          if (itemId != null) {
+            _pendingItemIds.remove(itemId);
+          } else {
+            _isClearing = false;
+          }
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cartAsync = ref.watch(cartNotifierProvider);
 
@@ -118,7 +164,10 @@ class CartScreen extends ConsumerWidget {
                       );
 
                       if (confirm == true) {
-                        ref.read(cartNotifierProvider.notifier).clearCart();
+                        _runCartAction(
+                          null,
+                          () => ref.read(cartNotifierProvider.notifier).clearCart(),
+                        );
                       }
                     },
                   )
@@ -191,38 +240,48 @@ class CartScreen extends ConsumerWidget {
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final item = cart.items[index];
+                    final isBusy =
+                        _isClearing || _pendingItemIds.contains(item.id);
                     return _CartItemTile(
                       item: item,
+                      isBusy: isBusy,
                       currencyFormat: currencyFormat,
                       onIncrement: () {
                         HapticFeedback.lightImpact();
-                        ref
-                            .read(cartNotifierProvider.notifier)
-                            .updateQuantity(
-                              cartItemId: item.id,
-                              quantity: item.quantity + 1,
-                            );
-                      },
-                      onDecrement: () {
-                        HapticFeedback.lightImpact();
-                        if (item.quantity > 1) {
-                          ref
+                        _runCartAction(
+                          item.id,
+                          () => ref
                               .read(cartNotifierProvider.notifier)
                               .updateQuantity(
                                 cartItemId: item.id,
-                                quantity: item.quantity - 1,
-                              );
-                        } else {
-                          ref
-                              .read(cartNotifierProvider.notifier)
-                              .removeItem(item.id);
-                        }
+                                quantity: item.quantity + 1,
+                              ),
+                        );
+                      },
+                      onDecrement: () {
+                        HapticFeedback.lightImpact();
+                        _runCartAction(
+                          item.id,
+                          () => item.quantity > 1
+                              ? ref
+                                  .read(cartNotifierProvider.notifier)
+                                  .updateQuantity(
+                                    cartItemId: item.id,
+                                    quantity: item.quantity - 1,
+                                  )
+                              : ref
+                                  .read(cartNotifierProvider.notifier)
+                                  .removeItem(item.id),
+                        );
                       },
                       onDelete: () {
                         HapticFeedback.mediumImpact();
-                        ref
-                            .read(cartNotifierProvider.notifier)
-                            .removeItem(item.id);
+                        _runCartAction(
+                          item.id,
+                          () => ref
+                              .read(cartNotifierProvider.notifier)
+                              .removeItem(item.id),
+                        );
                       },
                     );
                   },
@@ -357,10 +416,14 @@ class CartScreen extends ConsumerWidget {
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 20),
               ),
-              onPressed: () {
-                HapticFeedback.mediumImpact();
-                context.push('/checkout');
-              },
+              onPressed: cart.items.any(
+                (i) => !i.isAvailable || i.quantity > i.availableStock,
+              )
+                  ? null
+                  : () {
+                      HapticFeedback.mediumImpact();
+                      context.push('/checkout');
+                    },
               child: Text(
                 l10n?.proceedToCheckout.toUpperCase() ?? 'PROCEED TO CHECKOUT',
                 style: GoogleFonts.dmMono(
@@ -458,10 +521,14 @@ class CartScreen extends ConsumerWidget {
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                 ),
-                onPressed: () {
-                  HapticFeedback.mediumImpact();
-                  context.push('/checkout');
-                },
+                onPressed: cart.items.any(
+                  (i) => !i.isAvailable || i.quantity > i.availableStock,
+                )
+                    ? null
+                    : () {
+                        HapticFeedback.mediumImpact();
+                        context.push('/checkout');
+                      },
                 child: Text(
                   l10n?.proceedToCheckout.toUpperCase() ??
                       'PROCEED TO CHECKOUT',
@@ -484,6 +551,7 @@ class CartScreen extends ConsumerWidget {
 class _CartItemTile extends StatelessWidget {
   const _CartItemTile({
     required this.item,
+    required this.isBusy,
     required this.currencyFormat,
     required this.onIncrement,
     required this.onDecrement,
@@ -491,6 +559,7 @@ class _CartItemTile extends StatelessWidget {
   });
 
   final CartItemModel item;
+  final bool isBusy;
   final NumberFormat currencyFormat;
   final VoidCallback onIncrement;
   final VoidCallback onDecrement;
@@ -574,10 +643,10 @@ class _CartItemTile extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      onPressed: onDelete,
+                      onPressed: isBusy ? null : onDelete,
                       tooltip: 'Remove ${item.productName}',
-                      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                      padding: const EdgeInsets.all(6),
+                      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                      padding: const EdgeInsets.all(10),
                       icon: const Icon(
                         Icons.close_rounded,
                         size: 16,
@@ -613,6 +682,8 @@ class _CartItemTile extends StatelessWidget {
                   ),
                   child: Text(
                     'Size: ${item.size}${item.color != null ? ' • ${item.color}' : ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.dmMono(
                       fontSize: 9.0,
                       color: AppColors.deepLuxuryAccent,
@@ -620,6 +691,20 @@ class _CartItemTile extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (!item.isAvailable || item.quantity > item.availableStock)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      !item.isAvailable
+                          ? 'Currently unavailable — remove to checkout'
+                          : 'Only ${item.availableStock} left in stock',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.danger,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 12),
 
                 // Price & Stepper
@@ -658,7 +743,7 @@ class _CartItemTile extends StatelessWidget {
                             tooltip: item.quantity == 1
                                 ? 'Remove item'
                                 : 'Decrease quantity',
-                            onTap: onDecrement,
+                            onTap: isBusy ? null : onDecrement,
                           ),
                           Padding(
                             padding:
@@ -675,7 +760,11 @@ class _CartItemTile extends StatelessWidget {
                           _buildStepperButton(
                             icon: Icons.add_rounded,
                             tooltip: 'Increase quantity',
-                            onTap: onIncrement,
+                            onTap: (isBusy ||
+                                    !item.isAvailable ||
+                                    item.quantity >= item.availableStock)
+                                ? null
+                                : onIncrement,
                           ),
                         ],
                       ),
@@ -693,7 +782,7 @@ class _CartItemTile extends StatelessWidget {
   Widget _buildStepperButton({
     required IconData icon,
     required String tooltip,
-    required VoidCallback onTap,
+    required VoidCallback? onTap,
   }) {
     return Tooltip(
       message: tooltip,
@@ -701,13 +790,15 @@ class _CartItemTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.xs),
         child: SizedBox(
-          width: 36,
-          height: 36,
+          width: 48,
+          height: 48,
           child: Center(
             child: Icon(
               icon,
               size: 16,
-              color: AppColors.deepLuxuryAccent,
+              color: onTap == null
+                  ? AppColors.secondaryMutedText.withValues(alpha: 0.45)
+                  : AppColors.deepLuxuryAccent,
             ),
           ),
         ),

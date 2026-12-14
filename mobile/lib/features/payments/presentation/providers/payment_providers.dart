@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/core_providers.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/datasources/payment_remote_data_source.dart';
 import '../../data/models/payment_model.dart';
 import '../../data/repositories/payment_repository.dart';
@@ -28,7 +29,10 @@ final paymentPollingConfigProvider = Provider<PaymentPollingConfig>((ref) {
 
 class SelectedPaymentChannelNotifier extends Notifier<PaymentChannelGroup> {
   @override
-  PaymentChannelGroup build() => PaymentChannelGroup.all;
+  PaymentChannelGroup build() {
+    ref.watch(authControllerProvider.select((s) => s.userId));
+    return PaymentChannelGroup.all;
+  }
 
   @override
   set state(PaymentChannelGroup value) => super.state = value;

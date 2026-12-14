@@ -645,7 +645,10 @@ void main() {
             tester,
             size: size,
             textScale: scale,
-            overrides: [cartRepositoryProvider.overrideWithValue(cartRepo)],
+            overrides: [
+              cartRepositoryProvider.overrideWithValue(cartRepo),
+              authControllerProvider.overrideWith(_FakeAuthController.new),
+            ],
             child: const CartScreen(),
           );
           expect(find.text('INVOICE PREVIEW // ISSUE 01'), findsNothing);
@@ -659,6 +662,7 @@ void main() {
             overrides: [
               cartRepositoryProvider.overrideWithValue(cartRepo),
               checkoutRepositoryProvider.overrideWithValue(checkoutRepo),
+              authControllerProvider.overrideWith(_FakeAuthController.new),
             ],
             child: const CheckoutScreen(),
           );

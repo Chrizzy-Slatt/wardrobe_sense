@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wardrobe_sense/app/theme/app_theme.dart';
+import 'package:wardrobe_sense/features/auth/presentation/providers/auth_controller.dart';
+import 'package:wardrobe_sense/features/auth/presentation/providers/auth_providers.dart';
 import 'package:wardrobe_sense/features/cart/data/models/cart_item_model.dart';
 import 'package:wardrobe_sense/features/cart/data/models/cart_model.dart';
 import 'package:wardrobe_sense/features/cart/data/repositories/cart_repository.dart';
@@ -25,6 +27,16 @@ import 'package:wardrobe_sense/features/payments/data/services/hosted_checkout_l
 import 'package:wardrobe_sense/features/payments/presentation/providers/payment_providers.dart';
 import 'package:wardrobe_sense/features/payments/presentation/providers/payment_sync_controller.dart';
 import 'package:wardrobe_sense/features/payments/presentation/screens/payment_status_screen.dart';
+
+class _QaAuthController extends AuthController {
+  @override
+  AuthState build() => const AuthState.authenticated(
+        userId: 'u-qa',
+        email: 'qa@example.com',
+        role: 'CUSTOMER',
+        onboardingCompleted: true,
+      );
+}
 
 class _QaCartRepo implements CartRepository {
   final CartModel cart = const CartModel(
@@ -364,6 +376,7 @@ void main() {
           cartRepositoryProvider.overrideWithValue(cartRepo),
           checkoutRepositoryProvider.overrideWithValue(checkoutRepo),
           paymentRepositoryProvider.overrideWithValue(paymentRepo),
+          authControllerProvider.overrideWith(_QaAuthController.new),
           hostedCheckoutLauncherProvider.overrideWithValue(launcher),
           paymentPollingConfigProvider.overrideWithValue(
             const PaymentPollingConfig(

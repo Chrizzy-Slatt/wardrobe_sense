@@ -14,8 +14,8 @@ export class CreateOrderDto {
   serviceCode!: string;
 
   @IsUUID()
-  @IsOptional()
-  quoteId?: string;
+  @IsNotEmpty()
+  quoteId!: string;
 
   @IsString()
   @IsOptional()

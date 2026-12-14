@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../wardrobe/presentation/providers/wardrobe_dependencies.dart';
 import '../../../wardrobe/presentation/providers/wardrobe_list_controller.dart';
+import '../../../cart/presentation/providers/cart_providers.dart';
+import '../../../checkout/presentation/providers/checkout_providers.dart';
+import '../../../payments/presentation/providers/payment_providers.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'auth_providers.dart';
 
@@ -176,6 +179,12 @@ class AuthController extends Notifier<AuthState> {
     }
     if (ref.mounted) {
       ref.invalidate(wardrobeListControllerProvider(userId));
+      ref.invalidate(cartNotifierProvider);
+      ref.invalidate(addressesProvider);
+      ref.invalidate(selectedAddressIdProvider);
+      ref.invalidate(selectedShippingOptionProvider);
+      ref.invalidate(checkoutQuoteProvider);
+      ref.invalidate(selectedPaymentChannelProvider);
     }
   }
 

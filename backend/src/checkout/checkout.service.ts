@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import {
   BadRequestException,
   ForbiddenException,
@@ -16,6 +17,48 @@ export class CheckoutService {
     private readonly prisma: PrismaService,
     private readonly shippingQuoteService: ShippingQuoteService,
   ) {}
+
+  private assertCheckoutItemPurchasable(params: {
+    productId: string;
+    productName: string;
+    productStatus?: string | null;
+    variant: {
+      id: string;
+      productId?: string;
+      size: string;
+      isAvailable: boolean;
+      inventoryQuantity: number;
+      reservedQuantity: number;
+    } | null;
+    quantity: number;
+  }) {
+    const { productId, productName, productStatus, variant, quantity } = params;
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new BadRequestException(
+        `Invalid quantity for ${productName}. Quantity must be a positive integer.`,
+      );
+    }
+    if (productStatus !== 'PUBLISHED') {
+      throw new BadRequestException(
+        `Product ${productName} is no longer available for purchase.`,
+      );
+    }
+    if (
+      !variant ||
+      (variant.productId && variant.productId !== productId) ||
+      !variant.isAvailable
+    ) {
+      throw new BadRequestException(
+        `Item ${productName} (${variant?.size ?? 'unknown'}) is no longer available for purchase.`,
+      );
+    }
+    const available = variant.inventoryQuantity - variant.reservedQuantity;
+    if (available < quantity) {
+      throw new BadRequestException(
+        `Insufficient stock for ${productName} (${variant.size}). Available: ${available}, Requested: ${quantity}.`,
+      );
+    }
+  }
 
   async getShippingOptions(userId: string, addressId: string) {
     const address = await this.prisma.userAddress.findFirst({
@@ -40,6 +83,16 @@ export class CheckoutService {
 
     let totalWeightGrams = 500;
     if (cart && cart.items.length > 0) {
+      for (const item of cart.items) {
+        this.assertCheckoutItemPurchasable({
+          productId: item.productId,
+          productName: item.product?.name ?? 'Item',
+          productStatus: item.product?.status ?? null,
+          variant: item.variant,
+          quantity: item.quantity,
+        });
+      }
+
       const weightSummary = this.shippingQuoteService.computeCartWeightAndHash(
         cart.items.map((item) => ({
           variantId: item.variantId,
@@ -98,6 +151,14 @@ export class CheckoutService {
     let subtotal = 0;
     const weightInputs: CartWeightItemInput[] = [];
     const items = cart.items.map((item) => {
+      this.assertCheckoutItemPurchasable({
+        productId: item.productId,
+        productName: item.product.name,
+        productStatus: item.product.status,
+        variant: item.variant,
+        quantity: item.quantity,
+      });
+
       const unitPrice = Number(
         item.variant.priceOverride ?? item.product.price,
       );
@@ -207,6 +268,12 @@ export class CheckoutService {
   }
 
   async createOrder(userId: string, dto: CreateOrderDto) {
+    if (!dto.quoteId) {
+      throw new BadRequestException(
+        'Shipping quoteId is required to create an order.',
+      );
+    }
+
     const address = await this.prisma.userAddress.findFirst({
       where: { id: dto.addressId, userId },
     });
@@ -237,47 +304,68 @@ export class CheckoutService {
         throw new BadRequestException('Your cart is empty. Cannot create an order.');
       }
 
-      // 2. Authoritative Stock Validation & Inventory Reservation
+      // 2. Authoritative Stock, Product Status & Inventory Reservation (deterministic lock ordering)
+      const sortedCartItems = [...cart.items].sort((a, b) =>
+        a.variantId.localeCompare(b.variantId),
+      );
+      const uniqueProductIds = Array.from(
+        new Set(sortedCartItems.map((i) => i.productId)),
+      ).sort((a, b) => a.localeCompare(b));
+
+      const queryRawFn = (tx as unknown as { $queryRaw?: unknown }).$queryRaw;
+      if (typeof queryRawFn === 'function') {
+        for (const productId of uniqueProductIds) {
+          await tx.$queryRaw`
+            SELECT id FROM "Product" WHERE id = ${productId}::uuid FOR SHARE
+          `;
+        }
+      }
+
       let subtotal = 0;
       const orderItemsData = [];
       const weightInputs: CartWeightItemInput[] = [];
 
-      for (const item of cart.items) {
-        const queryRawFn = (tx as unknown as { $queryRaw?: unknown }).$queryRaw;
+      for (const item of sortedCartItems) {
         if (typeof queryRawFn === 'function') {
           await tx.$queryRaw`
             SELECT id FROM "ProductVariant" WHERE id = ${item.variantId}::uuid FOR UPDATE
           `;
         }
 
-        // Refresh locked variant state
+        // Refresh locked variant and current product state inside transaction
         const variant = await tx.productVariant.findUnique({
           where: { id: item.variantId },
+          include: {
+            product: {
+              include: {
+                images: { where: { isPrimary: true }, take: 1 },
+              },
+            },
+          },
         });
 
-        if (!variant || !variant.isAvailable) {
-          throw new BadRequestException(
-            `Item ${item.product.name} (${item.variant.size}) is no longer available for purchase.`,
-          );
-        }
+        const currentProduct =
+          (variant as unknown as { product?: typeof item.product })?.product ??
+          item.product;
 
-        const available = variant.inventoryQuantity - variant.reservedQuantity;
-        if (available < item.quantity) {
-          throw new BadRequestException(
-            `Insufficient stock for ${item.product.name} (${variant.size}). Available: ${available}, Requested: ${item.quantity}.`,
-          );
-        }
+        this.assertCheckoutItemPurchasable({
+          productId: item.productId,
+          productName: currentProduct.name,
+          productStatus: currentProduct.status,
+          variant,
+          quantity: item.quantity,
+        });
 
-        // Reserve stock
+        // Reserve stock (variant is guaranteed non-null by assertCheckoutItemPurchasable)
         await tx.productVariant.update({
-          where: { id: variant.id },
+          where: { id: variant!.id },
           data: {
             reservedQuantity: { increment: item.quantity },
           },
         });
 
         const unitPrice = Number(
-          variant.priceOverride ?? item.product.price,
+          variant!.priceOverride ?? currentProduct.price,
         );
         const lineSubtotal = unitPrice * item.quantity;
         subtotal += lineSubtotal;
@@ -286,20 +374,20 @@ export class CheckoutService {
           variantId: item.variantId,
           quantity: item.quantity,
           unitPrice,
-          productWeightGrams: item.product.weightGrams ?? null,
-          variantWeightGrams: variant.weightGrams ?? item.variant.weightGrams ?? null,
+          productWeightGrams: currentProduct.weightGrams ?? null,
+          variantWeightGrams: variant!.weightGrams ?? item.variant.weightGrams ?? null,
         });
 
-        const imageUrl = item.product.images[0]?.imageUrl ?? null;
+        const imageUrl = currentProduct.images?.[0]?.imageUrl ?? null;
 
         orderItemsData.push({
           productId: item.productId,
           variantId: item.variantId,
-          productNameSnapshot: item.product.name,
-          productSlugSnapshot: item.product.slug,
-          variantSkuSnapshot: variant.sku,
-          variantSizeSnapshot: variant.size,
-          variantColorSnapshot: variant.color,
+          productNameSnapshot: currentProduct.name,
+          productSlugSnapshot: currentProduct.slug,
+          variantSkuSnapshot: variant!.sku,
+          variantSizeSnapshot: variant!.size,
+          variantColorSnapshot: variant!.color,
           unitPrice,
           quantity: item.quantity,
           subtotal: lineSubtotal,
@@ -380,10 +468,22 @@ export class CheckoutService {
       const discountAmount = 0;
       const totalAmount = subtotal + shippingOption.cost - discountAmount;
 
-      // 4. Generate Unique Order Number
+      // 4. Generate Unique Order Number (bounded collision check)
       const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
-      const orderNumber = `WS-${datePart}-${randomPart}`;
+      const orderFindUnique = (
+        tx as unknown as { order?: { findUnique?: (args: unknown) => Promise<unknown> } }
+      ).order?.findUnique;
+      let orderNumber = `WS-${datePart}-${randomBytes(3).toString('hex').toUpperCase()}`;
+      if (typeof orderFindUnique === 'function') {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const existing = await tx.order.findUnique({
+            where: { orderNumber },
+            select: { id: true },
+          });
+          if (!existing) break;
+          orderNumber = `WS-${datePart}-${randomBytes(3).toString('hex').toUpperCase()}`;
+        }
+      }
 
       // 5. Freeze Shipping Address Snapshot
       const addressSnapshot = {

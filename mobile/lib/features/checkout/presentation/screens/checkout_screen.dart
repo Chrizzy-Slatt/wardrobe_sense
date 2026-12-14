@@ -9,6 +9,7 @@ import '../../../../core/network/image_url_resolver.dart';
 import '../../../../design/design.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/feedback/loading_state.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../cart/data/models/cart_item_model.dart';
 import '../../../cart/presentation/providers/cart_providers.dart';
 import '../../../payments/presentation/providers/payment_providers.dart';
@@ -36,8 +37,23 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   }
 
   Future<void> _placeOrder() async {
+    if (_isSubmitting) return;
+
+    final cart = ref.read(cartNotifierProvider).value;
+    if (cart == null || cart.items.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Your shopping bag is empty.'),
+          backgroundColor: AppColors.deepLuxuryAccent,
+        ),
+      );
+      return;
+    }
+
     final addressId = ref.read(selectedAddressIdProvider);
     final shipping = ref.read(selectedShippingOptionProvider);
+    final quoteAsync = ref.read(checkoutQuoteProvider);
+    final quoteId = quoteAsync.value?.quoteId;
 
     if (addressId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -49,21 +65,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       return;
     }
 
-    if (shipping == null) {
+    if (shipping == null || quoteId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please select a courier service'),
+          content: Text('Please select a courier service and wait for shipping quote.'),
           backgroundColor: AppColors.deepLuxuryAccent,
         ),
       );
       return;
     }
 
+    final requestUserId = ref.read(authControllerProvider).userId;
     HapticFeedback.heavyImpact();
     setState(() => _isSubmitting = true);
 
     try {
-      final quoteId = ref.read(checkoutQuoteProvider).value?.quoteId;
       final repo = ref.read(checkoutRepositoryProvider);
       final order = await repo.createOrder(
         addressId: addressId,
@@ -73,6 +89,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         notes: _notesController.text.trim(),
       );
 
+      if (!mounted ||
+          ref.read(authControllerProvider).userId != requestUserId) {
+        return;
+      }
+
       // Refresh cart & order history
       ref.read(cartNotifierProvider.notifier).refreshCart();
       ref.invalidate(ordersListProvider);
@@ -81,18 +102,44 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         context.pushReplacement('/order-confirmation', extra: order);
       }
     } catch (e) {
-      final message = e.toString();
-      if (message.toLowerCase().contains('quote')) {
+      if (!mounted ||
+          ref.read(authControllerProvider).userId != requestUserId) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to place order: $e'),
+          backgroundColor: AppColors.deepLuxuryAccent,
+        ),
+      );
+
+      final lower = e.toString().toLowerCase();
+      final shouldRefreshCartAndQuote = lower.contains('available') ||
+          lower.contains('stock') ||
+          lower.contains('cart') ||
+          lower.contains('quote') ||
+          lower.contains('product') ||
+          lower.contains('400');
+
+      if (shouldRefreshCartAndQuote) {
         ref.invalidate(checkoutQuoteProvider);
         ref.invalidate(shippingOptionsProvider(addressId));
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to place order: $e'),
-            backgroundColor: AppColors.deepLuxuryAccent,
-          ),
-        );
+        try {
+          await ref
+              .read(cartNotifierProvider.notifier)
+              .refreshCart(rethrowOnError: true);
+        } catch (refreshErr) {
+          if (mounted &&
+              ref.read(authControllerProvider).userId == requestUserId) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Unable to refresh bag: $refreshErr'),
+                backgroundColor: AppColors.danger,
+              ),
+            );
+          }
+        }
       }
     } finally {
       if (mounted) {
@@ -123,7 +170,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         elevation: 0,
         leadingWidth: 64,
         leading: EditorialBackButton(
-          onPressed: () => context.pop(),
+          onPressed: () {
+            if (_isSubmitting) return;
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/cart');
+            }
+          },
         ),
         title: Text(
           'CHECKOUT',
@@ -137,7 +191,64 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: LayoutBuilder(
+        child: cartAsync.when(
+          loading: () => const Center(child: LoadingState()),
+          error: (e, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Unable to load bag for checkout.',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      color: AppColors.secondaryMutedText,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: () =>
+                        ref.read(cartNotifierProvider.notifier).refreshCart(),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          data: (cart) {
+            if (cart.items.isEmpty && !_isSubmitting) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.shopping_bag_outlined,
+                        size: 40,
+                        color: AppColors.secondaryMutedText,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Your Bag is Empty',
+                        style: GoogleFonts.cormorantGaramond(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primaryTypographyInk,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: () => context.go('/shop'),
+                        child: const Text('Explore Catalog'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            return LayoutBuilder(
           builder: (context, constraints) {
             final isDesktop = constraints.maxWidth >= 960;
 
@@ -175,7 +286,37 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               const SizedBox(height: 12),
               addressesAsync.when(
                 loading: () => const LoadingState(),
-                error: (err, stack) => _buildAddAddressPrompt(),
+                error: (err, stack) => Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.secondarySurface,
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                    border: Border.all(color: AppColors.hairlineDivider),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.danger,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Unable to load addresses. Please try again.',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
+                            color: AppColors.primaryTypographyInk,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => ref.invalidate(addressesProvider),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
                 data: (addresses) {
                   if (addresses.isEmpty) {
                     return _buildAddAddressPrompt();
@@ -225,6 +366,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
                         if (selectedShipping == null && options.isNotEmpty) {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (!mounted) return;
                             ref
                                 .read(selectedShippingOptionProvider.notifier)
                                 .state = options.first;
@@ -375,7 +517,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                       borderRadius: BorderRadius.circular(AppRadius.xs),
                                     ),
                                   ),
-                                  onPressed: _isSubmitting ? null : _placeOrder,
+                                  onPressed: (_isSubmitting ||
+                                          quoteAsync.isLoading ||
+                                          quoteAsync.hasError ||
+                                          quoteAsync.value?.quoteId == null)
+                                      ? null
+                                      : _placeOrder,
                                   child: _isSubmitting
                                       ? const SizedBox(
                                           width: 20,
@@ -443,9 +590,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ],
             );
           },
-        ),
-      ),
-    );
+        );
+      },
+    ),
+  ),
+);
   }
 
   Widget _buildStepHeader({
@@ -901,13 +1050,25 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               const SizedBox(width: 8),
               InkWell(
                 onTap: () => _showAddressSelectionModal(allAddresses),
-                child: Text(
-                  'CHANGE',
-                  style: GoogleFonts.dmMono(
-                    fontSize: 10.5,
-                    color: AppColors.deepLuxuryAccent,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
+                borderRadius: BorderRadius.circular(AppRadius.xs),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Text(
+                        'CHANGE',
+                        style: GoogleFonts.dmMono(
+                          fontSize: 10.5,
+                          color: AppColors.deepLuxuryAccent,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -939,15 +1100,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     showModalBottomSheet(
       context: context,
       useRootNavigator: true,
+      isScrollControlled: true,
       showDragHandle: false,
       backgroundColor: AppColors.primaryCanvas,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1036,7 +1199,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
             ],
           ),
-        );
+        ),
+      );
       },
     );
   }
@@ -1177,20 +1341,25 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Voucher Discount',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13.5,
-                          color: AppColors.primaryBrandAccent,
-                          fontWeight: FontWeight.w600,
+                      Expanded(
+                        child: Text(
+                          'Voucher Discount',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13.5,
+                            color: AppColors.primaryBrandAccent,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                      Text(
-                        '- ${currencyFormat.format(quote.discountAmount)}',
-                        style: GoogleFonts.dmMono(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primaryBrandAccent,
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          '- ${currencyFormat.format(quote.discountAmount)}',
+                          style: GoogleFonts.dmMono(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryBrandAccent,
+                          ),
                         ),
                       ),
                     ],

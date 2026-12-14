@@ -160,8 +160,10 @@ describe('Phase E6 — Shipping & Logistics (E6-TC01 to E6-TC20)', () => {
           variantId: 'var-1',
           quantity: 2,
           product: {
+            id: 'prod-1',
             name: 'Utility Jacket',
             slug: 'utility-jacket',
+            status: 'PUBLISHED',
             price: '500000.00',
             weightGrams: 750,
             images: [{ imageUrl: 'https://example.com/1.jpg' }],
