@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../design/design.dart';
 import '../../data/models/product_model.dart';
+import '../../data/models/product_variant_model.dart';
 import '../providers/shop_providers.dart';
 
 /// Thin Riverpod-connected wrapper around the canonical [ProductCardView].
@@ -31,7 +32,7 @@ class ProductCard extends ConsumerWidget {
         : product.category?.name;
 
     final inStock = product.variants.isEmpty ||
-        product.variants.any((v) => v.isAvailable && v.inventoryQuantity > 0);
+        product.variants.any((v) => v.isPurchasable);
 
     return ProductCardView(
       name: product.name,
@@ -44,8 +45,20 @@ class ProductCard extends ConsumerWidget {
       inStock: inStock,
       heroTag: 'product-image-${product.id}',
       onTap: onTap,
-      onWishlistTap: () {
-        ref.read(wishlistNotifierProvider.notifier).toggleWishlist(product);
+      onWishlistTap: () async {
+        try {
+          await ref
+              .read(wishlistNotifierProvider.notifier)
+              .toggleWishlist(product);
+        } catch (_) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Could not update wishlist. Please try again.'),
+              ),
+            );
+          }
+        }
       },
     );
   }

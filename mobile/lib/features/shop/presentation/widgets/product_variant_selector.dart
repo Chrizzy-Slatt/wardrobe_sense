@@ -143,12 +143,9 @@ class ProductVariantSelector extends StatelessWidget {
                     .where((v) => v.color?.trim() == color)
                     .toList(growable: false);
                 final preferred = matching.firstWhere(
-                  (v) =>
-                      v.size == selected.size &&
-                      v.isAvailable &&
-                      v.inventoryQuantity > 0,
+                  (v) => v.size == selected.size && v.isPurchasable,
                   orElse: () => matching.firstWhere(
-                    (v) => v.isAvailable && v.inventoryQuantity > 0,
+                    (v) => v.isPurchasable,
                     orElse: () => matching.first,
                   ),
                 );
@@ -177,8 +174,7 @@ class ProductVariantSelector extends StatelessWidget {
           runSpacing: 10,
           children: sizeVariants.map((variant) {
             final isSelected = variant.id == selected.id;
-            final isOutOfStock =
-                !variant.isAvailable || variant.inventoryQuantity <= 0;
+            final isOutOfStock = !variant.isPurchasable;
 
             return _SizeOptionChip(
               sizeLabel: variant.size,
@@ -270,8 +266,8 @@ class _StockStatusLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final qty = variant.inventoryQuantity;
-    final available = variant.isAvailable && qty > 0;
+    final qty = variant.availableStock;
+    final available = variant.isPurchasable;
 
     if (!available) {
       return Container(

@@ -41,7 +41,6 @@ class CategoryChipBar extends ConsumerWidget {
                   HapticFeedback.selectionClick();
                   if (isAll) {
                     ref.read(productFilterProvider.notifier).setCategory(null);
-                    ref.read(productFilterProvider.notifier).setSearch('');
                   } else {
                     ref
                         .read(productFilterProvider.notifier)

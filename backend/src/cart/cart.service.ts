@@ -123,6 +123,10 @@ export class CartService {
       throw new NotFoundException('Selected product variant was not found.');
     }
 
+    if (variant.product.status !== 'PUBLISHED') {
+      throw new NotFoundException('This product is not available for purchase.');
+    }
+
     if (!variant.isAvailable) {
       throw new BadRequestException('This product variant is currently unavailable.');
     }
@@ -265,7 +269,7 @@ export class CartService {
     const issues: { cartItemId: string; reason: string }[] = [];
 
     for (const item of cart.items) {
-      if (!item.variant.isAvailable) {
+      if (item.variant.product.status !== 'PUBLISHED' || !item.variant.isAvailable) {
         issues.push({
           cartItemId: item.id,
           reason: `${item.variant.product.name} (${item.variant.size}) is no longer available.`,

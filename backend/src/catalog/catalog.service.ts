@@ -1,9 +1,31 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
 import { ProductCompatibilityEngine, ProductCompatibilityResult } from './engine/product-compatibility.engine.js';
 import { RecommendationsService } from '../recommendations/recommendations.service.js';
 import { GetProductsQueryDto, ProductSortOption } from './dto/get-products.dto.js';
-import { Prisma } from '../generated/prisma/client.js';
+import { Prisma, WardrobeCategory } from '../generated/prisma/client.js';
+
+const CATEGORY_ALIAS_MAP: Record<string, WardrobeCategory> = {
+  top: WardrobeCategory.TOPS,
+  tops: WardrobeCategory.TOPS,
+  shirt: WardrobeCategory.TOPS,
+  shirts: WardrobeCategory.TOPS,
+  bottom: WardrobeCategory.BOTTOMS,
+  bottoms: WardrobeCategory.BOTTOMS,
+  pants: WardrobeCategory.BOTTOMS,
+  trousers: WardrobeCategory.BOTTOMS,
+  outerwear: WardrobeCategory.OUTERWEAR,
+  jacket: WardrobeCategory.OUTERWEAR,
+  jackets: WardrobeCategory.OUTERWEAR,
+  shoes: WardrobeCategory.FOOTWEAR,
+  shoe: WardrobeCategory.FOOTWEAR,
+  footwear: WardrobeCategory.FOOTWEAR,
+  accessory: WardrobeCategory.ACCESSORIES,
+  accessories: WardrobeCategory.ACCESSORIES,
+};
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class CatalogService {
@@ -26,17 +48,49 @@ export class CatalogService {
       limit = 20,
     } = query;
 
+    if (
+      minPrice !== undefined &&
+      maxPrice !== undefined &&
+      minPrice > maxPrice
+    ) {
+      throw new BadRequestException('minPrice cannot exceed maxPrice.');
+    }
+
     const skip = (page - 1) * limit;
 
     const where: Prisma.ProductWhereInput = {
       status: 'PUBLISHED',
     };
 
-    if (category) {
-      where.OR = [
-        { category: { slug: category } },
-        { wardrobeCategory: category.toUpperCase() as any },
-      ];
+    if (category && category.trim().length > 0) {
+      const trimmedCategory = category.trim();
+      const lowerCategory = trimmedCategory.toLowerCase();
+      const upperCategory = trimmedCategory.toUpperCase();
+      const validEnums = Object.values(WardrobeCategory) as string[];
+      const mappedEnum = validEnums.includes(upperCategory)
+        ? (upperCategory as WardrobeCategory)
+        : CATEGORY_ALIAS_MAP[lowerCategory];
+
+      if (UUID_REGEX.test(trimmedCategory)) {
+        where.categoryId = trimmedCategory;
+      } else if (mappedEnum) {
+        where.OR = [
+          { category: { slug: lowerCategory } },
+          { wardrobeCategory: mappedEnum },
+        ];
+      } else {
+        const existingCategory =
+          typeof this.prisma.category?.findUnique === 'function'
+            ? await this.prisma.category.findUnique({
+                where: { slug: lowerCategory },
+                select: { id: true },
+              })
+            : null;
+        if (!existingCategory) {
+          throw new BadRequestException(`Invalid category filter: ${category}`);
+        }
+        where.categoryId = existingCategory.id;
+      }
     }
 
     if (brand) {
@@ -67,25 +121,31 @@ export class CatalogService {
       ];
     }
 
-    let orderBy: Prisma.ProductOrderByWithRelationInput = { createdAt: 'desc' };
+    let primaryOrderBy: Prisma.ProductOrderByWithRelationInput = {
+      createdAt: 'desc',
+    };
     switch (sort) {
       case ProductSortOption.NEWEST:
-        orderBy = { publishedAt: 'desc' };
+        primaryOrderBy = { publishedAt: 'desc' };
         break;
       case ProductSortOption.PRICE_ASC:
-        orderBy = { price: 'asc' };
+        primaryOrderBy = { price: 'asc' };
         break;
       case ProductSortOption.PRICE_DESC:
-        orderBy = { price: 'desc' };
+        primaryOrderBy = { price: 'desc' };
         break;
       case ProductSortOption.RATING:
-        orderBy = { rating: 'desc' };
+        primaryOrderBy = { rating: 'desc' };
         break;
       case ProductSortOption.FEATURED:
       default:
-        orderBy = { reviewCount: 'desc' };
+        primaryOrderBy = { reviewCount: 'desc' };
         break;
     }
+    const orderBy: Prisma.ProductOrderByWithRelationInput[] = [
+      primaryOrderBy,
+      { id: 'asc' },
+    ];
 
     const [items, total] = await Promise.all([
       this.prisma.product.findMany({
@@ -137,13 +197,12 @@ export class CatalogService {
   }
 
   async getProductByIdOrSlug(idOrSlug: string, userId?: string) {
-    const isUuid =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-        idOrSlug,
-      );
+    const isUuid = UUID_REGEX.test(idOrSlug);
 
     const product = await this.prisma.product.findFirst({
-      where: isUuid ? { id: idOrSlug } : { slug: idOrSlug },
+      where: isUuid
+        ? { id: idOrSlug, status: 'PUBLISHED' }
+        : { slug: idOrSlug, status: 'PUBLISHED' },
       include: {
         brand: true,
         category: true,
@@ -183,8 +242,8 @@ export class CatalogService {
     productId: string,
     userId: string,
   ): Promise<ProductCompatibilityResult & { pairedItems: any[] }> {
-    const product = await this.prisma.product.findUnique({
-      where: { id: productId },
+    const product = await this.prisma.product.findFirst({
+      where: { id: productId, status: 'PUBLISHED' },
     });
 
     if (!product) {

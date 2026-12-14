@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import '../../../../design/design.dart';
 import '../../../../shared/widgets/feedback/empty_state.dart';
 import '../../../../shared/widgets/feedback/error_state.dart';
 import '../../../cart/presentation/providers/cart_providers.dart';
+import '../../data/models/product_model.dart';
 import '../providers/shop_providers.dart';
 import '../widgets/catalog_filter_sheet.dart';
 import '../widgets/category_chip_bar.dart';
@@ -27,6 +29,11 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
   late final ScrollController _scrollController;
 
   bool _hasSearchText = false;
+  Timer? _searchDebounce;
+  final List<ProductModel> _extraPagesItems = <ProductModel>[];
+  int _loadedPage = 1;
+  bool _isLoadingMore = false;
+  String? _loadMoreError;
 
   @override
   void initState() {
@@ -40,6 +47,7 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController
       ..removeListener(_handleSearchControllerChanged)
       ..dispose();
@@ -50,20 +58,69 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
   }
 
   void _handleSearchControllerChanged() {
-    final next = _searchController.text.trim().isNotEmpty;
+    final text = _searchController.text;
+    final next = text.trim().isNotEmpty;
 
-    if (next == _hasSearchText || !mounted) {
-      return;
+    if (next != _hasSearchText && mounted) {
+      setState(() {
+        _hasSearchText = next;
+      });
     }
 
-    setState(() {
-      _hasSearchText = next;
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted) return;
+      ref.read(productFilterProvider.notifier).setSearch(text.trim());
     });
   }
 
   void _clearSearch() {
+    _searchDebounce?.cancel();
     _searchController.clear();
     ref.read(productFilterProvider.notifier).setSearch('');
+  }
+
+  Future<void> _loadNextPage(int totalPages) async {
+    if (_isLoadingMore || _loadedPage >= totalPages) return;
+
+    final nextPage = _loadedPage + 1;
+    final filter = ref.read(productFilterProvider);
+    setState(() {
+      _isLoadingMore = true;
+      _loadMoreError = null;
+    });
+
+    try {
+      final repo = ref.read(catalogRepositoryProvider);
+      final response = await repo.getProducts(
+        category: filter.category,
+        brand: filter.brand,
+        style: filter.style,
+        minPrice: filter.minPrice,
+        maxPrice: filter.maxPrice,
+        search: filter.search,
+        sort: filter.sort,
+        page: nextPage,
+        limit: 20,
+      );
+
+      if (!mounted || ref.read(productFilterProvider) != filter) {
+        return;
+      }
+
+      setState(() {
+        _loadedPage = nextPage;
+        _extraPagesItems.addAll(response.items);
+        _isLoadingMore = false;
+        _loadMoreError = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingMore = false;
+        _loadMoreError = 'Could not load more pieces.';
+      });
+    }
   }
 
   Future<void> _refresh() async {
@@ -89,6 +146,14 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
       if ((next.search == null || next.search!.isEmpty) &&
           _searchController.text.isNotEmpty) {
         _searchController.clear();
+      }
+      if (previous != next) {
+        setState(() {
+          _extraPagesItems.clear();
+          _loadedPage = 1;
+          _isLoadingMore = false;
+          _loadMoreError = null;
+        });
       }
     });
 
@@ -156,6 +221,7 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
                         searchController: _searchController,
                         hasSearchText: _hasSearchText,
                         onSearchSubmitted: (value) {
+                          _searchDebounce?.cancel();
                           ref
                               .read(productFilterProvider.notifier)
                               .setSearch(value.trim());
@@ -224,7 +290,16 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
                       );
                     },
                     data: (response) {
-                      final items = response.items;
+                      final seenIds = <String>{};
+                      final items = <ProductModel>[];
+                      for (final p in [
+                        ...response.items,
+                        ..._extraPagesItems,
+                      ]) {
+                        if (seenIds.add(p.id)) {
+                          items.add(p);
+                        }
+                      }
 
                       if (items.isEmpty) {
                         return SliverToBoxAdapter(
@@ -242,29 +317,68 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
                         );
                       }
 
+                      final hasMorePages =
+                          _loadedPage < response.pagination.totalPages;
+
                       return SliverToBoxAdapter(
                         child: _editorialWidth(
                           Padding(
                             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                            child: GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: items.length,
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: crossAxisCount,
-                                crossAxisSpacing: crossAxisSpacing,
-                                mainAxisSpacing: 26,
-                                mainAxisExtent: mainAxisExtent,
-                              ),
-                              itemBuilder: (context, index) {
-                                final product = items[index];
-                                return ProductCard(
-                                  product: product,
-                                  onTap: () => context
-                                      .push('/shop/product/${product.id}'),
-                                );
-                              },
+                            child: Column(
+                              children: [
+                                GridView.builder(
+                                  shrinkWrap: true,
+                                  physics:
+                                      const NeverScrollableScrollPhysics(),
+                                  itemCount: items.length,
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: crossAxisCount,
+                                    crossAxisSpacing: crossAxisSpacing,
+                                    mainAxisSpacing: 26,
+                                    mainAxisExtent: mainAxisExtent,
+                                  ),
+                                  itemBuilder: (context, index) {
+                                    final product = items[index];
+                                    return ProductCard(
+                                      product: product,
+                                      onTap: () => context
+                                          .push('/shop/product/${product.id}'),
+                                    );
+                                  },
+                                ),
+                                if (_loadMoreError != null) ...[
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    _loadMoreError!,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 13,
+                                      color: AppColors.danger,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  TextButton(
+                                    onPressed: () => _loadNextPage(
+                                      response.pagination.totalPages,
+                                    ),
+                                    child: const Text('Retry'),
+                                  ),
+                                ] else if (hasMorePages) ...[
+                                  const SizedBox(height: 20),
+                                  AppButton(
+                                    label: 'Load More',
+                                    variant: AppButtonVariant.outline,
+                                    showArrow: false,
+                                    expand: false,
+                                    isLoading: _isLoadingMore,
+                                    onPressed: _isLoadingMore
+                                        ? null
+                                        : () => _loadNextPage(
+                                              response.pagination.totalPages,
+                                            ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                         ),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/core_providers.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../shop/presentation/providers/shop_providers.dart';
 import '../../../wardrobe/presentation/providers/wardrobe_list_controller.dart';
 import '../../data/datasources/stylist_remote_data_source.dart';
 import '../../data/models/outfit_recommendation_model.dart';
@@ -116,6 +117,8 @@ class SavedOutfitsNotifier extends AsyncNotifier<List<SavedOutfitModel>> {
     }
     ref.invalidate(wardrobeGapsProvider);
     ref.invalidate(outfitGeneratorProvider);
+    ref.invalidate(productCompatibilityProvider);
+    ref.invalidate(recommendedProductsProvider);
     return updated;
   }
 }

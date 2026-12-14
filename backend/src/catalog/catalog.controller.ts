@@ -2,12 +2,16 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
 import { CatalogService } from './catalog.service.js';
-import { GetProductsQueryDto } from './dto/get-products.dto.js';
+import {
+  GetProductsQueryDto,
+  GetRecommendedQueryDto,
+} from './dto/get-products.dto.js';
 import { AccessTokenGuard } from '../auth/security/access-token.guard.js';
 import type { AuthenticatedRequest } from '../auth/security/access-token.guard.js';
 import { AccessTokenService } from '../auth/security/access-token.service.js';
@@ -57,11 +61,11 @@ export class CatalogController {
   @UseGuards(AccessTokenGuard)
   async getRecommended(
     @Req() req: AuthenticatedRequest,
-    @Query('limit') limit?: number,
+    @Query() query: GetRecommendedQueryDto,
   ) {
     return this.catalogService.getRecommendedProducts(
       req.auth.userId,
-      limit ? Number(limit) : 8,
+      query.limit ?? 8,
     );
   }
 
@@ -77,7 +81,7 @@ export class CatalogController {
   @Get('products/:id/compatibility')
   @UseGuards(AccessTokenGuard)
   async getProductCompatibility(
-    @Param('id') id: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
     @Req() req: AuthenticatedRequest,
   ) {
     return this.catalogService.getProductCompatibility(id, req.auth.userId);

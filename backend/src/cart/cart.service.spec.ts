@@ -85,7 +85,7 @@ describe('CartService', () => {
       isAvailable: true,
       inventoryQuantity: 5,
       reservedQuantity: 3, // only 2 available
-      product: { name: 'Cap' },
+      product: { name: 'Cap', status: 'PUBLISHED' },
     });
     mockPrisma.cartItem.findUnique.mockResolvedValue(null);
 

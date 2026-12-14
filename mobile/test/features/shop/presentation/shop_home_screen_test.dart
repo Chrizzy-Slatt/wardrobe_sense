@@ -1,10 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wardrobe_sense/features/auth/presentation/providers/auth_controller.dart';
+import 'package:wardrobe_sense/features/auth/presentation/providers/auth_providers.dart';
 import 'package:wardrobe_sense/features/shop/presentation/providers/shop_providers.dart';
 import 'package:wardrobe_sense/features/shop/presentation/screens/shop_home_screen.dart';
 
 import '../shop_test_fixtures.dart';
+
+class _TestAuthController extends AuthController {
+  @override
+  AuthState build() => const AuthState.authenticated(
+        userId: 'user-test',
+        email: 'test@example.com',
+        role: 'CUSTOMER',
+        onboardingCompleted: true,
+      );
+}
 
 void main() {
   group('ShopHomeScreen Widget Tests', () {
@@ -18,6 +30,7 @@ void main() {
       return ProviderScope(
         overrides: [
           catalogRepositoryProvider.overrideWithValue(fakeRepository),
+          authControllerProvider.overrideWith(_TestAuthController.new),
         ],
         child: const MaterialApp(
           home: ShopHomeScreen(),
@@ -64,6 +77,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           catalogRepositoryProvider.overrideWithValue(fakeRepository),
+          authControllerProvider.overrideWith(_TestAuthController.new),
         ],
       );
       addTearDown(container.dispose);
@@ -121,6 +135,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           catalogRepositoryProvider.overrideWithValue(fakeRepository),
+          authControllerProvider.overrideWith(_TestAuthController.new),
         ],
       );
       addTearDown(container.dispose);

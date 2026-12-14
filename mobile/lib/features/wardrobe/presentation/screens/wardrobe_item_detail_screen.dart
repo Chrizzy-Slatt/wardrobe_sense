@@ -7,6 +7,7 @@ import '../../../../shared/widgets/feedback/empty_state.dart';
 import '../../../../shared/widgets/feedback/error_state.dart';
 import '../../../../shared/widgets/feedback/loading_state.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../shop/presentation/providers/shop_providers.dart';
 import '../../../stylist/presentation/providers/stylist_providers.dart';
 import '../../data/models/wardrobe_enums.dart';
 import '../../data/models/wardrobe_item_model.dart';
@@ -337,6 +338,8 @@ class _WardrobeItemDetailScreenState
     ref.invalidate(wardrobeListControllerProvider(args.userId));
     ref.invalidate(wardrobeGapsProvider);
     ref.invalidate(outfitGeneratorProvider);
+    ref.invalidate(productCompatibilityProvider);
+    ref.invalidate(recommendedProductsProvider);
 
     if (!context.mounted) return;
     _showSnack(context, message: 'Item updated.');
@@ -360,6 +363,8 @@ class _WardrobeItemDetailScreenState
     ref.invalidate(wardrobeListControllerProvider(args.userId));
     ref.invalidate(wardrobeGapsProvider);
     ref.invalidate(outfitGeneratorProvider);
+    ref.invalidate(productCompatibilityProvider);
+    ref.invalidate(recommendedProductsProvider);
     ref.invalidate(savedOutfitsProvider);
   }
 
@@ -438,6 +443,8 @@ class _WardrobeItemDetailScreenState
     ref.invalidate(wardrobeListControllerProvider(args.userId));
     ref.invalidate(wardrobeGapsProvider);
     ref.invalidate(outfitGeneratorProvider);
+    ref.invalidate(productCompatibilityProvider);
+    ref.invalidate(recommendedProductsProvider);
     ref.invalidate(savedOutfitsProvider);
 
     Navigator.of(context).pop();
@@ -462,6 +469,8 @@ class _WardrobeItemDetailScreenState
     ref.invalidate(wardrobeListControllerProvider(args.userId));
     ref.invalidate(wardrobeGapsProvider);
     ref.invalidate(outfitGeneratorProvider);
+    ref.invalidate(productCompatibilityProvider);
+    ref.invalidate(recommendedProductsProvider);
     ref.invalidate(savedOutfitsProvider);
   }
 

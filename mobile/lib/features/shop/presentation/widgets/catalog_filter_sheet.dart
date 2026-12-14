@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../providers/shop_providers.dart';
 
-class CatalogFilterSheet extends ConsumerWidget {
+class CatalogFilterSheet extends ConsumerStatefulWidget {
   const CatalogFilterSheet({super.key});
 
   static Future<void> show(BuildContext context) {
@@ -23,10 +24,72 @@ class CatalogFilterSheet extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final filter = ref.watch(productFilterProvider);
+  ConsumerState<CatalogFilterSheet> createState() => _CatalogFilterSheetState();
+}
 
-    final sortOptions = [
+class _CatalogFilterSheetState extends ConsumerState<CatalogFilterSheet> {
+  late final TextEditingController _minPriceController;
+  late final TextEditingController _maxPriceController;
+  String? _priceError;
+
+  @override
+  void initState() {
+    super.initState();
+    final filter = ref.read(productFilterProvider);
+    _minPriceController = TextEditingController(
+      text: filter.minPrice != null ? filter.minPrice!.toStringAsFixed(0) : '',
+    );
+    _maxPriceController = TextEditingController(
+      text: filter.maxPrice != null ? filter.maxPrice!.toStringAsFixed(0) : '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _minPriceController.dispose();
+    _maxPriceController.dispose();
+    super.dispose();
+  }
+
+  void _applyAndClose() {
+    final rawMin = _minPriceController.text.trim();
+    final rawMax = _maxPriceController.text.trim();
+
+    double? minVal;
+    double? maxVal;
+
+    if (rawMin.isNotEmpty) {
+      minVal = double.tryParse(rawMin);
+      if (minVal == null || minVal < 0) {
+        setState(() => _priceError = 'Minimum price must be 0 or greater.');
+        return;
+      }
+    }
+    if (rawMax.isNotEmpty) {
+      maxVal = double.tryParse(rawMax);
+      if (maxVal == null || maxVal < 0) {
+        setState(() => _priceError = 'Maximum price must be 0 or greater.');
+        return;
+      }
+    }
+    if (minVal != null && maxVal != null && minVal > maxVal) {
+      setState(
+        () => _priceError = 'Minimum price cannot exceed maximum price.',
+      );
+      return;
+    }
+
+    setState(() => _priceError = null);
+    ref.read(productFilterProvider.notifier).setPriceRange(minVal, maxVal);
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filter = ref.watch(productFilterProvider);
+    final brandsAsync = ref.watch(brandsProvider);
+
+    const sortOptions = [
       ('featured', 'Featured'),
       ('newest', 'Newest Arrivals'),
       ('price_asc', 'Price: Low to High'),
@@ -129,6 +192,108 @@ class CatalogFilterSheet extends ConsumerWidget {
                   }).toList(),
                 ),
 
+                brandsAsync.maybeWhen(
+                  data: (brands) {
+                    if (brands.isEmpty) return const SizedBox.shrink();
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 20),
+                        Text(
+                          'Brand',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.secondaryMutedText,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 10,
+                          children: [
+                            AppChip(
+                              label: 'All Brands',
+                              selected: filter.brand == null,
+                              onTap: () {
+                                ref
+                                    .read(productFilterProvider.notifier)
+                                    .setBrand(null);
+                              },
+                            ),
+                            ...brands.map((brand) {
+                              return AppChip(
+                                label: brand.name,
+                                selected: filter.brand == brand.slug,
+                                onTap: () {
+                                  ref
+                                      .read(productFilterProvider.notifier)
+                                      .setBrand(brand.slug);
+                                },
+                              );
+                            }),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                  orElse: () => const SizedBox.shrink(),
+                ),
+
+                const SizedBox(height: 20),
+                Text(
+                  'Price Range (IDR)',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.secondaryMutedText,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _minPriceController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        decoration: const InputDecoration(
+                          labelText: 'Min Price',
+                          hintText: '0',
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextField(
+                        controller: _maxPriceController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        decoration: const InputDecoration(
+                          labelText: 'Max Price',
+                          hintText: 'Any',
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (_priceError != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _priceError!,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      color: AppColors.danger,
+                    ),
+                  ),
+                ],
+
                 const SizedBox(height: 24),
 
                 AppButton(
@@ -136,7 +301,7 @@ class CatalogFilterSheet extends ConsumerWidget {
                   variant: AppButtonVariant.filled,
                   showArrow: false,
                   expand: true,
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: _applyAndClose,
                 ),
               ],
             ),

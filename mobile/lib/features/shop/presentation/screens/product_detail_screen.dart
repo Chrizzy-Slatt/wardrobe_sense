@@ -46,10 +46,21 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
     final sorted = sortProductVariants(product.variants);
     final firstAvailable = sorted.firstWhere(
-      (v) => v.isAvailable && v.inventoryQuantity > 0,
+      (v) => v.isPurchasable,
       orElse: () => sorted.first,
     );
     _selectedVariantId = firstAvailable.id;
+  }
+
+  String _effectivePriceText(
+    ProductModel product,
+    ProductVariantModel? selectedVariant,
+  ) {
+    final override = selectedVariant?.parsedPriceOverride;
+    if (override != null && override > 0) {
+      return product.formatPrice(override);
+    }
+    return product.formattedPrice;
   }
 
   Future<void> _handleAddToBag(
@@ -61,9 +72,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     HapticFeedback.mediumImpact();
 
     final variant = selectedVariant ?? product.variants.firstOrNull;
-    if (variant == null ||
-        !variant.isAvailable ||
-        variant.inventoryQuantity <= 0) {
+    if (variant == null || !variant.isPurchasable) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please select an available size.'),
@@ -155,10 +164,22 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             ? 'Remove from wishlist'
                             : 'Save to wishlist',
                         focusRadius: AppRadius.pill,
-                        onTap: () {
-                          ref
-                              .read(wishlistNotifierProvider.notifier)
-                              .toggleWishlist(product);
+                        onTap: () async {
+                          try {
+                            await ref
+                                .read(wishlistNotifierProvider.notifier)
+                                .toggleWishlist(product);
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Could not update wishlist. Please try again.',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
                         },
                         child: Container(
                           width: 44,
@@ -284,7 +305,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
-                    product.formattedPrice,
+                    _effectivePriceText(product, selectedVariant),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 21,
                       fontWeight: FontWeight.w700,
@@ -423,8 +444,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     ProductModel product,
     ProductVariantModel? selectedVariant,
   ) {
-    final canAdd = selectedVariant == null ||
-        (selectedVariant.isAvailable && selectedVariant.inventoryQuantity > 0);
+    final canAdd = selectedVariant != null && selectedVariant.isPurchasable;
 
     return AppButton(
       label: canAdd ? 'Add to Bag' : 'Out of Stock',
@@ -443,8 +463,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final selectedVariant = product.variants
         .where((v) => v.id == _selectedVariantId)
         .firstOrNull;
-    final canAdd = selectedVariant == null ||
-        (selectedVariant.isAvailable && selectedVariant.inventoryQuantity > 0);
+    final canAdd = selectedVariant != null && selectedVariant.isPurchasable;
 
     return Container(
       decoration: const BoxDecoration(
@@ -474,7 +493,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    product.formattedPrice,
+                    _effectivePriceText(product, selectedVariant),
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,

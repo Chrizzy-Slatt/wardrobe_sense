@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:wardrobe_sense/design/design.dart';
+import 'package:wardrobe_sense/features/shop/presentation/providers/shop_providers.dart';
 import 'package:wardrobe_sense/features/stylist/presentation/providers/stylist_providers.dart';
 import 'package:wardrobe_sense/features/wardrobe/data/models/wardrobe_enums.dart';
 import 'package:wardrobe_sense/features/wardrobe/data/models/wardrobe_item_model.dart';
@@ -496,6 +497,8 @@ class _WardrobeItemEditScreenState
       );
       ref.invalidate(wardrobeGapsProvider);
       ref.invalidate(outfitGeneratorProvider);
+      ref.invalidate(productCompatibilityProvider);
+      ref.invalidate(recommendedProductsProvider);
 
       if (!mounted) {
         return;

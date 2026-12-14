@@ -35,15 +35,23 @@ class CartNotifier extends AsyncNotifier<CartModel> {
     required String variantId,
     int quantity = 1,
   }) async {
+    final previous = state;
     final repo = ref.read(cartRepositoryProvider);
-    state = const AsyncValue.loading();
-    state = await AsyncValue.guard(() async {
-      return repo.addItem(
+    try {
+      final updated = await repo.addItem(
         productId: productId,
         variantId: variantId,
         quantity: quantity,
       );
-    });
+      if (ref.mounted) {
+        state = AsyncData(updated);
+      }
+    } catch (e, st) {
+      if (ref.mounted) {
+        state = previous.hasValue ? previous : AsyncError(e, st);
+      }
+      rethrow;
+    }
   }
 
   Future<void> updateQuantity({
