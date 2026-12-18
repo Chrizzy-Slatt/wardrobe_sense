@@ -50,34 +50,19 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.canvasLight,
+      backgroundColor: AppColors.primaryCanvas,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.pureWhite,
-              shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFE4E4E0)),
-            ),
-            child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back,
-                color: AppColors.primaryInkLight,
-                size: 20,
-              ),
-              tooltip: 'Back',
-              onPressed: () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go('/shop');
-                }
-              },
-            ),
-          ),
+        leadingWidth: 64,
+        leading: EditorialBackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/shop');
+            }
+          },
         ),
         title: Column(
           children: [
@@ -85,7 +70,7 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
               'JSON ARCHIVE // ASSET CATALOG',
               style: AppType.label(
                 size: 10.5,
-                color: AppColors.primaryInkLight,
+                color: AppColors.deepLuxuryAccent,
                 weight: FontWeight.w700,
                 tracking: 1.8,
               ),
@@ -97,7 +82,7 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
           IconButton(
             icon: const Icon(
               Icons.refresh_rounded,
-              color: AppColors.primaryInkLight,
+              color: AppColors.deepLuxuryAccent,
               size: 20,
             ),
             tooltip: 'Reload JSON Catalog',
@@ -120,7 +105,7 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
                     height: 28,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: AppColors.primaryInkLight,
+                      color: AppColors.deepLuxuryAccent,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -175,7 +160,7 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
                         'Curated\nJSON Archive.',
                         style: AppType.display(
                           32,
-                          color: AppColors.primaryInkLight,
+                          color: AppColors.deepLuxuryAccent,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -239,13 +224,13 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? AppColors.primaryInkLight
-                                : AppColors.pureWhite,
+                                ? AppColors.deepLuxuryAccent
+                                : AppColors.secondarySurface,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: isSelected
-                                  ? AppColors.primaryInkLight
-                                  : const Color(0xFFE4E4E0),
+                                  ? AppColors.deepLuxuryAccent
+                                  : AppColors.hairlineDivider,
                             ),
                           ),
                           child: Text(
@@ -255,8 +240,8 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
                               weight: FontWeight.w700,
                               tracking: 1.0,
                               color: isSelected
-                                  ? AppColors.pureWhite
-                                  : AppColors.primaryInkLight,
+                                  ? AppColors.secondarySurface
+                                  : AppColors.deepLuxuryAccent,
                             ),
                           ),
                         ),
@@ -284,21 +269,17 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
                             style: AppType.body(
                               14,
                               weight: FontWeight.w600,
-                              color: AppColors.primaryInkLight,
+                              color: AppColors.deepLuxuryAccent,
                             ),
                           ),
                           const SizedBox(height: 8),
-                          TextButton(
+                          AppButton(
+                            label: 'SHOW ALL PIECES',
+                            variant: AppButtonVariant.ghost,
+                            expand: false,
+                            height: 44,
                             onPressed: () =>
                                 setState(() => _selectedCategory = 'All'),
-                            child: Text(
-                              'SHOW ALL PIECES',
-                              style: AppType.label(
-                                size: 10.5,
-                                weight: FontWeight.w700,
-                                color: AppColors.primaryInkLight,
-                              ),
-                            ),
                           ),
                         ],
                       ),
@@ -341,7 +322,7 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
       useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: false,
-      backgroundColor: AppColors.canvasLight,
+      backgroundColor: AppColors.primaryCanvas,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -359,7 +340,7 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE4E4E0),
+                      color: AppColors.hairlineDivider,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -400,7 +381,7 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
                 const SizedBox(height: 6),
                 Text(
                   item.name,
-                  style: AppType.display(24, color: AppColors.primaryInkLight),
+                  style: AppType.display(24, color: AppColors.deepLuxuryAccent),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -410,7 +391,7 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
                       style: AppType.label(
                         size: 16,
                         weight: FontWeight.w800,
-                        color: AppColors.primaryInkLight,
+                        color: AppColors.deepLuxuryAccent,
                       ),
                     ),
                     if (item.formattedCompareAtPrice != null) ...[
@@ -432,7 +413,7 @@ class _JsonCatalogScreenState extends State<JsonCatalogScreen> {
                   item.description,
                   style: AppType.body(
                     13.5,
-                    color: AppColors.primaryInkLight,
+                    color: AppColors.deepLuxuryAccent,
                     height: 1.45,
                   ),
                 ),
@@ -475,16 +456,16 @@ class _SpecPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFECE6),
+        color: AppColors.secondarySurface,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0xFFE4E4E0)),
+        border: Border.all(color: AppColors.hairlineDivider),
       ),
       child: Text(
         label,
         style: AppType.label(
           size: 9,
           weight: FontWeight.w600,
-          color: AppColors.primaryInkLight,
+          color: AppColors.deepLuxuryAccent,
         ),
       ),
     );
@@ -513,7 +494,7 @@ class _JsonCatalogCard extends StatelessWidget {
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFECE6),
+                    color: AppColors.secondarySurface,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -580,7 +561,7 @@ class _JsonCatalogCard extends StatelessWidget {
             style: AppType.body(
               13,
               weight: FontWeight.w600,
-              color: AppColors.primaryInkLight,
+              color: AppColors.deepLuxuryAccent,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -591,7 +572,7 @@ class _JsonCatalogCard extends StatelessWidget {
             style: AppType.label(
               size: 12.5,
               weight: FontWeight.w800,
-              color: AppColors.primaryInkLight,
+              color: AppColors.deepLuxuryAccent,
             ),
           ),
         ],
@@ -620,7 +601,7 @@ class _JsonEmptyView extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               'No Catalog Items Found',
-              style: AppType.display(22, color: AppColors.primaryInkLight),
+              style: AppType.display(22, color: AppColors.deepLuxuryAccent),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
@@ -630,20 +611,12 @@ class _JsonEmptyView extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 18),
-            OutlinedButton(
+            AppButton(
+              label: 'RELOAD ARCHIVE',
+              variant: AppButtonVariant.outline,
+              expand: false,
+              height: 44,
               onPressed: onReload,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryInkLight,
-                side: const BorderSide(color: Color(0xFFE4E4E0)),
-              ),
-              child: Text(
-                'RELOAD ARCHIVE',
-                style: AppType.label(
-                  size: 10.5,
-                  weight: FontWeight.w700,
-                  color: AppColors.primaryInkLight,
-                ),
-              ),
             ),
           ],
         ),
@@ -677,7 +650,7 @@ class _JsonErrorView extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               'Failed to Load Catalog',
-              style: AppType.display(22, color: AppColors.primaryInkLight),
+              style: AppType.display(22, color: AppColors.deepLuxuryAccent),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
@@ -689,20 +662,12 @@ class _JsonErrorView extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 18),
-            ElevatedButton(
+            AppButton(
+              label: 'RETRY',
+              variant: AppButtonVariant.filled,
+              expand: false,
+              height: 44,
               onPressed: onRetry,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryInkLight,
-                foregroundColor: AppColors.pureWhite,
-              ),
-              child: Text(
-                'RETRY',
-                style: AppType.label(
-                  size: 10.5,
-                  weight: FontWeight.w700,
-                  color: AppColors.pureWhite,
-                ),
-              ),
             ),
           ],
         ),

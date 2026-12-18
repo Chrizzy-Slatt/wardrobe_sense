@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../providers/shop_providers.dart';
@@ -136,12 +135,7 @@ class _CatalogFilterSheetState extends ConsumerState<CatalogFilterSheet> {
                     Expanded(
                       child: Text(
                         'FILTER & SORT',
-                        style: GoogleFonts.cormorantGaramond(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primaryTypographyInk,
-                          letterSpacing: 0.6,
-                        ),
+                        style: AppType.heading(22, weight: FontWeight.w700, color: AppColors.primaryTypographyInk, letterSpacing: 0.6),
                       ),
                     ),
                     TextButton(
@@ -155,12 +149,7 @@ class _CatalogFilterSheetState extends ConsumerState<CatalogFilterSheet> {
                       ),
                       child: Text(
                         'Reset All',
-                        style: GoogleFonts.dmMono(
-                          fontSize: 11.5,
-                          color: AppColors.deepLuxuryAccent,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.4,
-                        ),
+                        style: AppType.label(size: 11.5, color: AppColors.deepLuxuryAccent, weight: FontWeight.w600, tracking: 0.4),
                       ),
                     ),
                   ],
@@ -169,11 +158,7 @@ class _CatalogFilterSheetState extends ConsumerState<CatalogFilterSheet> {
 
                 Text(
                   'Sort By',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.body(13.5, weight: FontWeight.w600, color: AppColors.secondaryMutedText),
                 ),
                 const SizedBox(height: 12),
 
@@ -201,11 +186,7 @@ class _CatalogFilterSheetState extends ConsumerState<CatalogFilterSheet> {
                         const SizedBox(height: 20),
                         Text(
                           'Brand',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.secondaryMutedText,
-                          ),
+                          style: AppType.body(13.5, weight: FontWeight.w600, color: AppColors.secondaryMutedText),
                         ),
                         const SizedBox(height: 10),
                         Wrap(
@@ -243,11 +224,7 @@ class _CatalogFilterSheetState extends ConsumerState<CatalogFilterSheet> {
                 const SizedBox(height: 20),
                 Text(
                   'Price Range (IDR)',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.body(13.5, weight: FontWeight.w600, color: AppColors.secondaryMutedText),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -287,10 +264,7 @@ class _CatalogFilterSheetState extends ConsumerState<CatalogFilterSheet> {
                   const SizedBox(height: 8),
                   Text(
                     _priceError!,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      color: AppColors.danger,
-                    ),
+                    style: AppType.body(12, color: AppColors.danger),
                   ),
                 ],
 

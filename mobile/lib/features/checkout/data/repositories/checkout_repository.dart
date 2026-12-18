@@ -7,6 +7,10 @@ import '../models/user_address_model.dart';
 abstract interface class CheckoutRepository {
   Future<List<UserAddressModel>> getAddresses();
   Future<UserAddressModel> createAddress(Map<String, dynamic> data);
+  Future<UserAddressModel> updateAddress(
+    String addressId,
+    Map<String, dynamic> data,
+  );
   Future<UserAddressModel> setDefaultAddress(String addressId);
   Future<void> deleteAddress(String addressId);
 
@@ -40,6 +44,13 @@ final class DefaultCheckoutRepository implements CheckoutRepository {
   @override
   Future<UserAddressModel> createAddress(Map<String, dynamic> data) =>
       _remote.createAddress(data);
+
+  @override
+  Future<UserAddressModel> updateAddress(
+    String addressId,
+    Map<String, dynamic> data,
+  ) =>
+      _remote.updateAddress(addressId, data);
 
   @override
   Future<UserAddressModel> setDefaultAddress(String addressId) =>

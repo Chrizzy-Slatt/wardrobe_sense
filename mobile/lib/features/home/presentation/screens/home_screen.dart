@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/network/image_url_resolver.dart';
 import '../../../../design/design.dart';
@@ -179,11 +178,7 @@ class HomeScreen extends ConsumerWidget {
                               const SizedBox(height: 2),
                               Text(
                                 'Recent Pieces',
-                                style: GoogleFonts.cormorantGaramond(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primaryTypographyInk,
-                                ),
+                                style: AppType.heading(28, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                               ),
                             ],
                           ),
@@ -319,13 +314,7 @@ class _EditorsNoteSection extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               quote,
-              style: GoogleFonts.cormorantGaramond(
-                fontSize: 22,
-                fontStyle: FontStyle.italic,
-                fontWeight: FontWeight.w500,
-                color: AppColors.primaryTypographyInk,
-                height: 1.35,
-              ),
+              style: AppType.heading(22, weight: FontWeight.w500, color: AppColors.primaryTypographyInk, height: 1.35, italic: true),
             ),
             const SizedBox(height: 14),
             AppButton(
@@ -457,22 +446,14 @@ class _ActionTileCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: GoogleFonts.cormorantGaramond(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryTypographyInk,
-                    ),
+                    style: AppType.heading(20, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12.5,
-                      color: AppColors.secondaryMutedText,
-                      height: 1.35,
-                    ),
+                    style: AppType.body(12.5, color: AppColors.secondaryMutedText, height: 1.35),
                   ),
                 ],
               ),
@@ -548,11 +529,7 @@ class _DigitalWardrobeCarousel extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 'Unable to load recent pieces',
-                style: GoogleFonts.cormorantGaramond(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryTypographyInk,
-                ),
+                style: AppType.heading(22, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
               ),
               const SizedBox(height: 14),
               if (onRetry != null)
@@ -588,20 +565,13 @@ class _DigitalWardrobeCarousel extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 'No Garments Yet',
-                style: GoogleFonts.cormorantGaramond(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryTypographyInk,
-                ),
+                style: AppType.heading(24, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
               ),
               const SizedBox(height: 6),
               Text(
                 'Add your first wardrobe pieces to see them organized here.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  color: AppColors.secondaryMutedText,
-                ),
+                style: AppType.body(13, color: AppColors.secondaryMutedText),
               ),
               const SizedBox(height: 16),
               AppButton(
@@ -721,11 +691,7 @@ class _WardrobeCarouselCard extends StatelessWidget {
                     item.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.cormorantGaramond(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryTypographyInk,
-                    ),
+                    style: AppType.heading(17, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                   ),
                   const SizedBox(height: 2),
                   Text(

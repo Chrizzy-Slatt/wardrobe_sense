@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../design/design.dart';
@@ -351,10 +350,7 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
                                   const SizedBox(height: 16),
                                   Text(
                                     _loadMoreError!,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 13,
-                                      color: AppColors.danger,
-                                    ),
+                                    style: AppType.body(13, color: AppColors.danger),
                                   ),
                                   const SizedBox(height: 8),
                                   TextButton(
@@ -456,12 +452,7 @@ class _StickyShopMastheadDelegate extends SliverPersistentHeaderDelegate {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         'WARDROBE SENSE',
-                        style: GoogleFonts.dmMono(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 2.2,
-                          color: AppColors.primaryTypographyInk,
-                        ),
+                        style: AppType.label(size: 12, color: AppColors.primaryTypographyInk, weight: FontWeight.w700, tracking: 2.2),
                       ),
                     ),
                   ),
@@ -531,13 +522,7 @@ class _CommerceEditorialHeader extends StatelessWidget {
         children: [
           Text(
             context.l10n.curatedCommerceTitle,
-            style: GoogleFonts.cormorantGaramond(
-              fontSize: 34,
-              fontWeight: FontWeight.w600,
-              height: 1.08,
-              letterSpacing: -0.5,
-              color: AppColors.primaryTypographyInk,
-            ),
+            style: AppType.heading(34, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, letterSpacing: -0.5, height: 1.08),
           ),
           const SizedBox(height: 12),
           Container(
@@ -556,16 +541,10 @@ class _CommerceEditorialHeader extends StatelessWidget {
               controller: searchController,
               onSubmitted: onSearchSubmitted,
               textInputAction: TextInputAction.search,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13.5,
-                color: AppColors.primaryTypographyInk,
-              ),
+              style: AppType.body(13.5, color: AppColors.primaryTypographyInk),
               decoration: InputDecoration(
                 hintText: context.l10n.searchCatalogHint,
-                hintStyle: GoogleFonts.plusJakartaSans(
-                  fontSize: 13.5,
-                  color: AppColors.secondaryMutedText,
-                ),
+                hintStyle: AppType.body(13.5, color: AppColors.secondaryMutedText),
                 prefixIcon: const Icon(
                   Icons.search_rounded,
                   color: AppColors.secondaryMutedText,
@@ -683,11 +662,7 @@ class _CountBadge extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         value > 99 ? '99+' : '$value',
-        style: GoogleFonts.dmMono(
-          fontSize: 9.5,
-          fontWeight: FontWeight.w700,
-          color: AppColors.primaryCanvas,
-        ),
+        style: AppType.label(size: 9.5, color: AppColors.primaryCanvas, weight: FontWeight.w700),
       ),
     );
   }

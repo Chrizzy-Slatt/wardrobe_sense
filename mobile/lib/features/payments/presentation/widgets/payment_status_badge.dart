@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../design/design.dart';
@@ -169,12 +168,7 @@ class PaymentStatusBadge extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.dmMono(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                color: fg,
-                letterSpacing: 0.5,
-              ),
+              style: AppType.label(size: 10.5, color: fg, weight: FontWeight.w700, tracking: 0.5),
             ),
           ],
         ),
@@ -310,22 +304,13 @@ class PaymentStageHero extends StatelessWidget {
         const SizedBox(height: 20),
         Text(
           title,
-          style: GoogleFonts.cormorantGaramond(
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            color: AppColors.primaryTypographyInk,
-          ),
+          style: AppType.heading(28, weight: FontWeight.w700, color: AppColors.primaryTypographyInk, letterSpacing: 0.8),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
         Text(
           subtitle,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 13.5,
-            color: AppColors.secondaryMutedText,
-            height: 1.45,
-          ),
+          style: AppType.body(13.5, color: AppColors.secondaryMutedText, height: 1.45),
           textAlign: TextAlign.center,
         ),
       ],

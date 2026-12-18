@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../design/design.dart';
@@ -80,29 +79,34 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
         backgroundColor: AppColors.warmIvory,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.deepOlive),
-          tooltip: context.l10n.backButton,
-          onPressed: () => context.pop(),
+        leadingWidth: 64,
+        leading: EditorialBackButton(
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/stylist');
+            }
+          },
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'AI PERSONAL STYLIST',
-              style: GoogleFonts.dmMono(
-                fontSize: 9.5,
-                letterSpacing: 1.4,
-                fontWeight: FontWeight.w700,
+              style: AppType.label(
+                size: 9.5,
+                tracking: 1.4,
+                weight: FontWeight.w700,
                 color: AppColors.secondaryMutedText,
               ),
             ),
             const SizedBox(height: 2),
             Text(
               context.l10n.aiStylistConsultation,
-              style: GoogleFonts.cormorantGaramond(
-                fontSize: 22,
-                fontWeight: FontWeight.w600,
+              style: AppType.heading(
+                22,
+                weight: FontWeight.w600,
                 color: AppColors.deepLuxuryAccent,
               ),
             ),
@@ -150,9 +154,11 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0x26FF5555),
+                  color: AppColors.dangerTint,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0x4DFF5555)),
+                  border: Border.all(
+                    color: AppColors.danger.withValues(alpha: 0.35),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -165,13 +171,16 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                       ),
                     ),
                     if (chatState.lastFailedMessage != null)
-                      TextButton(
+                      AppButton(
+                        label: 'Retry',
+                        variant: AppButtonVariant.ghost,
+                        expand: false,
+                        height: 44,
                         onPressed: chatState.isLoading
                             ? null
                             : () => ref
                                 .read(stylistChatNotifierProvider.notifier)
                                 .retryLastMessage(),
-                        child: const Text('Retry'),
                       ),
                   ],
                 ),
@@ -215,9 +224,9 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
               child: Center(
                 child: Text(
                   'WS',
-                  style: GoogleFonts.cormorantGaramond(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                  style: AppType.heading(
+                    13,
+                    weight: FontWeight.w700,
                     color: AppColors.primaryCanvas,
                   ),
                 ),
@@ -237,10 +246,10 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                     ),
                     child: Text(
                       message.text,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
+                      style: AppType.body(
+                        14,
                         color: AppColors.primaryCanvas,
-                        fontWeight: FontWeight.w500,
+                        weight: FontWeight.w500,
                         height: 1.45,
                       ),
                     ),
@@ -268,10 +277,10 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                             const SizedBox(width: 8),
                             Text(
                               'ATELIER CONSULTANT',
-                              style: GoogleFonts.dmMono(
-                                fontSize: 9.5,
-                                letterSpacing: 1.2,
-                                fontWeight: FontWeight.w700,
+                              style: AppType.label(
+                                size: 9.5,
+                                tracking: 1.2,
+                                weight: FontWeight.w700,
                                 color: AppColors.mutedSageGray,
                               ),
                             ),
@@ -280,8 +289,8 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                         const SizedBox(height: 8),
                         Text(
                           message.text,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
+                          style: AppType.body(
+                            14,
                             color: AppColors.botanicalCharcoal,
                             height: 1.5,
                           ),
@@ -326,9 +335,9 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                                       ),
                                       label: Text(
                                         item.name,
-                                        style: GoogleFonts.dmMono(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.w600,
+                                        style: AppType.label(
+                                          size: 10,
+                                          weight: FontWeight.w600,
                                           color: AppColors.deepOlive,
                                         ),
                                       ),
@@ -375,11 +384,11 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                                     const SizedBox(width: 6),
                                     Text(
                                       gap,
-                                      style: GoogleFonts.dmMono(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w600,
+                                      style: AppType.label(
+                                        size: 10,
+                                        weight: FontWeight.w600,
                                         color: AppColors.deepOlive,
-                                        letterSpacing: 0.5,
+                                        tracking: 0.5,
                                       ),
                                     ),
                                   ],
@@ -415,9 +424,9 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
             child: Center(
               child: Text(
                 'WS',
-                style: GoogleFonts.cormorantGaramond(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+                style: AppType.heading(
+                  13,
+                  weight: FontWeight.w700,
                   color: AppColors.primaryCanvas,
                 ),
               ),
@@ -444,8 +453,8 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                 const SizedBox(width: 12),
                 Text(
                   'Consulting wardrobe intelligence...',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
+                  style: AppType.body(
+                    13,
                     color: AppColors.mutedSageGray,
                   ),
                 ),
@@ -501,15 +510,15 @@ class _StylistChatScreenState extends ConsumerState<StylistChatScreen> {
                 focusNode: _focusNode,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.send,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
+                style: AppType.body(
+                  14,
                   color: AppColors.botanicalCharcoal,
                 ),
                 onSubmitted: (_) => _sendMessage(),
                 decoration: InputDecoration(
                   hintText: context.l10n.chatInputHint,
-                  hintStyle: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
+                  hintStyle: AppType.body(
+                    14,
                     color: AppColors.mutedSageGray,
                   ),
                   border: InputBorder.none,

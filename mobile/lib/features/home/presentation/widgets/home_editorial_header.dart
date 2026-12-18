@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 
@@ -56,12 +55,7 @@ class StickyHomeMastheadDelegate extends SliverPersistentHeaderDelegate {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         'WARDROBE SENSE',
-                        style: GoogleFonts.dmMono(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primaryTypographyInk,
-                          letterSpacing: 2.4,
-                        ),
+                        style: AppType.label(size: 12, color: AppColors.primaryTypographyInk, weight: FontWeight.w700, tracking: 2.4),
                       ),
                     ),
                   ),
@@ -187,22 +181,12 @@ class HomeGreetingHeader extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             '$greeting,\n$displayName.',
-            style: GoogleFonts.cormorantGaramond(
-              fontSize: 36,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.5,
-              height: 1.08,
-              color: AppColors.primaryTypographyInk,
-            ),
+            style: AppType.heading(36, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, letterSpacing: -0.5, height: 1.08),
           ),
           const SizedBox(height: 8),
           Text(
             subtitle,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13.5,
-              color: AppColors.secondaryMutedText,
-              height: 1.45,
-            ),
+            style: AppType.body(13.5, color: AppColors.secondaryMutedText, height: 1.45),
           ),
         ],
       ),

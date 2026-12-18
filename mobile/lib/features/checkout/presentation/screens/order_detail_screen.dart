@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../../../shared/widgets/feedback/empty_state.dart';
@@ -81,12 +80,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen>
         ),
         title: Text(
           state.order?.orderNumber ?? 'ORDER DOSSIER',
-          style: GoogleFonts.dmMono(
-            fontSize: 11,
-            color: AppColors.primaryTypographyInk,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.6,
-          ),
+          style: AppType.label(size: 11, color: AppColors.primaryTypographyInk, weight: FontWeight.w700, tracking: 1.6),
         ),
         centerTitle: true,
         actions: [
@@ -371,12 +365,7 @@ class _OrderTimelineCard extends StatelessWidget {
                   'FULFILLMENT LIFECYCLE',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.dmMono(
-                    fontSize: 9.0,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.label(size: 9.0, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.2),
                 ),
               ),
               const SizedBox(width: 8),
@@ -440,13 +429,9 @@ class _OrderTimelineCard extends StatelessWidget {
                       steps[i],
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.dmMono(
-                        fontSize: 8,
-                        fontWeight: reached ? FontWeight.w700 : FontWeight.w500,
-                        color: reached
+                      style: AppType.label(size: 8, color: reached
                             ? AppColors.primaryTypographyInk
-                            : AppColors.secondaryMutedText,
-                      ),
+                            : AppColors.secondaryMutedText, weight: reached ? FontWeight.w700 : FontWeight.w500),
                     ),
                   ],
                 ),
@@ -472,12 +457,7 @@ class _PaymentAttemptsCard extends StatelessWidget {
         children: [
           Text(
             'PAYMENT ATTEMPTS (${attempts.length})',
-            style: GoogleFonts.dmMono(
-              fontSize: 9.0,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.4,
-              color: AppColors.secondaryMutedText,
-            ),
+            style: AppType.label(size: 9.0, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.4),
           ),
           const SizedBox(height: 12),
           const Divider(height: 1, color: AppColors.hairlineDivider),
@@ -494,29 +474,19 @@ class _PaymentAttemptsCard extends StatelessWidget {
                       children: [
                         Text(
                           '#${attempt.attemptNumber} • ${attempt.referenceId}',
-                          style: GoogleFonts.dmMono(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryTypographyInk,
-                          ),
+                          style: AppType.label(size: 11, color: AppColors.primaryTypographyInk, weight: FontWeight.w700),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${attempt.provider.apiValue} • ${PaymentFormatting.formatDateTime(attempt.createdAt)}',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11.5,
-                            color: AppColors.secondaryMutedText,
-                          ),
+                          style: AppType.body(11.5, color: AppColors.secondaryMutedText),
                         ),
                         if (attempt.failureReason != null &&
                             attempt.failureReason!.isNotEmpty) ...[
                           const SizedBox(height: 2),
                           Text(
                             attempt.failureReason!,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11,
-                              color: AppColors.danger,
-                            ),
+                            style: AppType.body(11, color: AppColors.danger),
                           ),
                         ],
                       ],
@@ -560,12 +530,7 @@ class _ShipmentTrackingCard extends StatelessWidget {
                   'SHIPMENT & TRACKING',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.dmMono(
-                    fontSize: 9.0,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.4,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.label(size: 9.0, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.4),
                 ),
               ),
               Container(
@@ -579,11 +544,7 @@ class _ShipmentTrackingCard extends StatelessWidget {
                   (shipment?.isSimulated ?? true)
                       ? 'SIMULATED LOGISTICS'
                       : 'CARRIER TRACKING',
-                  style: GoogleFonts.dmMono(
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.label(size: 8.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700),
                 ),
               ),
             ],
@@ -593,11 +554,7 @@ class _ShipmentTrackingCard extends StatelessWidget {
             '${order.shippingProvider} • ${order.shippingService}'
             '${order.shippingEtd != null ? ' • ETD ${order.shippingEtd}' : ''}'
             '${order.shippingWeightGrams != null ? ' • ${order.shippingWeightGrams}g' : ''}',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryTypographyInk,
-            ),
+            style: AppType.body(13, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
           ),
           if (trackingNumber != null && trackingNumber.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -605,19 +562,12 @@ class _ShipmentTrackingCard extends StatelessWidget {
               children: [
                 Text(
                   'Resi: ',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.body(12, color: AppColors.secondaryMutedText),
                 ),
                 Expanded(
                   child: Text(
                     trackingNumber,
-                    style: GoogleFonts.dmMono(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryTypographyInk,
-                    ),
+                    style: AppType.label(size: 12, color: AppColors.primaryTypographyInk, weight: FontWeight.w700),
                   ),
                 ),
               ],
@@ -628,10 +578,7 @@ class _ShipmentTrackingCard extends StatelessWidget {
               shipment == null
                   ? 'Shipment tracking will appear once the order is processed for dispatch.'
                   : 'Shipment status: ${shipment.status} (awaiting dispatch)',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                color: AppColors.secondaryMutedText,
-              ),
+              style: AppType.body(12, color: AppColors.secondaryMutedText),
             ),
           ],
           if (events.isNotEmpty) ...[
@@ -649,27 +596,17 @@ class _ShipmentTrackingCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryTypographyInk,
-                      ),
+                      style: AppType.body(12, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                     ),
                     if (location.isNotEmpty)
                       Text(
                         location,
-                        style: GoogleFonts.dmMono(
-                          fontSize: 10.5,
-                          color: AppColors.secondaryMutedText,
-                        ),
+                        style: AppType.label(size: 10.5, color: AppColors.secondaryMutedText),
                       ),
                     if (desc.isNotEmpty)
                       Text(
                         desc,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11.5,
-                          color: AppColors.secondaryMutedText,
-                        ),
+                        style: AppType.body(11.5, color: AppColors.secondaryMutedText),
                       ),
                   ],
                 ),

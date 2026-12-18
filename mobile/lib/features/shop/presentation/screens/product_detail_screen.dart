@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../core/network/image_url_resolver.dart';
@@ -95,9 +94,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           SnackBar(
             content: Text(
               'Added "${product.name}" (Size ${variant.size}) to bag.',
-              style: GoogleFonts.plusJakartaSans(
-                color: AppColors.primaryCanvas,
-              ),
+              style: AppType.body(14, color: AppColors.primaryCanvas),
             ),
             backgroundColor: AppColors.deepLuxuryAccent,
             action: SnackBarAction(
@@ -287,13 +284,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         const SizedBox(height: 6),
         Text(
           product.name,
-          style: GoogleFonts.cormorantGaramond(
-            fontSize: isDesktop ? 36 : 32,
-            fontWeight: FontWeight.w600,
-            height: 1.1,
-            letterSpacing: -0.4,
-            color: AppColors.primaryTypographyInk,
-          ),
+          style: AppType.heading(isDesktop ? 36 : 32, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, letterSpacing: -0.4, height: 1.1),
         ),
         const SizedBox(height: 12),
         Row(
@@ -306,11 +297,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 children: [
                   Text(
                     _effectivePriceText(product, selectedVariant),
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.deepLuxuryAccent,
-                    ),
+                    style: AppType.body(21, weight: FontWeight.w700, color: AppColors.deepLuxuryAccent),
                   ),
                   if (product.formattedCompareAtPrice != null)
                     Text(
@@ -392,11 +379,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         const SizedBox(height: 10),
         Text(
           product.description,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 14,
-            height: 1.6,
-            color: AppColors.primaryTypographyInk,
-          ),
+          style: AppType.body(14, color: AppColors.primaryTypographyInk, height: 1.6),
         ),
         const SizedBox(height: 20),
         _SpecsGrid(product: product),
@@ -494,55 +477,20 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   const SizedBox(height: 2),
                   Text(
                     _effectivePriceText(product, selectedVariant),
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.deepLuxuryAccent,
-                    ),
+                    style: AppType.body(17, weight: FontWeight.w700, color: AppColors.deepLuxuryAccent),
                   ),
                 ],
               ),
               const SizedBox(width: 20),
               Expanded(
-                child: SizedBox(
+                child: AppButton(
+                  label: canAdd ? 'Add to Bag' : 'Out of Stock',
                   height: 48,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.deepLuxuryAccent,
-                      foregroundColor: AppColors.primaryCanvas,
-                      disabledBackgroundColor: AppColors.secondarySurface,
-                      disabledForegroundColor: AppColors.secondaryMutedText,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.xs),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                    ),
-                    onPressed: !canAdd || _isAddingToBag
-                        ? null
-                        : () =>
-                            _handleAddToBag(context, product, selectedVariant),
-                    child: _isAddingToBag
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.primaryCanvas,
-                            ),
-                          )
-                        : Text(
-                            canAdd ? 'Add to Bag' : 'Out of Stock',
-                            style: GoogleFonts.dmMono(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.2,
-                              color: canAdd
-                                  ? AppColors.primaryCanvas
-                                  : AppColors.secondaryMutedText,
-                            ),
-                          ),
-                  ),
+                  isLoading: _isAddingToBag,
+                  onPressed: !canAdd || _isAddingToBag
+                      ? null
+                      : () =>
+                          _handleAddToBag(context, product, selectedVariant),
                 ),
               ),
             ],
@@ -788,22 +736,14 @@ class _SpecsGrid extends StatelessWidget {
               children: [
                 Text(
                   entry.key,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    color: AppColors.secondaryMutedText,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppType.body(13, weight: FontWeight.w500, color: AppColors.secondaryMutedText),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Text(
                     entry.value,
                     textAlign: TextAlign.right,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryTypographyInk,
-                    ),
+                    style: AppType.body(13, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                   ),
                 ),
               ],

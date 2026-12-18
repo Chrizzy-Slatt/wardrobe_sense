@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_motion.dart';
@@ -77,13 +76,7 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: GoogleFonts.cormorantGaramond(
-          color: AppColors.primaryTypographyInk,
-          fontSize: 22,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.3,
-          height: 1.08,
-        ),
+        titleTextStyle: AppType.heading(22, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, letterSpacing: -0.3, height: 1.08),
         systemOverlayStyle: SystemUiOverlayStyle.dark,
       ),
       cardTheme: const CardThemeData(
@@ -112,27 +105,13 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(4),
           side: const BorderSide(color: AppColors.hairlineDivider),
         ),
-        titleTextStyle: GoogleFonts.cormorantGaramond(
-          fontSize: 26,
-          fontWeight: FontWeight.w600,
-          color: AppColors.primaryTypographyInk,
-          letterSpacing: -0.5,
-          height: 1.08,
-        ),
-        contentTextStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 14,
-          color: AppColors.secondaryMutedText,
-          height: 1.45,
-        ),
+        titleTextStyle: AppType.heading(26, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, letterSpacing: -0.5, height: 1.08),
+        contentTextStyle: AppType.body(14, color: AppColors.secondaryMutedText, height: 1.45),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.deepLuxuryAccent,
-        contentTextStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
-          color: AppColors.primaryCanvas,
-        ),
+        contentTextStyle: AppType.body(13, weight: FontWeight.w500, color: AppColors.primaryCanvas),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         insetPadding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
       ),
@@ -141,22 +120,9 @@ abstract final class AppTheme {
         filled: true,
         fillColor: AppColors.sageSurfaceTint.withValues(alpha: 0.50),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        hintStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 14,
-          color: AppColors.secondaryMutedText.withValues(alpha: 0.70),
-        ),
-        labelStyle: GoogleFonts.dmMono(
-          fontSize: 11,
-          letterSpacing: 1.2,
-          color: AppColors.secondaryMutedText,
-          fontWeight: FontWeight.w500,
-        ),
-        floatingLabelStyle: GoogleFonts.cormorantGaramond(
-          fontSize: 15,
-          letterSpacing: 0.2,
-          color: AppColors.deepLuxuryAccent,
-          fontWeight: FontWeight.w600,
-        ),
+        hintStyle: AppType.body(14, color: AppColors.secondaryMutedText.withValues(alpha: 0.70)),
+        labelStyle: AppType.label(size: 11, color: AppColors.secondaryMutedText, weight: FontWeight.w500, tracking: 1.2),
+        floatingLabelStyle: AppType.heading(15, weight: FontWeight.w600, color: AppColors.deepLuxuryAccent, letterSpacing: 0.2),
         border: const UnderlineInputBorder(
           borderSide: BorderSide(color: AppColors.hairlineDivider, width: 1),
         ),
@@ -172,10 +138,7 @@ abstract final class AppTheme {
         focusedErrorBorder: const UnderlineInputBorder(
           borderSide: BorderSide(color: AppColors.danger, width: 1.5),
         ),
-        errorStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 12,
-          color: AppColors.danger,
-        ),
+        errorStyle: AppType.body(12, color: AppColors.danger),
       ),
       // Buttons: Deep Olive (#233329) background with Warm Ivory (#FBF9F5) text, zero elevation,
       // refined sharp/slightly softened corners (BorderRadius.circular(4)), generous padding (18v, 28h)
@@ -187,12 +150,7 @@ abstract final class AppTheme {
           padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 28),
           minimumSize: const Size.fromHeight(54),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-          textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.6,
-            height: 1.2,
-          ),
+          textStyle: AppType.body(14, weight: FontWeight.w600, height: 1.2, letterSpacing: 0.6),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -203,12 +161,7 @@ abstract final class AppTheme {
           padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 28),
           minimumSize: const Size(0, 52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-          textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.6,
-            height: 1.2,
-          ),
+          textStyle: AppType.body(14, weight: FontWeight.w600, height: 1.2, letterSpacing: 0.6),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -220,12 +173,7 @@ abstract final class AppTheme {
           padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 28),
           minimumSize: const Size(0, 52),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-          textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.6,
-            height: 1.2,
-          ),
+          textStyle: AppType.body(14, weight: FontWeight.w600, height: 1.2, letterSpacing: 0.6),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -233,12 +181,7 @@ abstract final class AppTheme {
           foregroundColor: AppColors.deepLuxuryAccent,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.3,
-            height: 1.2,
-          ),
+          textStyle: AppType.body(13.5, weight: FontWeight.w600, height: 1.2, letterSpacing: 0.3),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
@@ -253,18 +196,8 @@ abstract final class AppTheme {
         disabledColor: AppColors.secondarySurface.withValues(alpha: 0.6),
         side: const BorderSide(color: AppColors.hairlineDivider),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-        labelStyle: GoogleFonts.dmMono(
-          color: AppColors.primaryTypographyInk,
-          fontSize: 11,
-          letterSpacing: 1.0,
-          fontWeight: FontWeight.w500,
-        ),
-        secondaryLabelStyle: GoogleFonts.dmMono(
-          color: AppColors.primaryCanvas,
-          fontSize: 11,
-          letterSpacing: 1.0,
-          fontWeight: FontWeight.w600,
-        ),
+        labelStyle: AppType.label(size: 11, color: AppColors.primaryTypographyInk, weight: FontWeight.w500, tracking: 1.0),
+        secondaryLabelStyle: AppType.label(size: 11, color: AppColors.primaryCanvas, weight: FontWeight.w600, tracking: 1.0),
         showCheckmark: false,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       ),
@@ -301,11 +234,7 @@ abstract final class AppTheme {
           color: AppColors.deepLuxuryAccent,
           borderRadius: BorderRadius.circular(AppRadius.xs),
         ),
-        textStyle: GoogleFonts.dmMono(
-          color: AppColors.primaryCanvas,
-          fontSize: 11,
-          letterSpacing: 0.6,
-        ),
+        textStyle: AppType.label(size: 11, color: AppColors.primaryCanvas, tracking: 0.6),
       ),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: AppColors.deepLuxuryAccent,
@@ -359,22 +288,9 @@ abstract final class AppTheme {
         filled: true,
         fillColor: const Color(0xFF161E18),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        hintStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 14,
-          color: AppColors.secondaryMutedText,
-        ),
-        labelStyle: GoogleFonts.dmMono(
-          fontSize: 11,
-          letterSpacing: 1.2,
-          color: AppColors.secondaryMutedText,
-          fontWeight: FontWeight.w500,
-        ),
-        floatingLabelStyle: GoogleFonts.cormorantGaramond(
-          fontSize: 15,
-          letterSpacing: 0.2,
-          color: AppColors.primaryBrandAccent,
-          fontWeight: FontWeight.w600,
-        ),
+        hintStyle: AppType.body(14, color: AppColors.secondaryMutedText),
+        labelStyle: AppType.label(size: 11, color: AppColors.secondaryMutedText, weight: FontWeight.w500, tracking: 1.2),
+        floatingLabelStyle: AppType.heading(15, weight: FontWeight.w600, color: AppColors.primaryBrandAccent, letterSpacing: 0.2),
         border: const UnderlineInputBorder(
           borderSide: BorderSide(color: Color(0xFF2B3A30), width: 1),
         ),
@@ -393,12 +309,7 @@ abstract final class AppTheme {
           padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 28),
           minimumSize: const Size.fromHeight(54),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-          textStyle: GoogleFonts.plusJakartaSans(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.6,
-            height: 1.2,
-          ),
+          textStyle: AppType.body(14, weight: FontWeight.w600, height: 1.2, letterSpacing: 0.6),
         ),
       ),
     );

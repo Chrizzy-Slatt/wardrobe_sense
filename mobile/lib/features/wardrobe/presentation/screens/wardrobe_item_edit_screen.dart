@@ -413,16 +413,11 @@ class _WardrobeItemEditScreenState
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton.icon(
+            AppButton(
+              label: _isSaving ? 'Saving...' : 'Save changes',
+              icon: _isSaving ? null : Icons.save_outlined,
+              isLoading: _isSaving,
               onPressed: _isSaving ? null : _save,
-              icon: _isSaving
-                  ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.save_outlined),
-              label: Text(_isSaving ? 'Saving...' : 'Save changes'),
             ),
             const SizedBox(height: 24),
           ],

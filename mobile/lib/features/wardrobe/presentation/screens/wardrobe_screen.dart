@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../design/design.dart';
@@ -333,12 +332,7 @@ class _WardrobeListViewState extends State<_WardrobeListView> {
                                 children: [
                                   Text(
                                     context.l10n.myWardrobe,
-                                    style: GoogleFonts.cormorantGaramond(
-                                      fontSize: 34,
-                                      fontWeight: FontWeight.w600,
-                                      height: 1.08,
-                                      color: AppColors.primaryTypographyInk,
-                                    ),
+                                    style: AppType.heading(34, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, height: 1.08),
                                   ),
                                   const SizedBox(height: 4),
                                   Wrap(
@@ -353,10 +347,7 @@ class _WardrobeListViewState extends State<_WardrobeListView> {
                                             : (widget.state.total == 1
                                                 ? '1 ${context.l10n.itemInWardrobe}'
                                                 : '${widget.state.total} ${context.l10n.itemsInWardrobe}'),
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 13.5,
-                                          color: AppColors.secondaryMutedText,
-                                        ),
+                                        style: AppType.body(13.5, color: AppColors.secondaryMutedText),
                                       ),
                                       if (widget.state.total > 0)
                                         Text(
@@ -406,16 +397,10 @@ class _WardrobeListViewState extends State<_WardrobeListView> {
                             controller: widget.searchController,
                             onChanged: widget.onSearchChanged,
                             textInputAction: TextInputAction.search,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13.5,
-                              color: AppColors.primaryTypographyInk,
-                            ),
+                            style: AppType.body(13.5, color: AppColors.primaryTypographyInk),
                             decoration: InputDecoration(
                               hintText: context.l10n.searchWardrobeHint,
-                              hintStyle: GoogleFonts.plusJakartaSans(
-                                fontSize: 13.5,
-                                color: AppColors.secondaryMutedText,
-                              ),
+                              hintStyle: AppType.body(13.5, color: AppColors.secondaryMutedText),
                               prefixIcon: const Icon(
                                 Icons.search_rounded,
                                 color: AppColors.secondaryMutedText,
@@ -742,11 +727,7 @@ class _WardrobeSortSheet extends StatelessWidget {
                       const SizedBox(height: 16),
                       Text(
                         'Sort Collection',
-                        style: GoogleFonts.cormorantGaramond(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primaryTypographyInk,
-                        ),
+                        style: AppType.heading(26, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                       ),
                       const SizedBox(height: 14),
                       ...options.map((option) {
@@ -807,13 +788,9 @@ class _SortOptionTile extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13.5,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected
+                style: AppType.body(13.5, weight: selected ? FontWeight.w700 : FontWeight.w500, color: selected
                       ? AppColors.deepLuxuryAccent
-                      : AppColors.primaryTypographyInk,
-                ),
+                      : AppColors.primaryTypographyInk),
               ),
               if (selected)
                 const Icon(
@@ -856,11 +833,7 @@ class _OperationError extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  color: AppColors.danger,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppType.body(13, weight: FontWeight.w500, color: AppColors.danger),
               ),
             ),
           ],

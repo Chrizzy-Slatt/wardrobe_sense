@@ -369,6 +369,13 @@ class _FakeCheckoutRepo implements CheckoutRepository {
       throw UnimplementedError();
 
   @override
+  Future<UserAddressModel> updateAddress(
+    String addressId,
+    Map<String, dynamic> data,
+  ) async =>
+      throw UnimplementedError();
+
+  @override
   Future<void> deleteAddress(String addressId) async {}
 
   @override

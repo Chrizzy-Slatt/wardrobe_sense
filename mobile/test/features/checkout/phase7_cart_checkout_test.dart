@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wardrobe_sense/design/design.dart';
 import 'package:wardrobe_sense/features/auth/presentation/providers/auth_controller.dart';
 import 'package:wardrobe_sense/features/auth/presentation/providers/auth_providers.dart';
 import 'package:wardrobe_sense/features/cart/data/models/cart_item_model.dart';
@@ -150,10 +151,22 @@ class _FakeCartRepo implements CartRepository {
 class _FakeCheckoutRepo implements CheckoutRepository {
   String activeUser = 'user-a';
   bool failAddresses = false;
+  bool failQuote = false;
+  Completer<CheckoutQuoteModel>? delayedQuote;
   int getQuoteCalls = 0;
   int createOrderCalls = 0;
+  int createAddressCalls = 0;
+  int updateAddressCalls = 0;
+  int setDefaultAddressCalls = 0;
+  int deleteAddressCalls = 0;
+  Map<String, dynamic>? lastCreatedAddressData;
+  Map<String, dynamic>? lastUpdatedAddressData;
+  String? lastUpdatedAddressId;
+  String? lastSetDefaultAddressId;
+  String? lastDeletedAddressId;
   String? orderError;
   Completer<OrderModel>? delayedOrder;
+  List<UserAddressModel> userAAddresses = [_addrA];
 
   static const _addrA = UserAddressModel(
     id: 'addr-a',
@@ -192,7 +205,86 @@ class _FakeCheckoutRepo implements CheckoutRepository {
   @override
   Future<List<UserAddressModel>> getAddresses() async {
     if (failAddresses) throw Exception('Network error');
-    return activeUser == 'user-a' ? [_addrA] : [_addrB];
+    return activeUser == 'user-a' ? List.of(userAAddresses) : [_addrB];
+  }
+
+  @override
+  Future<UserAddressModel> createAddress(Map<String, dynamic> data) async {
+    createAddressCalls += 1;
+    lastCreatedAddressData = data;
+    final created = UserAddressModel(
+      id: 'addr-new-$createAddressCalls',
+      userId: activeUser,
+      label: data['label'] as String? ?? 'Home',
+      recipientName: data['recipientName'] as String? ?? 'Alice',
+      phoneNumber: data['phoneNumber'] as String? ?? '08111',
+      streetAddress: data['streetAddress'] as String? ?? 'Jl. Baru 1',
+      city: data['city'] as String? ?? 'Jakarta',
+      province: data['province'] as String? ?? 'DKI',
+      postalCode: data['postalCode'] as String? ?? '12190',
+      isDefault: data['isDefault'] as bool? ?? false,
+    );
+    userAAddresses = [...userAAddresses, created];
+    return created;
+  }
+
+  @override
+  Future<UserAddressModel> updateAddress(
+    String addressId,
+    Map<String, dynamic> data,
+  ) async {
+    updateAddressCalls += 1;
+    lastUpdatedAddressId = addressId;
+    lastUpdatedAddressData = data;
+    final idx = userAAddresses.indexWhere((a) => a.id == addressId);
+    final existing = idx >= 0 ? userAAddresses[idx] : _addrA;
+    final updated = UserAddressModel(
+      id: existing.id,
+      userId: existing.userId,
+      label: data['label'] as String? ?? existing.label,
+      recipientName:
+          data['recipientName'] as String? ?? existing.recipientName,
+      phoneNumber: data['phoneNumber'] as String? ?? existing.phoneNumber,
+      streetAddress:
+          data['streetAddress'] as String? ?? existing.streetAddress,
+      city: data['city'] as String? ?? existing.city,
+      province: data['province'] as String? ?? existing.province,
+      postalCode: data['postalCode'] as String? ?? existing.postalCode,
+      isDefault: data['isDefault'] as bool? ?? existing.isDefault,
+    );
+    if (idx >= 0) {
+      userAAddresses[idx] = updated;
+    }
+    return updated;
+  }
+
+  @override
+  Future<UserAddressModel> setDefaultAddress(String addressId) async {
+    setDefaultAddressCalls += 1;
+    lastSetDefaultAddressId = addressId;
+    userAAddresses = [
+      for (final a in userAAddresses)
+        UserAddressModel(
+          id: a.id,
+          userId: a.userId,
+          label: a.label,
+          recipientName: a.recipientName,
+          phoneNumber: a.phoneNumber,
+          streetAddress: a.streetAddress,
+          city: a.city,
+          province: a.province,
+          postalCode: a.postalCode,
+          isDefault: a.id == addressId,
+        ),
+    ];
+    return userAAddresses.firstWhere((a) => a.id == addressId);
+  }
+
+  @override
+  Future<void> deleteAddress(String addressId) async {
+    deleteAddressCalls += 1;
+    lastDeletedAddressId = addressId;
+    userAAddresses.removeWhere((a) => a.id == addressId);
   }
 
   @override
@@ -206,6 +298,12 @@ class _FakeCheckoutRepo implements CheckoutRepository {
     required String serviceCode,
   }) async {
     getQuoteCalls += 1;
+    if (delayedQuote != null) {
+      return delayedQuote!.future;
+    }
+    if (failQuote) {
+      throw Exception('Quote failed');
+    }
     return CheckoutQuoteModel(
       quoteId: 'quote-$getQuoteCalls',
       subtotal: 500000,
@@ -378,8 +476,8 @@ void main() {
       find.text('Currently unavailable — remove to checkout'),
       findsOneWidget,
     );
-    final checkoutBtn = tester.widget<ElevatedButton>(
-      find.widgetWithText(ElevatedButton, 'PROCEED TO CHECKOUT'),
+    final checkoutBtn = tester.widget<AppButton>(
+      find.widgetWithText(AppButton, 'PROCEED TO CHECKOUT'),
     );
     expect(checkoutBtn.onPressed, isNull);
   });
@@ -565,5 +663,149 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(container.read(cartNotifierProvider).value?.items, isEmpty);
+  });
+
+  testWidgets(
+      'Mobile PLACE ORDER button is disabled while quote is loading or in error state',
+      (tester) async {
+    final fakeCart = _FakeCartRepo();
+    final quoteCompleter = Completer<CheckoutQuoteModel>();
+    final fakeCheckout = _FakeCheckoutRepo()..delayedQuote = quoteCompleter;
+
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          cartRepositoryProvider.overrideWithValue(fakeCart),
+          checkoutRepositoryProvider.overrideWithValue(fakeCheckout),
+          authControllerProvider.overrideWith(_SwitchableAuthController.new),
+        ],
+        child: const MaterialApp(home: CheckoutScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Select shipping option -> quote begins loading
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(CheckoutScreen)),
+    );
+    container.read(selectedShippingOptionProvider.notifier).state =
+        _FakeCheckoutRepo._option;
+    await tester.pump();
+
+    var placeOrderBtn = tester.widget<AppButton>(
+      find.widgetWithText(AppButton, 'PLACE ORDER'),
+    );
+    expect(placeOrderBtn.onPressed, isNull);
+
+    // Complete quote with error -> button remains disabled
+    quoteCompleter.completeError(Exception('Quote unavailable'));
+    await tester.pumpAndSettle();
+
+    placeOrderBtn = tester.widget<AppButton>(
+      find.widgetWithText(AppButton, 'PLACE ORDER'),
+    );
+    expect(placeOrderBtn.onPressed, isNull);
+  });
+
+  testWidgets(
+      'Manage Address UI supports creating custom-labeled address, editing, setting default, and deleting',
+      (tester) async {
+    final fakeCart = _FakeCartRepo();
+    final fakeCheckout = _FakeCheckoutRepo()
+      ..userAAddresses = [
+        _FakeCheckoutRepo._addrA,
+        const UserAddressModel(
+          id: 'addr-2',
+          userId: 'user-a',
+          label: 'Office',
+          recipientName: 'Alice Work',
+          phoneNumber: '08199',
+          streetAddress: 'Jl. Sudirman 10',
+          city: 'Jakarta',
+          province: 'DKI',
+          postalCode: '10220',
+          isDefault: false,
+        ),
+      ];
+
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          cartRepositoryProvider.overrideWithValue(fakeCart),
+          checkoutRepositoryProvider.overrideWithValue(fakeCheckout),
+          authControllerProvider.overrideWith(_SwitchableAuthController.new),
+        ],
+        child: const MaterialApp(home: CheckoutScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Open address selection modal
+    await tester.tap(find.text('CHANGE'));
+    await tester.pumpAndSettle();
+
+    // Set Default on addr-2
+    await tester.tap(find.text('Set Default').first);
+    await tester.pumpAndSettle();
+    expect(fakeCheckout.setDefaultAddressCalls, 1);
+    expect(fakeCheckout.lastSetDefaultAddressId, 'addr-2');
+
+    // Edit first address
+    await tester.tap(find.text('Edit').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Shipping Address'), findsOneWidget);
+
+    await tester.tap(find.text('Studio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SAVE ADDRESS CHANGES'));
+    await tester.pumpAndSettle();
+    expect(fakeCheckout.updateAddressCalls, 1);
+    expect(fakeCheckout.lastUpdatedAddressData?['label'], 'Studio');
+
+    // Reopen address selection modal for delete & create
+    await tester.tap(find.text('CHANGE'));
+    await tester.pumpAndSettle();
+
+    // Delete second address with confirmation
+    final deleteTarget = find.text('Delete').last;
+    await tester.ensureVisible(deleteTarget);
+    await tester.tap(deleteTarget);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Address?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(AppButton, 'Delete'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(fakeCheckout.deleteAddressCalls, 1);
+
+    // Add New Address with custom label
+    final addNewBtn = find.text('+ ADD NEW ADDRESS');
+    await tester.ensureVisible(addNewBtn);
+    await tester.tap(addNewBtn);
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Showroom');
+    await tester.enterText(fields.at(1), 'Alice Studio');
+    await tester.enterText(fields.at(2), '08123456789');
+    await tester.enterText(fields.at(3), 'Jl. Kemang Raya 5');
+    await tester.enterText(fields.at(4), 'Jakarta Selatan');
+    await tester.enterText(fields.at(5), '12730');
+    await tester.enterText(fields.at(6), 'DKI Jakarta');
+
+    final saveBtn = find.text('SAVE ADDRESS');
+    await tester.ensureVisible(saveBtn);
+    await tester.tap(saveBtn);
+    await tester.pumpAndSettle();
+    expect(fakeCheckout.createAddressCalls, 1);
+    expect(fakeCheckout.lastCreatedAddressData?['label'], 'Showroom');
   });
 }

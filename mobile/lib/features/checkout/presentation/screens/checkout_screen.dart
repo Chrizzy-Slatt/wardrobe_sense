@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/network/image_url_resolver.dart';
@@ -181,12 +180,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ),
         title: Text(
           'CHECKOUT',
-          style: GoogleFonts.dmMono(
-            fontSize: 11,
-            color: AppColors.primaryTypographyInk,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2.0,
-          ),
+          style: AppType.label(size: 11, color: AppColors.primaryTypographyInk, weight: FontWeight.w700, tracking: 2.0),
         ),
         centerTitle: true,
       ),
@@ -201,10 +195,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 children: [
                   Text(
                     'Unable to load bag for checkout.',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14,
-                      color: AppColors.secondaryMutedText,
-                    ),
+                    style: AppType.body(14, color: AppColors.secondaryMutedText),
                   ),
                   const SizedBox(height: 12),
                   TextButton(
@@ -232,16 +223,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       const SizedBox(height: 12),
                       Text(
                         'Your Bag is Empty',
-                        style: GoogleFonts.cormorantGaramond(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primaryTypographyInk,
-                        ),
+                        style: AppType.heading(22, weight: FontWeight.w700, color: AppColors.primaryTypographyInk),
                       ),
                       const SizedBox(height: 16),
-                      ElevatedButton(
+                      AppButton(
+                        label: 'Explore Catalog',
+                        expand: false,
+                        height: 46,
                         onPressed: () => context.go('/shop'),
-                        child: const Text('Explore Catalog'),
                       ),
                     ],
                   ),
@@ -304,10 +293,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       Expanded(
                         child: Text(
                           'Unable to load addresses. Please try again.',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 13,
-                            color: AppColors.primaryTypographyInk,
-                          ),
+                          style: AppType.body(13, color: AppColors.primaryTypographyInk),
                         ),
                       ),
                       TextButton(
@@ -348,19 +334,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       loading: () => const LoadingState(),
                       error: (e, _) => Text(
                         'Unable to load shipping rates: $e',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          color: AppColors.deepLuxuryAccent,
-                        ),
+                        style: AppType.body(13, color: AppColors.deepLuxuryAccent),
                       ),
                       data: (options) {
                         if (options.isEmpty) {
                           return Text(
                             'No couriers available for this address.',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              color: AppColors.secondaryMutedText,
-                            ),
+                            style: AppType.body(13, color: AppColors.secondaryMutedText),
                           );
                         }
 
@@ -381,10 +361,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: Text(
                                   'Estimated parcel weight: ${options.first.totalWeightGrams}g (${options.first.billableWeightKg ?? 1} kg billable) • Simulated rates',
-                                  style: GoogleFonts.dmMono(
-                                    fontSize: 10.5,
-                                    color: AppColors.secondaryMutedText,
-                                  ),
+                                  style: AppType.label(size: 10.5, color: AppColors.secondaryMutedText),
                                 ),
                               ),
                             ...options.map((option) {
@@ -411,10 +388,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               else
                 Text(
                   'Please select a shipping address first.',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.body(13, color: AppColors.secondaryMutedText),
                 ),
               const SizedBox(height: 24),
               const Divider(height: 1, color: AppColors.hairlineDivider),
@@ -434,16 +408,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               TextField(
                 controller: _notesController,
                 maxLines: 2,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13.5,
-                  color: AppColors.primaryTypographyInk,
-                ),
+                style: AppType.body(13.5, color: AppColors.primaryTypographyInk),
                 decoration: InputDecoration(
                   hintText: 'Drop-off instructions, gate code, or landmark...',
-                  hintStyle: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  hintStyle: AppType.body(13, color: AppColors.secondaryMutedText),
                   filled: true,
                   fillColor: AppColors.secondarySurface,
                   border: OutlineInputBorder(
@@ -506,43 +474,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                               const SizedBox(height: 14),
                               _buildVoucherCard(quoteAsync),
                               const SizedBox(height: 20),
-                              SizedBox(
+                              AppButton(
+                                label: l10n?.placeOrder.toUpperCase() ??
+                                    'PLACE ORDER',
                                 height: 50,
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.deepLuxuryAccent,
-                                    foregroundColor: AppColors.primaryCanvas,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(AppRadius.xs),
-                                    ),
-                                  ),
-                                  onPressed: (_isSubmitting ||
-                                          quoteAsync.isLoading ||
-                                          quoteAsync.hasError ||
-                                          quoteAsync.value?.quoteId == null)
-                                      ? null
-                                      : _placeOrder,
-                                  child: _isSubmitting
-                                      ? const SizedBox(
-                                          width: 20,
-                                          height: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: AppColors.primaryCanvas,
-                                          ),
-                                        )
-                                      : Text(
-                                          l10n?.placeOrder.toUpperCase() ??
-                                              'PLACE ORDER',
-                                          style: GoogleFonts.dmMono(
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 1.5,
-                                            color: AppColors.primaryCanvas,
-                                          ),
-                                        ),
-                                ),
+                                isLoading: _isSubmitting,
+                                onPressed: (_isSubmitting ||
+                                        quoteAsync.isLoading ||
+                                        quoteAsync.hasError ||
+                                        quoteAsync.value?.quoteId == null)
+                                    ? null
+                                    : _placeOrder,
                               ),
                             ],
                           ),
@@ -609,24 +551,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.cormorantGaramond(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryTypographyInk,
-              letterSpacing: -0.2,
-            ),
+            style: AppType.heading(20, weight: FontWeight.w700, color: AppColors.primaryTypographyInk, letterSpacing: -0.2),
           ),
         ),
         if (trailingText != null) ...[
           const SizedBox(width: 8),
           Text(
             trailingText,
-            style: GoogleFonts.dmMono(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.8,
-              color: AppColors.secondaryMutedText,
-            ),
+            style: AppType.label(size: 10, color: AppColors.secondaryMutedText, weight: FontWeight.w600, tracking: 0.8),
           ),
         ],
       ],
@@ -657,117 +589,131 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
           return Padding(
             padding: const EdgeInsets.all(12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Product Thumbnail
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: Container(
-                    width: 54,
-                    height: 68,
-                    color: AppColors.primaryCanvas,
-                    child: resolvedImage != null
-                        ? AppNetworkImage(
-                            rawUrl: resolvedImage,
-                            fit: BoxFit.cover,
-                            placeholder: Container(
-                              color: AppColors.primaryCanvas,
-                              child: const Icon(
+            child: LayoutBuilder(
+              builder: (context, rowConstraints) {
+                final isCompactRow = rowConstraints.maxWidth < 290;
+                final lineTotalText = Text(
+                  currencyFormat.format(item.lineTotalDouble),
+                  style: AppType.body(
+                    12.5,
+                    weight: FontWeight.w700,
+                    color: AppColors.deepLuxuryAccent,
+                  ),
+                );
+
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Product Thumbnail
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: Container(
+                        width: 54,
+                        height: 68,
+                        color: AppColors.primaryCanvas,
+                        child: resolvedImage != null
+                            ? AppNetworkImage(
+                                rawUrl: resolvedImage,
+                                fit: BoxFit.cover,
+                                placeholder: Container(
+                                  color: AppColors.primaryCanvas,
+                                  child: const Icon(
+                                    Icons.checkroom_outlined,
+                                    size: 20,
+                                    color: AppColors.secondaryMutedText,
+                                  ),
+                                ),
+                              )
+                            : const Icon(
                                 Icons.checkroom_outlined,
                                 size: 20,
                                 color: AppColors.secondaryMutedText,
                               ),
-                            ),
-                          )
-                        : const Icon(
-                            Icons.checkroom_outlined,
-                            size: 20,
-                            color: AppColors.secondaryMutedText,
-                          ),
-                  ),
-                ),
-                const SizedBox(width: 12),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
 
-                // Details: Name, Brand, Size, Color, Qty
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.brandName.toUpperCase(),
-                        style: GoogleFonts.dmMono(
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.2,
-                          color: AppColors.secondaryMutedText,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.productName,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primaryTypographyInk,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                    // Details: Name, Brand, Size, Color, Qty
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.sageSurfaceTint,
-                              borderRadius: BorderRadius.circular(3),
-                              border: Border.all(
-                                color: AppColors.hairlineDivider,
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Text(
-                              'SIZE: ${item.size}${item.color != null ? ' • ${item.color}' : ''}',
-                              style: GoogleFonts.dmMono(
-                                fontSize: 8.5,
-                                color: AppColors.deepLuxuryAccent,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
                           Text(
-                            'Qty: ${item.quantity}',
-                            style: GoogleFonts.dmMono(
-                              fontSize: 10,
+                            item.brandName.toUpperCase(),
+                            style: AppType.label(
+                              size: 8.5,
                               color: AppColors.secondaryMutedText,
-                              fontWeight: FontWeight.w600,
+                              weight: FontWeight.w700,
+                              tracking: 1.2,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
+                          const SizedBox(height: 2),
+                          Text(
+                            item.productName,
+                            style: AppType.body(
+                              13,
+                              weight: FontWeight.w600,
+                              color: AppColors.primaryTypographyInk,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 4),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.sageSurfaceTint,
+                                  borderRadius: BorderRadius.circular(3),
+                                  border: Border.all(
+                                    color: AppColors.hairlineDivider,
+                                    width: 0.8,
+                                  ),
+                                ),
+                                child: Text(
+                                  'SIZE: ${item.size}${item.color != null ? ' • ${item.color}' : ''}',
+                                  style: AppType.label(
+                                    size: 8.5,
+                                    color: AppColors.deepLuxuryAccent,
+                                    weight: FontWeight.w600,
+                                    tracking: 0.3,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Qty: ${item.quantity}',
+                                style: AppType.label(
+                                  size: 10,
+                                  color: AppColors.secondaryMutedText,
+                                  weight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (isCompactRow) ...[
+                            const SizedBox(height: 6),
+                            lineTotalText,
+                          ],
                         ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
 
-                // Line Total
-                Text(
-                  currencyFormat.format(item.lineTotalDouble),
-                  style: GoogleFonts.dmMono(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.deepLuxuryAccent,
-                  ),
-                ),
-              ],
+                    if (!isCompactRow) ...[
+                      const SizedBox(width: 8),
+                      lineTotalText,
+                    ],
+                  ],
+                );
+              },
             ),
           );
         },
@@ -814,22 +760,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               children: [
                 Text(
                   hasDiscount ? 'DISCOUNT APPLIED' : 'VOUCHER',
-                  style: GoogleFonts.dmMono(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.label(size: 9.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.0),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   hasDiscount
                       ? 'Discount applied to this checkout'
                       : 'Standard pricing applied',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12,
-                    color: AppColors.primaryTypographyInk,
-                  ),
+                  style: AppType.body(12, color: AppColors.primaryTypographyInk),
                 ),
               ],
             ),
@@ -844,12 +782,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               ),
               child: Text(
                 'APPLIED',
-                style: GoogleFonts.dmMono(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.deepLuxuryAccent,
-                  letterSpacing: 0.8,
-                ),
+                style: AppType.label(size: 9, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700, tracking: 0.8),
               ),
             ),
         ],
@@ -883,19 +816,12 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   children: [
                       Text(
                         'Xendit Hosted Checkout',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primaryTypographyInk,
-                        ),
+                        style: AppType.body(13.5, weight: FontWeight.w700, color: AppColors.primaryTypographyInk),
                       ),
                     const SizedBox(height: 3),
                     Text(
                       'Virtual Account, QRIS, E-Wallet & Credit Card',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11.5,
-                        color: AppColors.secondaryMutedText,
-                      ),
+                      style: AppType.body(11.5, color: AppColors.secondaryMutedText),
                     ),
                   ],
                 ),
@@ -912,12 +838,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           const SizedBox(height: 12),
           Text(
             'PREFERRED HOSTED CHANNEL',
-            style: GoogleFonts.dmMono(
-              fontSize: 9.0,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-              color: AppColors.secondaryMutedText,
-            ),
+            style: AppType.label(size: 9.0, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.2),
           ),
           const SizedBox(height: 8),
           PaymentChannelSelector(
@@ -941,11 +862,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               Expanded(
                 child: Text(
                   '256-Bit SSL Encrypted • Payment details entered on Xendit hosted checkout',
-                  style: GoogleFonts.dmMono(
-                    fontSize: 8.5,
-                    color: AppColors.secondaryMutedText,
-                    letterSpacing: 0.3,
-                  ),
+                  style: AppType.label(size: 8.5, color: AppColors.secondaryMutedText, tracking: 0.3),
                 ),
               ),
             ],
@@ -977,12 +894,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             const SizedBox(width: 8),
             Text(
               '+ ADD SHIPPING ADDRESS',
-              style: GoogleFonts.dmMono(
-                fontSize: 11,
-                color: AppColors.deepLuxuryAccent,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-              ),
+              style: AppType.label(size: 11, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700, tracking: 1.2),
             ),
           ],
         ),
@@ -1015,12 +927,27 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   children: [
                     Text(
                       address.recipientName,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primaryTypographyInk,
-                      ),
+                      style: AppType.body(14.5, weight: FontWeight.w700, color: AppColors.primaryTypographyInk),
                     ),
+                    if (address.label.trim().isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryCanvas,
+                          borderRadius: BorderRadius.circular(3),
+                          border: Border.all(
+                            color: AppColors.hairlineDivider,
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Text(
+                          address.label.toUpperCase(),
+                          style: AppType.label(size: 8.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700),
+                        ),
+                      ),
                     if (address.isDefault)
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -1037,11 +964,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                         ),
                         child: Text(
                           'DEFAULT',
-                          style: GoogleFonts.dmMono(
-                            fontSize: 8.5,
-                            color: AppColors.deepLuxuryAccent,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppType.label(size: 8.5, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700),
                         ),
                       ),
                   ],
@@ -1061,12 +984,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: Text(
                         'CHANGE',
-                        style: GoogleFonts.dmMono(
-                          fontSize: 10.5,
-                          color: AppColors.deepLuxuryAccent,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.2,
-                        ),
+                        style: AppType.label(size: 10.5, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700, tracking: 1.2),
                       ),
                     ),
                   ),
@@ -1077,26 +995,105 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           const SizedBox(height: 4),
           Text(
             address.phoneNumber,
-            style: GoogleFonts.dmMono(
-              fontSize: 11.5,
-              color: AppColors.secondaryMutedText,
-            ),
+            style: AppType.label(size: 11.5, color: AppColors.secondaryMutedText),
           ),
           const SizedBox(height: 6),
           Text(
             address.fullAddress,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              color: AppColors.primaryTypographyInk,
-              height: 1.4,
-            ),
+            style: AppType.body(13, color: AppColors.primaryTypographyInk, height: 1.4),
           ),
         ],
       ),
     );
   }
 
-  void _showAddressSelectionModal(List<UserAddressModel> addresses) {
+  Future<void> _confirmDeleteAddress(
+    BuildContext modalContext,
+    UserAddressModel address,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: modalContext,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: AppColors.primaryCanvas,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          side: const BorderSide(color: AppColors.hairlineDivider),
+        ),
+        title: Text(
+          'Delete Address?',
+          style: AppType.heading(20, weight: FontWeight.w700, color: AppColors.primaryTypographyInk),
+        ),
+        content: Text(
+          'Remove "${address.label} — ${address.recipientName}" from your saved addresses?',
+          style: AppType.body(13.5, color: AppColors.secondaryMutedText),
+        ),
+        actions: [
+          AppButton(
+            label: 'Cancel',
+            variant: AppButtonVariant.ghost,
+            expand: false,
+            height: 44,
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+          ),
+          AppButton(
+            label: 'Delete',
+            variant: AppButtonVariant.filled,
+            expand: false,
+            height: 44,
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await ref.read(addressesProvider.notifier).deleteAddress(address.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Address deleted.'),
+            backgroundColor: AppColors.deepLuxuryAccent,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to delete address: $e'),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _setDefaultAddress(UserAddressModel address) async {
+    try {
+      await ref.read(addressesProvider.notifier).setDefault(address.id);
+      ref.read(selectedAddressIdProvider.notifier).state = address.id;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${address.label} set as default address.'),
+            backgroundColor: AppColors.deepLuxuryAccent,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to update default address: $e'),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showAddressSelectionModal(List<UserAddressModel> initialAddresses) {
     showModalBottomSheet(
       context: context,
       useRootNavigator: true,
@@ -1107,100 +1104,180 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'SELECT SHIPPING ADDRESS',
-                style: GoogleFonts.cormorantGaramond(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryTypographyInk,
+        return Consumer(
+          builder: (ctx, modalRef, _) {
+            final addresses =
+                modalRef.watch(addressesProvider).value ?? initialAddresses;
+            final currentSelectedId = modalRef.watch(selectedAddressIdProvider);
+
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'MANAGE SHIPPING ADDRESSES',
+                      style: AppType.heading(20, weight: FontWeight.w700, color: AppColors.primaryTypographyInk),
+                    ),
+                    const SizedBox(height: 14),
+                    ...addresses.map((a) {
+                      final isSelected = currentSelectedId == a.id;
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: BoxDecoration(
+                          color: AppColors.secondarySurface,
+                          borderRadius: BorderRadius.circular(AppRadius.xs),
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.deepLuxuryAccent
+                                : AppColors.hairlineDivider,
+                            width: 1.0,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Material(
+                              type: MaterialType.transparency,
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 4,
+                                ),
+                                title: Wrap(
+                                  spacing: 8,
+                                  runSpacing: 4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(
+                                      a.recipientName,
+                                      style: AppType.body(14, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
+                                    ),
+                                    if (a.label.trim().isNotEmpty)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primaryCanvas,
+                                          borderRadius: BorderRadius.circular(3),
+                                          border: Border.all(
+                                            color: AppColors.hairlineDivider,
+                                            width: 0.8,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          a.label.toUpperCase(),
+                                          style: AppType.label(size: 8.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700),
+                                        ),
+                                      ),
+                                    if (a.isDefault)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.sageSurfaceTint,
+                                          borderRadius: BorderRadius.circular(3),
+                                          border: Border.all(
+                                            color: AppColors.hairlineDivider,
+                                            width: 0.8,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'DEFAULT',
+                                          style: AppType.label(size: 8.5, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                subtitle: Text(
+                                  '${a.phoneNumber}\n${a.fullAddress}',
+                                  style: AppType.body(12, color: AppColors.secondaryMutedText),
+                                ),
+                                trailing: isSelected
+                                    ? const Icon(
+                                        Icons.check_circle_rounded,
+                                        color: AppColors.deepLuxuryAccent,
+                                        size: 19,
+                                      )
+                                    : null,
+                                onTap: () {
+                                  modalRef.read(selectedAddressIdProvider.notifier).state =
+                                      a.id;
+                                  Navigator.of(ctx).pop();
+                                },
+                              ),
+                            ),
+                            const Divider(
+                              height: 1,
+                              color: AppColors.hairlineDivider,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              child: Wrap(
+                                spacing: 4,
+                                runSpacing: 4,
+                                children: [
+                                  if (!a.isDefault)
+                                    AppButton(
+                                      label: 'Set Default',
+                                      variant: AppButtonVariant.ghost,
+                                      expand: false,
+                                      height: 44,
+                                      onPressed: () => _setDefaultAddress(a),
+                                    ),
+                                  AppButton(
+                                    label: 'Edit',
+                                    variant: AppButtonVariant.ghost,
+                                    expand: false,
+                                    height: 44,
+                                    onPressed: () {
+                                      Navigator.of(ctx).pop();
+                                      AddAddressSheet.show(
+                                        context,
+                                        initialAddress: a,
+                                      );
+                                    },
+                                  ),
+                                  AppButton(
+                                    label: 'Delete',
+                                    variant: AppButtonVariant.ghost,
+                                    expand: false,
+                                    height: 44,
+                                    onPressed: () =>
+                                        _confirmDeleteAddress(ctx, a),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: 12),
+                    AppButton(
+                      label: '+ ADD NEW ADDRESS',
+                      variant: AppButtonVariant.outline,
+                      height: 48,
+                      onPressed: () {
+                        Navigator.of(ctx).pop();
+                        AddAddressSheet.show(context);
+                      },
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 14),
-              ...addresses.map((a) {
-                final isSelected = ref.watch(selectedAddressIdProvider) == a.id;
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.secondarySurface,
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(
-                      color: isSelected
-                          ? AppColors.deepLuxuryAccent
-                          : AppColors.hairlineDivider,
-                      width: 1.0,
-                    ),
-                  ),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 2,
-                    ),
-                    title: Text(
-                      a.recipientName,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryTypographyInk,
-                      ),
-                    ),
-                    subtitle: Text(
-                      a.fullAddress,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        color: AppColors.secondaryMutedText,
-                      ),
-                    ),
-                    trailing: isSelected
-                        ? const Icon(
-                            Icons.check_circle_rounded,
-                            color: AppColors.deepLuxuryAccent,
-                            size: 19,
-                          )
-                        : null,
-                    onTap: () {
-                      ref.read(selectedAddressIdProvider.notifier).state = a.id;
-                      Navigator.of(ctx).pop();
-                    },
-                  ),
-                );
-              }),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.deepLuxuryAccent,
-                    side: const BorderSide(color: AppColors.hairlineDivider),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.of(ctx).pop();
-                    AddAddressSheet.show(context);
-                  },
-                  child: Text(
-                    '+ ADD NEW ADDRESS',
-                    style: GoogleFonts.dmMono(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+            );
+          },
+        );
       },
     );
   }
@@ -1230,23 +1307,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   'PRICE BREAKDOWN',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.dmMono(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.label(size: 9.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.2),
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 'ESTIMATED',
-                style: GoogleFonts.dmMono(
-                  fontSize: 8.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.0,
-                  color: AppColors.secondaryMutedText,
-                ),
+                style: AppType.label(size: 8.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.0),
               ),
             ],
           ),
@@ -1263,10 +1330,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   l10n?.subtotal ?? 'Subtotal',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13.5,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.body(13.5, color: AppColors.secondaryMutedText),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1277,18 +1341,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   child: cartAsync.maybeWhen(
                     data: (cart) => Text(
                       currencyFormat.format(cart.subtotalDouble),
-                      style: GoogleFonts.dmMono(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primaryTypographyInk,
-                      ),
+                      style: AppType.label(size: 13.5, color: AppColors.primaryTypographyInk, weight: FontWeight.w700),
                     ),
                     orElse: () => Text(
                       '-',
-                      style: GoogleFonts.dmMono(
-                        fontSize: 13.5,
-                        color: AppColors.primaryTypographyInk,
-                      ),
+                      style: AppType.label(size: 13.5, color: AppColors.primaryTypographyInk),
                     ),
                   ),
                 ),
@@ -1306,10 +1363,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   l10n?.shippingFee ?? 'Shipping Fee',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13.5,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.body(13.5, color: AppColors.secondaryMutedText),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1321,11 +1375,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                     selectedShipping != null
                         ? currencyFormat.format(selectedShipping.cost)
                         : '-',
-                    style: GoogleFonts.dmMono(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryTypographyInk,
-                    ),
+                    style: AppType.label(size: 13.5, color: AppColors.primaryTypographyInk, weight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -1344,22 +1394,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       Expanded(
                         child: Text(
                           'Voucher Discount',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 13.5,
-                            color: AppColors.primaryBrandAccent,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppType.body(13.5, weight: FontWeight.w600, color: AppColors.primaryBrandAccent),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
                           '- ${currencyFormat.format(quote.discountAmount)}',
-                          style: GoogleFonts.dmMono(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryBrandAccent,
-                          ),
+                          style: AppType.label(size: 13.5, color: AppColors.primaryBrandAccent, weight: FontWeight.w700),
                         ),
                       ),
                     ],
@@ -1384,11 +1426,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   l10n?.estimatedTotal ?? 'Total Amount',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primaryTypographyInk,
-                  ),
+                  style: AppType.body(14, weight: FontWeight.w700, color: AppColors.primaryTypographyInk),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1401,18 +1439,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                       quote != null
                           ? currencyFormat.format(quote.totalAmountDouble)
                           : '-',
-                      style: GoogleFonts.dmMono(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.deepLuxuryAccent,
-                      ),
+                      style: AppType.label(size: 18, color: AppColors.deepLuxuryAccent, weight: FontWeight.w800),
                     ),
                     orElse: () => Text(
                       '-',
-                      style: GoogleFonts.dmMono(
-                        fontSize: 18,
-                        color: AppColors.deepLuxuryAccent,
-                      ),
+                      style: AppType.label(size: 18, color: AppColors.deepLuxuryAccent),
                     ),
                   ),
                 ),
@@ -1437,38 +1468,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           top: BorderSide(color: AppColors.hairlineDivider, width: 1.0),
         ),
       ),
-      child: SizedBox(
-        width: double.infinity,
+      child: AppButton(
+        label: l10n?.placeOrder.toUpperCase() ?? 'PLACE ORDER',
         height: 50,
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.deepLuxuryAccent,
-            foregroundColor: AppColors.primaryCanvas,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-          onPressed: _isSubmitting ? null : _placeOrder,
-          child: _isSubmitting
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.primaryCanvas,
-                  ),
-                )
-              : Text(
-                  l10n?.placeOrder.toUpperCase() ?? 'PLACE ORDER',
-                  style: GoogleFonts.dmMono(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
-                    color: AppColors.primaryCanvas,
-                  ),
-                ),
-        ),
+        isLoading: _isSubmitting,
+        onPressed: (_isSubmitting ||
+                quoteAsync.isLoading ||
+                quoteAsync.hasError ||
+                quoteAsync.value?.quoteId == null)
+            ? null
+            : _placeOrder,
       ),
     );
   }
@@ -1526,30 +1535,19 @@ class _CourierOptionTile extends StatelessWidget {
                   children: [
                     Text(
                       '${option.courierCode} - ${option.serviceName}',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryTypographyInk,
-                      ),
+                      style: AppType.body(13.5, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       '${option.etd} • ${option.description}',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11.5,
-                        color: AppColors.secondaryMutedText,
-                      ),
+                      style: AppType.body(11.5, color: AppColors.secondaryMutedText),
                     ),
                   ],
                 ),
               ),
               Text(
                 currencyFormat.format(option.cost),
-                style: GoogleFonts.dmMono(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.deepLuxuryAccent,
-                ),
+                style: AppType.label(size: 13.5, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700),
               ),
             ],
           ),

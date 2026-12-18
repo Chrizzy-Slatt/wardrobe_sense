@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../../checkout/data/models/order_model.dart';
@@ -62,10 +61,7 @@ class DossierKeyValueRow extends StatelessWidget {
           flex: 2,
           child: Text(
             label,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 12.5,
-              color: AppColors.secondaryMutedText,
-            ),
+            style: AppType.body(12.5, color: AppColors.secondaryMutedText),
           ),
         ),
         const SizedBox(width: 12),
@@ -78,18 +74,8 @@ class DossierKeyValueRow extends StatelessWidget {
               value ?? '',
               textAlign: TextAlign.right,
               style: (isHighlight || isMono)
-                  ? GoogleFonts.dmMono(
-                      fontSize: 12.5,
-                      fontWeight:
-                          isHighlight ? FontWeight.w700 : FontWeight.w600,
-                      color: valueColor ?? AppColors.primaryTypographyInk,
-                      letterSpacing: isHighlight ? 0.5 : 0.0,
-                    )
-                  : GoogleFonts.plusJakartaSans(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: valueColor ?? AppColors.primaryTypographyInk,
-                    ),
+                  ? AppType.label(size: 12.5, color: valueColor ?? AppColors.primaryTypographyInk, weight: isHighlight ? FontWeight.w700 : FontWeight.w600, tracking: isHighlight ? 0.5 : 0.0)
+                  : AppType.body(12.5, weight: FontWeight.w600, color: valueColor ?? AppColors.primaryTypographyInk),
             ),
           ),
       ],
@@ -114,12 +100,7 @@ class OrderItemsSummaryCard extends StatelessWidget {
           children: [
             Text(
               'ORDER ITEMS (${order.items.length})',
-              style: GoogleFonts.dmMono(
-                fontSize: 9.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.4,
-                color: AppColors.secondaryMutedText,
-              ),
+              style: AppType.label(size: 9.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.4),
             ),
             const SizedBox(height: 14),
             const Divider(height: 1, color: AppColors.hairlineDivider),
@@ -155,19 +136,12 @@ class OrderItemsSummaryCard extends StatelessWidget {
                 children: [
                   Text(
                     order.firstItemName!,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryTypographyInk,
-                    ),
+                    style: AppType.body(13, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                   ),
                   if ((order.itemsCount ?? 1) > 1)
                     Text(
                       '+ ${(order.itemsCount! - 1)} more curated items',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11.5,
-                        color: AppColors.secondaryMutedText,
-                      ),
+                      style: AppType.body(11.5, color: AppColors.secondaryMutedText),
                     ),
                 ],
               ),
@@ -228,11 +202,7 @@ class _OrderItemRow extends StatelessWidget {
               children: [
                 Text(
                   item.productName,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primaryTypographyInk,
-                  ),
+                  style: AppType.body(13, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -253,27 +223,17 @@ class _OrderItemRow extends StatelessWidget {
                       ),
                       child: Text(
                         'SIZE ${item.size.toUpperCase()}',
-                        style: GoogleFonts.dmMono(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.deepLuxuryAccent,
-                        ),
+                        style: AppType.label(size: 9, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700),
                       ),
                     ),
                     if (item.color != null && item.color!.isNotEmpty)
                       Text(
                         '• ${item.color}',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11,
-                          color: AppColors.secondaryMutedText,
-                        ),
+                        style: AppType.body(11, color: AppColors.secondaryMutedText),
                       ),
                     Text(
                       'Qty: ${item.quantity}',
-                      style: GoogleFonts.dmMono(
-                        fontSize: 11,
-                        color: AppColors.secondaryMutedText,
-                      ),
+                      style: AppType.label(size: 11, color: AppColors.secondaryMutedText),
                     ),
                   ],
                 ),
@@ -283,11 +243,7 @@ class _OrderItemRow extends StatelessWidget {
                     item.subtotal,
                     currency: currency,
                   ),
-                  style: GoogleFonts.dmMono(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primaryTypographyInk,
-                  ),
+                  style: AppType.label(size: 12.5, color: AppColors.primaryTypographyInk, weight: FontWeight.w700),
                 ),
               ],
             ),
@@ -314,12 +270,7 @@ class FinancialLedgerCard extends StatelessWidget {
         children: [
           Text(
             'FINANCIAL LEDGER',
-            style: GoogleFonts.dmMono(
-              fontSize: 9.0,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.4,
-              color: AppColors.secondaryMutedText,
-            ),
+            style: AppType.label(size: 9.0, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.4),
           ),
           const SizedBox(height: 12),
           const Divider(height: 1, color: AppColors.hairlineDivider),
@@ -360,11 +311,7 @@ class FinancialLedgerCard extends StatelessWidget {
                   'Total Payment',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.deepLuxuryAccent,
-                  ),
+                  style: AppType.body(14, weight: FontWeight.w700, color: AppColors.deepLuxuryAccent),
                 ),
               ),
               const SizedBox(width: 8),
@@ -377,11 +324,7 @@ class FinancialLedgerCard extends StatelessWidget {
                       order.totalAmountDouble,
                       currency: order.currency,
                     ),
-                    style: GoogleFonts.dmMono(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.deepLuxuryAccent,
-                    ),
+                    style: AppType.label(size: 16, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -435,12 +378,7 @@ class ShippingDestinationCard extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 'SHIPPING ADDRESS',
-                style: GoogleFonts.dmMono(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.4,
-                  color: AppColors.secondaryMutedText,
-                ),
+                style: AppType.label(size: 9.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.4),
               ),
             ],
           ),
@@ -452,32 +390,21 @@ class ShippingDestinationCard extends StatelessWidget {
               phoneNumber.isNotEmpty
                   ? '$recipientName • $phoneNumber'
                   : recipientName,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primaryTypographyInk,
-              ),
+              style: AppType.body(13, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
             ),
             const SizedBox(height: 4),
           ],
           if (streetAddress.isNotEmpty)
             Text(
               streetAddress,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12.5,
-                color: AppColors.secondaryMutedText,
-                height: 1.4,
-              ),
+              style: AppType.body(12.5, color: AppColors.secondaryMutedText, height: 1.4),
             ),
           if (city.isNotEmpty || province.isNotEmpty || postalCode.isNotEmpty)
             Text(
               [city, province, postalCode]
                   .where((s) => s.isNotEmpty)
                   .join(', '),
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                color: AppColors.secondaryMutedText,
-              ),
+              style: AppType.body(12, color: AppColors.secondaryMutedText),
             ),
         ],
       ),
@@ -518,12 +445,7 @@ class PaymentSessionSummaryCard extends StatelessWidget {
                   'PAYMENT SUMMARY',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.dmMono(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.label(size: 9.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.2),
                 ),
               ),
               if (showStatusBadge) ...[
@@ -615,12 +537,7 @@ class PaymentSessionSummaryCard extends StatelessWidget {
             const Divider(height: 22, color: AppColors.hairlineDivider),
             Text(
               'PREFERRED PAYMENT CHANNEL',
-              style: GoogleFonts.dmMono(
-                fontSize: 9.0,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-                color: AppColors.secondaryMutedText,
-              ),
+              style: AppType.label(size: 9.0, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.2),
             ),
             const SizedBox(height: 10),
             PaymentChannelSelector(
@@ -662,11 +579,7 @@ class PaymentSyncNoticeBanner extends StatelessWidget {
                 onPressed: state.isSyncing ? null : onRetrySync,
                 child: Text(
                   'RETRY',
-                  style: GoogleFonts.dmMono(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.danger,
-                  ),
+                  style: AppType.label(size: 10.5, color: AppColors.danger, weight: FontWeight.w700),
                 ),
               )
             : null,
@@ -755,20 +668,12 @@ class _NoticeBox extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: fg,
-                  ),
+                  style: AppType.body(12.5, weight: FontWeight.w700, color: fg),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   message,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11.5,
-                    color: AppColors.primaryTypographyInk,
-                    height: 1.35,
-                  ),
+                  style: AppType.body(11.5, color: AppColors.primaryTypographyInk, height: 1.35),
                 ),
               ],
             ),

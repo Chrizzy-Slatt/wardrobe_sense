@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../data/models/payment_model.dart';
@@ -67,14 +66,9 @@ class PaymentChannelSelector extends StatelessWidget {
                         channel.label.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.dmMono(
-                          fontSize: compact ? 9.0 : 9.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.4,
-                          color: isSelected
+                        style: AppType.label(size: compact ? 9.0 : 9.5, color: isSelected
                               ? AppColors.primaryCanvas
-                              : AppColors.primaryTypographyInk,
-                        ),
+                              : AppColors.primaryTypographyInk, weight: FontWeight.w700, tracking: 0.4),
                       ),
                     ),
                   ],
@@ -86,11 +80,7 @@ class PaymentChannelSelector extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           selected.subtitle,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 11.5,
-            color: AppColors.secondaryMutedText,
-            height: 1.35,
-          ),
+          style: AppType.body(11.5, color: AppColors.secondaryMutedText, height: 1.35),
         ),
       ],
     );

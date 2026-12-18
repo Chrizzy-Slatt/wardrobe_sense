@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../../wardrobe/data/models/wardrobe_item_model.dart';
@@ -195,12 +194,7 @@ class _MetricBlock extends StatelessWidget {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.cormorantGaramond(
-            fontSize: 34,
-            fontWeight: FontWeight.w600,
-            height: 1.0,
-            color: AppColors.primaryTypographyInk,
-          ),
+          style: AppType.heading(34, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, height: 1.0),
         ),
         const SizedBox(height: 6),
         Text(
@@ -215,10 +209,7 @@ class _MetricBlock extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           hint,
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 12,
-            color: AppColors.secondaryMutedText,
-          ),
+          style: AppType.body(12, color: AppColors.secondaryMutedText),
         ),
       ],
     );

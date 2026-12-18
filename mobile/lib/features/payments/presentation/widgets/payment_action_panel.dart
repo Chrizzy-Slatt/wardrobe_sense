@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../../../shared/widgets/dialogs/confirm_dialog.dart';
@@ -65,11 +64,7 @@ class PaymentActionPanel extends StatelessWidget {
                 Expanded(
                   child: Text(
                     state.actionErrorMessage!,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12,
-                      color: AppColors.danger,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppType.body(12, weight: FontWeight.w600, color: AppColors.danger),
                   ),
                 ),
               ],
@@ -176,12 +171,7 @@ class PaymentActionPanel extends StatelessWidget {
                     )
                   : Text(
                       'CANCEL UNPAID ORDER',
-                      style: GoogleFonts.dmMono(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.0,
-                        color: AppColors.danger,
-                      ),
+                      style: AppType.label(size: 10.5, color: AppColors.danger, weight: FontWeight.w700, tracking: 1.0),
                     ),
             ),
           ),
@@ -221,19 +211,11 @@ class PaymentActionPanel extends StatelessWidget {
           ),
           title: Text(
             'Sandbox Payment Session',
-            style: GoogleFonts.cormorantGaramond(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryTypographyInk,
-            ),
+            style: AppType.heading(22, weight: FontWeight.w700, color: AppColors.primaryTypographyInk),
           ),
           content: Text(
             'This checkout is running in local sandbox mode (MOCK provider). Your session has been created on the server. Tap Check Status to refresh order state.',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              color: AppColors.secondaryMutedText,
-              height: 1.45,
-            ),
+            style: AppType.body(13, color: AppColors.secondaryMutedText, height: 1.45),
           ),
           actions: [
             TextButton(
@@ -243,11 +225,7 @@ class PaymentActionPanel extends StatelessWidget {
               },
               child: Text(
                 'OPEN SESSION URL',
-                style: GoogleFonts.dmMono(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.secondaryMutedText,
-                ),
+                style: AppType.label(size: 10.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700),
               ),
             ),
             TextButton(
@@ -257,11 +235,7 @@ class PaymentActionPanel extends StatelessWidget {
               },
               child: Text(
                 'CHECK STATUS',
-                style: GoogleFonts.dmMono(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.deepLuxuryAccent,
-                ),
+                style: AppType.label(size: 10.5, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700),
               ),
             ),
           ],
@@ -289,74 +263,13 @@ class _EditorialActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final child = isLoading
-        ? SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: isPrimary
-                  ? AppColors.primaryCanvas
-                  : AppColors.deepLuxuryAccent,
-            ),
-          )
-        : Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 17),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.dmMono(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.3,
-                  ),
-                ),
-              ),
-            ],
-          );
-
-    if (isPrimary) {
-      return SizedBox(
-        width: double.infinity,
-        height: 50,
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.deepLuxuryAccent,
-            foregroundColor: AppColors.primaryCanvas,
-            disabledBackgroundColor:
-                AppColors.deepLuxuryAccent.withValues(alpha: 0.45),
-            disabledForegroundColor: AppColors.primaryCanvas,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-          onPressed: onPressed,
-          child: child,
-        ),
-      );
-    }
-
-    return SizedBox(
-      width: double.infinity,
+    return AppButton(
+      label: label,
+      icon: isLoading ? null : icon,
+      isLoading: isLoading,
+      variant: isPrimary ? AppButtonVariant.filled : AppButtonVariant.outline,
       height: 50,
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.deepLuxuryAccent,
-          side: const BorderSide(color: AppColors.hairlineDivider),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
-        onPressed: onPressed,
-        child: child,
-      ),
+      onPressed: onPressed,
     );
   }
 }

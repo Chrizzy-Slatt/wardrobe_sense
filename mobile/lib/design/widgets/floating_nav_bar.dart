@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../tokens/app_colors.dart';
 import '../tokens/app_motion.dart';
+import '../tokens/app_typography.dart';
 
 class FloatingNavItem {
   const FloatingNavItem({
@@ -202,11 +202,11 @@ class _NavButtonState extends State<_NavButton> {
                       widget.item.label,
                       maxLines: 1,
                       softWrap: false,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 11,
+                      style: AppType.body(
+                        11,
                         letterSpacing: 0.1,
                         color: fgColor,
-                        fontWeight: widget.selected
+                        weight: widget.selected
                             ? FontWeight.w700
                             : FontWeight.w500,
                       ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/network/image_url_resolver.dart';
 import '../../design/design.dart';
@@ -158,9 +157,9 @@ class WardrobeItemCard extends StatelessWidget {
             name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
+            style: AppType.body(
+              13.5,
+              weight: FontWeight.w600,
               color: AppColors.primaryTypographyInk,
               height: 1.3,
             ),

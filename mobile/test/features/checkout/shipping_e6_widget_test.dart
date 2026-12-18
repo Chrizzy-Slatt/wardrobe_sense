@@ -41,6 +41,13 @@ class _E6CheckoutRepo implements CheckoutRepository {
       throw UnimplementedError();
 
   @override
+  Future<UserAddressModel> updateAddress(
+    String addressId,
+    Map<String, dynamic> data,
+  ) =>
+      throw UnimplementedError();
+
+  @override
   Future<void> deleteAddress(String addressId) => throw UnimplementedError();
 
   @override

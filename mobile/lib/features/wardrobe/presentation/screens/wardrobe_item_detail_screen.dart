@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../../../shared/widgets/feedback/empty_state.dart';
@@ -148,11 +147,7 @@ class _WardrobeItemDetailScreenState
               const SizedBox(height: 4),
               Text(
                 'Specifications',
-                style: GoogleFonts.cormorantGaramond(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryTypographyInk,
-                ),
+                style: AppType.heading(26, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
               ),
               const SizedBox(height: 12),
               WardrobeDetailsCard(item: item),
@@ -385,19 +380,11 @@ class _WardrobeItemDetailScreenState
           ),
           title: Text(
             'Archive item?',
-            style: GoogleFonts.cormorantGaramond(
-              fontSize: 24,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryTypographyInk,
-            ),
+            style: AppType.heading(24, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
           ),
           content: Text(
             'This piece will disappear from your active wardrobe. You can restore it later.',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13.5,
-              color: AppColors.secondaryMutedText,
-              height: 1.45,
-            ),
+            style: AppType.body(13.5, color: AppColors.secondaryMutedText, height: 1.45),
           ),
           actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           actions: [
@@ -408,16 +395,11 @@ class _WardrobeItemDetailScreenState
                 style: TextStyle(color: AppColors.secondaryMutedText),
               ),
             ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.danger,
-                foregroundColor: AppColors.primaryCanvas,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.xs),
-                ),
-              ),
+            AppButton(
+              label: 'Archive',
+              expand: false,
+              height: 44,
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Archive'),
             ),
           ],
         );
@@ -540,11 +522,7 @@ class _WardrobeItemDetailScreenState
               Expanded(
                 child: Text(
                   message,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13.5,
-                    color: AppColors.primaryCanvas,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppType.body(13.5, weight: FontWeight.w500, color: AppColors.primaryCanvas),
                 ),
               ),
             ],

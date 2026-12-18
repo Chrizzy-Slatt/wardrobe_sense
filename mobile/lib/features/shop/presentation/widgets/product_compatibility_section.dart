@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/network/image_url_resolver.dart';
 import '../../../../design/design.dart';
@@ -57,10 +56,7 @@ class ProductCompatibilitySection extends ConsumerWidget {
             Expanded(
               child: Text(
                 'Checking wardrobe match...',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  color: AppColors.deepLuxuryAccent,
-                ),
+                style: AppType.body(13, color: AppColors.deepLuxuryAccent),
               ),
             ),
           ],
@@ -140,13 +136,7 @@ class _CompatibilityCard extends StatelessWidget {
             ),
             child: Text(
               compat.explanation,
-              style: GoogleFonts.cormorantGaramond(
-                fontSize: 17,
-                height: 1.35,
-                fontStyle: FontStyle.italic,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primaryTypographyInk,
-              ),
+              style: AppType.heading(17, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, height: 1.35, italic: true),
             ),
           ),
           if (compat.gapRecommendation != null &&
@@ -173,11 +163,7 @@ class _CompatibilityCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Fills Gap: ${compat.gapRecommendation!}',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.deepLuxuryAccent,
-                      ),
+                      style: AppType.body(12.5, weight: FontWeight.w600, color: AppColors.deepLuxuryAccent),
                     ),
                   ),
                 ],
@@ -274,11 +260,7 @@ class _CompatibilityCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primaryTypographyInk,
-                              ),
+                              style: AppType.body(11, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                             ),
                           ),
                         ],
@@ -314,21 +296,13 @@ class _MetricTile extends StatelessWidget {
         children: [
           Text(
             '$score%',
-            style: GoogleFonts.dmMono(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: AppColors.deepLuxuryAccent,
-            ),
+            style: AppType.label(size: 14, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700),
           ),
           const SizedBox(height: 3),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w500,
-              color: AppColors.secondaryMutedText,
-            ),
+            style: AppType.body(10.5, weight: FontWeight.w500, color: AppColors.secondaryMutedText),
           ),
         ],
       ),

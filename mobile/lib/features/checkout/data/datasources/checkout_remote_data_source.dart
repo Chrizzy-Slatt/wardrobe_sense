@@ -9,6 +9,10 @@ import '../models/user_address_model.dart';
 abstract interface class CheckoutRemoteDataSource {
   Future<List<UserAddressModel>> getAddresses();
   Future<UserAddressModel> createAddress(Map<String, dynamic> data);
+  Future<UserAddressModel> updateAddress(
+    String addressId,
+    Map<String, dynamic> data,
+  );
   Future<UserAddressModel> setDefaultAddress(String addressId);
   Future<void> deleteAddress(String addressId);
 
@@ -50,6 +54,19 @@ final class DioCheckoutRemoteDataSource implements CheckoutRemoteDataSource {
       _guard(() async {
         final response =
             await _dio.post<Map<String, dynamic>>('/addresses', data: data);
+        return UserAddressModel.fromJson(response.data!);
+      });
+
+  @override
+  Future<UserAddressModel> updateAddress(
+    String addressId,
+    Map<String, dynamic> data,
+  ) =>
+      _guard(() async {
+        final response = await _dio.patch<Map<String, dynamic>>(
+          '/addresses/$addressId',
+          data: data,
+        );
         return UserAddressModel.fromJson(response.data!);
       });
 

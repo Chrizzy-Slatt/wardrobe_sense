@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../../../shared/widgets/feedback/empty_state.dart';
@@ -34,12 +33,7 @@ class OrdersScreen extends ConsumerWidget {
         ),
         title: Text(
           'MY ORDERS',
-          style: GoogleFonts.dmMono(
-            fontSize: 11.5,
-            color: AppColors.primaryTypographyInk,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.8,
-          ),
+          style: AppType.label(size: 11.5, color: AppColors.primaryTypographyInk, weight: FontWeight.w700, tracking: 1.8),
         ),
         centerTitle: true,
         actions: [
@@ -153,21 +147,13 @@ class _OrderListCard extends StatelessWidget {
                     children: [
                       Text(
                         order.orderNumber,
-                        style: GoogleFonts.dmMono(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primaryTypographyInk,
-                          letterSpacing: 0.5,
-                        ),
+                        style: AppType.label(size: 12.5, color: AppColors.primaryTypographyInk, weight: FontWeight.w700, tracking: 0.5),
                       ),
                       if (order.createdAt != null) ...[
                         const SizedBox(height: 3),
                         Text(
                           PaymentFormatting.formatDateTime(order.createdAt!),
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11.5,
-                            color: AppColors.secondaryMutedText,
-                          ),
+                          style: AppType.body(11.5, color: AppColors.secondaryMutedText),
                         ),
                       ],
                     ],
@@ -193,21 +179,14 @@ class _OrderListCard extends StatelessWidget {
                                 : 'Curated Wardrobe Order'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primaryTypographyInk,
-                        ),
+                        style: AppType.body(13.5, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         '$itemCount ${itemCount == 1 ? 'item' : 'items'} • ${order.shippingProvider} ${order.shippingService}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 11.5,
-                          color: AppColors.secondaryMutedText,
-                        ),
+                        style: AppType.body(11.5, color: AppColors.secondaryMutedText),
                       ),
                     ],
                   ),
@@ -218,11 +197,7 @@ class _OrderListCard extends StatelessWidget {
                     order.totalAmountDouble,
                     currency: order.currency,
                   ),
-                  style: GoogleFonts.dmMono(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.deepLuxuryAccent,
-                  ),
+                  style: AppType.label(size: 13.5, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700),
                 ),
               ],
             ),
@@ -240,39 +215,19 @@ class _OrderListCard extends StatelessWidget {
                           : 'Awaiting payment completion',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.dmMono(
-                        fontSize: 10,
-                        color: AppColors.secondaryMutedText,
-                      ),
+                      style: AppType.label(size: 10, color: AppColors.secondaryMutedText),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.deepLuxuryAccent,
-                      side: const BorderSide(color: AppColors.deepLuxuryAccent),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      minimumSize: const Size(0, 40),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.xs),
-                      ),
-                    ),
+                  AppButton(
+                    label: latestPayment?.status.toUpperCase() == 'FAILED' ||
+                            latestPayment?.status.toUpperCase() == 'EXPIRED'
+                        ? 'RETRY PAYMENT'
+                        : 'PAY NOW',
+                    variant: AppButtonVariant.outline,
+                    expand: false,
+                    height: 44,
                     onPressed: onPayTap,
-                    child: Text(
-                      latestPayment?.status.toUpperCase() == 'FAILED' ||
-                              latestPayment?.status.toUpperCase() == 'EXPIRED'
-                          ? 'RETRY PAYMENT'
-                          : 'PAY NOW',
-                      style: GoogleFonts.dmMono(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
                   ),
                 ],
               ),

@@ -50,6 +50,13 @@ class FakeCheckoutRepository implements CheckoutRepository {
       addresses.first;
 
   @override
+  Future<UserAddressModel> updateAddress(
+    String addressId,
+    Map<String, dynamic> data,
+  ) async =>
+      addresses.first;
+
+  @override
   Future<UserAddressModel> setDefaultAddress(String addressId) async =>
       addresses.first;
 

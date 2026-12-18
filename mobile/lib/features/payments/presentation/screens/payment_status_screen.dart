@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../../../shared/widgets/feedback/empty_state.dart';
@@ -104,12 +103,7 @@ class _PaymentStatusScreenState extends ConsumerState<PaymentStatusScreen>
         ),
         title: Text(
           'PAYMENT & CONFIRMATION',
-          style: GoogleFonts.dmMono(
-            fontSize: 10.5,
-            color: AppColors.primaryTypographyInk,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.8,
-          ),
+          style: AppType.label(size: 10.5, color: AppColors.primaryTypographyInk, weight: FontWeight.w700, tracking: 1.8),
         ),
         centerTitle: true,
         actions: [
@@ -242,11 +236,7 @@ class _PaymentStatusScreenState extends ConsumerState<PaymentStatusScreen>
                       Expanded(
                         child: Text(
                           'All card, QRIS, VA & e-wallet credentials are entered exclusively on Xendit hosted checkout. Wardrobe Sense updates order status from backend verification only.',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11.5,
-                            color: AppColors.secondaryMutedText,
-                            height: 1.35,
-                          ),
+                          style: AppType.body(11.5, color: AppColors.secondaryMutedText, height: 1.35),
                         ),
                       ),
                     ],
@@ -354,12 +344,7 @@ class _PaymentSkeletonView extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'VERIFYING PAYMENT',
-            style: GoogleFonts.dmMono(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.5,
-              color: AppColors.secondaryMutedText,
-            ),
+            style: AppType.label(size: 10.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.5),
           ),
           const SizedBox(height: 14),
           Container(

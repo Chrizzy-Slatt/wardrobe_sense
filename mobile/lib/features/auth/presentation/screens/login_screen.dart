@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../design/design.dart';
@@ -186,12 +185,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         // Masthead Label
                         Text(
                           'WARDROBE SENSE',
-                          style: GoogleFonts.dmMono(
-                            fontSize: 10.5,
-                            letterSpacing: 1.8,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.sageInk,
-                          ),
+                          style: AppType.label(size: 10.5, color: AppColors.sageInk, weight: FontWeight.w600, tracking: 1.8),
                         ),
                         const SizedBox(height: 12),
 
@@ -202,32 +196,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               const TextSpan(text: 'Your wardrobe,\nyour '),
                               TextSpan(
                                 text: 'identity',
-                                style: GoogleFonts.cormorantGaramond(
-                                  fontStyle: FontStyle.italic,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.deepLuxuryAccent,
-                                ),
+                                style: AppType.heading(18, weight: FontWeight.w600, color: AppColors.deepLuxuryAccent, italic: true).copyWith(fontSize: null),
                               ),
                               const TextSpan(text: ',\nyour personal style.'),
                             ],
                           ),
-                          style: GoogleFonts.cormorantGaramond(
-                            fontSize: isWide ? 38 : 28,
-                            fontWeight: FontWeight.w600,
-                            height: 1.08,
-                            letterSpacing: -0.5,
-                            color: AppColors.primaryTypographyInk,
-                          ),
+                          style: AppType.heading(isWide ? 38 : 28, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, letterSpacing: -0.5, height: 1.08),
                         ),
                         const SizedBox(height: 8),
 
                         Text(
                           'A curated archive and thoughtful personal atelier.',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: isWide ? 13 : 11.5,
-                            color: AppColors.secondaryMutedText,
-                            height: 1.4,
-                          ),
+                          style: AppType.body(isWide ? 13 : 11.5, color: AppColors.secondaryMutedText, height: 1.4),
                         ),
                       ],
                     ),
@@ -314,23 +294,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           // Welcome Back Header
           Text(
             context.l10n.welcomeBack,
-            style: GoogleFonts.cormorantGaramond(
-              fontSize: isWide ? 36 : 30,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.4,
-              height: 1.08,
-              color: AppColors.primaryTypographyInk,
-            ),
+            style: AppType.heading(isWide ? 36 : 30, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, letterSpacing: -0.4, height: 1.08),
           ),
           const SizedBox(height: 6),
 
           Text(
             context.l10n.signInSubtitle,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              color: AppColors.secondaryMutedText,
-              height: 1.45,
-            ),
+            style: AppType.body(13, color: AppColors.secondaryMutedText, height: 1.45),
           ),
           const SizedBox(height: 22),
 
@@ -356,11 +326,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Expanded(
                     child: Text(
                       message,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        color: AppColors.danger,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: AppType.body(12, weight: FontWeight.w500, color: AppColors.danger),
                     ),
                   ),
                 ],
@@ -450,12 +416,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     child: Text(
                       context.l10n.forgotPassword,
-                      style: GoogleFonts.dmMono(
-                        fontSize: 11.5,
-                        letterSpacing: 0.6,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.deepLuxuryAccent,
-                      ),
+                      style: AppType.label(size: 11.5, color: AppColors.deepLuxuryAccent, weight: FontWeight.w600, tracking: 0.6),
                     ),
                   ),
                 ),
@@ -480,10 +441,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 Text(
                   "${context.l10n.dontHaveAccount} ",
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    color: AppColors.secondaryMutedText,
-                  ),
+                  style: AppType.body(13, color: AppColors.secondaryMutedText),
                 ),
                 TextButton(
                   onPressed: () => context.push('/auth/register'),
@@ -493,11 +451,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   child: Text(
                     context.l10n.createOne,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.deepLuxuryAccent,
-                    ),
+                    style: AppType.body(13.5, weight: FontWeight.w700, color: AppColors.deepLuxuryAccent),
                   ),
                 ),
               ],

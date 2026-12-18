@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/network/image_url_resolver.dart';
 import '../../../../design/design.dart';
@@ -234,22 +233,12 @@ class _EditorialEnsembleCard extends StatelessWidget {
                   ],
                   Text(
                     title,
-                    style: GoogleFonts.cormorantGaramond(
-                      fontSize: isDesktop ? 30 : 25,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.3,
-                      height: 1.12,
-                      color: AppColors.primaryTypographyInk,
-                    ),
+                    style: AppType.heading(isDesktop ? 30 : 25, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, letterSpacing: -0.3, height: 1.12),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     subtitle,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13,
-                      color: AppColors.secondaryMutedText,
-                      height: 1.45,
-                    ),
+                    style: AppType.body(13, color: AppColors.secondaryMutedText, height: 1.45),
                   ),
                   if (tiles.isNotEmpty) ...[
                     const SizedBox(height: 14),
@@ -544,20 +533,12 @@ class _EmptyArchiveHero extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             'Start Your Wardrobe Archive',
-            style: GoogleFonts.cormorantGaramond(
-              fontSize: 30,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryTypographyInk,
-            ),
+            style: AppType.heading(30, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
           ),
           const SizedBox(height: 8),
           Text(
             'Add garments from your closet to view rotation tracking, color pairing, and outfit suggestions.',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13.5,
-              color: AppColors.secondaryMutedText,
-              height: 1.45,
-            ),
+            style: AppType.body(13.5, color: AppColors.secondaryMutedText, height: 1.45),
           ),
           const SizedBox(height: 20),
           AppButton(

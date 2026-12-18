@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../../../shared/widgets/buttons/primary_button.dart';
@@ -221,12 +220,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       ),
                       Text(
                         'WARDROBE SENSE',
-                        style: GoogleFonts.dmMono(
-                          fontSize: 10.5,
-                          letterSpacing: 1.8,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.sageInk,
-                        ),
+                        style: AppType.label(size: 10.5, color: AppColors.sageInk, weight: FontWeight.w600, tracking: 1.8),
                       ),
                     ],
                   ),
@@ -249,31 +243,17 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                   const TextSpan(text: 'Recover\nyour '),
                                   TextSpan(
                                     text: 'access',
-                                    style: GoogleFonts.cormorantGaramond(
-                                      fontStyle: FontStyle.italic,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.deepLuxuryAccent,
-                                    ),
+                                    style: AppType.heading(18, weight: FontWeight.w600, color: AppColors.deepLuxuryAccent, italic: true).copyWith(fontSize: null),
                                   ),
                                   const TextSpan(text: '.'),
                                 ],
                               ),
-                              style: GoogleFonts.cormorantGaramond(
-                                fontSize: isWide ? 42 : 30,
-                                fontWeight: FontWeight.w600,
-                                height: 1.08,
-                                letterSpacing: -0.5,
-                                color: AppColors.primaryTypographyInk,
-                              ),
+                              style: AppType.heading(isWide ? 42 : 30, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, letterSpacing: -0.5, height: 1.08),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               'Restore entry to your curated wardrobe collection.',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: isWide ? 13 : 11.5,
-                                color: AppColors.secondaryMutedText,
-                                height: 1.4,
-                              ),
+                              style: AppType.body(isWide ? 13 : 11.5, color: AppColors.secondaryMutedText, height: 1.4),
                             ),
                           ],
                         ),
@@ -352,22 +332,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           children: [
             Text(
               'Reset Password',
-              style: GoogleFonts.cormorantGaramond(
-                fontSize: isWide ? 34 : 28,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.4,
-                height: 1.08,
-                color: AppColors.primaryTypographyInk,
-              ),
+              style: AppType.heading(isWide ? 34 : 28, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, letterSpacing: -0.4, height: 1.08),
             ),
             const SizedBox(height: 6),
             Text(
               'Enter your registered email address. If an account exists, you will receive password reset instructions.',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                color: AppColors.secondaryMutedText,
-                height: 1.45,
-              ),
+              style: AppType.body(13, color: AppColors.secondaryMutedText, height: 1.45),
             ),
             const SizedBox(height: 24),
             AppTextField(
@@ -405,11 +375,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 ),
                 child: Text(
                   'Already have a reset token?',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.sageInk,
-                  ),
+                  style: AppType.body(13, weight: FontWeight.w500, color: AppColors.sageInk),
                 ),
               ),
             ),
@@ -429,11 +395,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 ),
                 child: Text(
                   'Back to sign in',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.deepLuxuryAccent,
-                  ),
+                  style: AppType.body(13.5, weight: FontWeight.w600, color: AppColors.deepLuxuryAccent),
                 ),
               ),
             ),
@@ -475,22 +437,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           const SizedBox(height: 20),
           Text(
             'Check your inbox',
-            style: GoogleFonts.cormorantGaramond(
-              fontSize: isWide ? 32 : 28,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryTypographyInk,
-            ),
+            style: AppType.heading(isWide ? 32 : 28, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
           ),
           const SizedBox(height: 8),
           Text(
             _serverMessage ??
                 'We have dispatched instructions to ${_emailController.text.trim()} if an active account is linked to it.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13,
-              color: AppColors.secondaryMutedText,
-              height: 1.5,
-            ),
+            style: AppType.body(13, color: AppColors.secondaryMutedText, height: 1.5),
           ),
           const SizedBox(height: 24),
           PrimaryButton(
@@ -503,11 +457,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
             child: Text(
               'Back to Sign In',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.deepLuxuryAccent,
-              ),
+              style: AppType.body(13.5, weight: FontWeight.w600, color: AppColors.deepLuxuryAccent),
             ),
           ),
         ],

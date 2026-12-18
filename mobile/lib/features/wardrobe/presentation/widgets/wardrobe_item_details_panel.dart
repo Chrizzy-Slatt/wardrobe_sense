@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../design/design.dart';
@@ -28,20 +27,12 @@ class WardrobeItemHeaderMeta extends StatelessWidget {
             children: [
               Text(
                 item.name,
-                style: GoogleFonts.cormorantGaramond(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w600,
-                  height: 1.08,
-                  color: AppColors.primaryTypographyInk,
-                ),
+                style: AppType.heading(34, weight: FontWeight.w600, color: AppColors.primaryTypographyInk, height: 1.08),
               ),
               const SizedBox(height: 6),
               Text(
                 subtitleParts.join(' · '),
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  color: AppColors.secondaryMutedText,
-                ),
+                style: AppType.body(14, color: AppColors.secondaryMutedText),
               ),
             ],
           ),
@@ -146,11 +137,7 @@ class _QuickStatTile extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primaryTypographyInk,
-            ),
+            style: AppType.body(13.5, weight: FontWeight.w700, color: AppColors.primaryTypographyInk),
           ),
         ],
       ),
@@ -232,11 +219,7 @@ class WardrobeWearActionCard extends StatelessWidget {
                     disabled
                         ? 'Restore to wear this piece'
                         : 'Mark this piece as worn',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: fgPrimary,
-                    ),
+                    style: AppType.body(14.5, weight: FontWeight.w700, color: fgPrimary),
                   ),
                 ],
               ),
@@ -370,11 +353,7 @@ class WardrobeDetailsCard extends StatelessWidget {
                         rows[i].value,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: rows[i].color ?? AppColors.primaryTypographyInk,
-                        ),
+                        style: AppType.body(14, weight: FontWeight.w600, color: rows[i].color ?? AppColors.primaryTypographyInk),
                       ),
                     ],
                   ),
@@ -417,11 +396,7 @@ class WardrobeNotesCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             notes.trim(),
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              color: AppColors.primaryTypographyInk,
-              height: 1.55,
-            ),
+            style: AppType.body(14, color: AppColors.primaryTypographyInk, height: 1.55),
           ),
         ],
       ),

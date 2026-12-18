@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/localization/l10n_extension.dart';
 import '../../../../core/network/api_exceptions.dart';
@@ -92,21 +91,12 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
           children: [
             Text(
               context.l10n.wardrobeIntelligenceTitle.toUpperCase(),
-              style: GoogleFonts.dmMono(
-                fontSize: 9.5,
-                letterSpacing: 1.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.mutedSageGray,
-              ),
+              style: AppType.label(size: 9.5, color: AppColors.mutedSageGray, weight: FontWeight.w600, tracking: 1.5),
             ),
             const SizedBox(height: 2),
             Text(
               context.l10n.stylistTitle,
-              style: GoogleFonts.cormorantGaramond(
-                fontSize: 26,
-                fontWeight: FontWeight.w600,
-                color: AppColors.deepOlive,
-              ),
+              style: AppType.heading(26, weight: FontWeight.w600, color: AppColors.deepOlive),
             ),
           ],
         ),
@@ -285,19 +275,12 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                 children: [
                   Text(
                     context.l10n.aiStylistConsultation,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryTypographyInk,
-                    ),
+                    style: AppType.body(13.5, weight: FontWeight.w700, color: AppColors.primaryTypographyInk),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     context.l10n.stylistChatBannerDesc,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12.5,
-                      color: AppColors.secondaryMutedText,
-                    ),
+                    style: AppType.body(12.5, color: AppColors.secondaryMutedText),
                   ),
                 ],
               ),
@@ -332,12 +315,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
             children: [
               Text(
                 'OCCASION',
-                style: GoogleFonts.dmMono(
-                  fontSize: 10,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.mutedSageGray,
-                ),
+                style: AppType.label(size: 10, color: AppColors.mutedSageGray, weight: FontWeight.w700, tracking: 1.2),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -348,11 +326,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                 ),
                 child: Text(
                   '${state.temperatureC.round()}°C',
-                  style: GoogleFonts.dmMono(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.deepOlive,
-                  ),
+                  style: AppType.label(size: 11, color: AppColors.deepOlive, weight: FontWeight.w700),
                 ),
               ),
             ],
@@ -384,12 +358,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
             children: [
               Text(
                 'STYLE TARGET',
-                style: GoogleFonts.dmMono(
-                  fontSize: 10,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.secondaryMutedText,
-                ),
+                style: AppType.label(size: 10, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.2),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -405,11 +374,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                   textAlign: TextAlign.right,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.sageInk,
-                  ),
+                  style: AppType.body(11.5, weight: FontWeight.w600, color: AppColors.sageInk),
                 ),
               ),
             ],
@@ -496,23 +461,14 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                         const SizedBox(width: 6),
                         Text(
                           '${outfit.score.round()}% MATCH',
-                          style: GoogleFonts.dmMono(
-                            fontSize: 10.5,
-                            color: AppColors.deepLuxuryAccent,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.0,
-                          ),
+                          style: AppType.label(size: 10.5, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700, tracking: 1.0),
                         ),
                       ],
                     ),
                   ),
                   Text(
                     'Look $current of $total',
-                    style: GoogleFonts.dmMono(
-                      fontSize: 11,
-                      color: AppColors.secondaryMutedText,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppType.label(size: 11, color: AppColors.secondaryMutedText, weight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -595,21 +551,12 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                       children: [
                         Text(
                           item.category.toUpperCase(),
-                          style: GoogleFonts.dmMono(
-                            fontSize: 9.5,
-                            letterSpacing: 1.2,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.mutedSageGray,
-                          ),
+                          style: AppType.label(size: 9.5, color: AppColors.mutedSageGray, weight: FontWeight.w700, tracking: 1.2),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           item.name,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.botanicalCharcoal,
-                          ),
+                          style: AppType.body(15, weight: FontWeight.w600, color: AppColors.botanicalCharcoal),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -619,10 +566,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                             item.primaryColor,
                             if (item.style != null) item.style,
                           ].join(' • '),
-                          style: GoogleFonts.dmMono(
-                            fontSize: 10.5,
-                            color: AppColors.mutedSageGray,
-                          ),
+                          style: AppType.label(size: 10.5, color: AppColors.mutedSageGray),
                         ),
                       ],
                     ),
@@ -662,25 +606,14 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'STYLIST RATIONALE',
-                    style: GoogleFonts.dmMono(
-                      fontSize: 10,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.mutedSageGray,
-                    ),
+                    style: AppType.label(size: 10, color: AppColors.mutedSageGray, weight: FontWeight.w700, tracking: 1.2),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
               Text(
                 '“${outfit.explanation}”',
-                style: GoogleFonts.cormorantGaramond(
-                  fontSize: 18,
-                  height: 1.45,
-                  fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.botanicalCharcoal,
-                ),
+                style: AppType.heading(18, weight: FontWeight.w500, color: AppColors.botanicalCharcoal, height: 1.45, italic: true),
               ),
             ],
           ),
@@ -770,12 +703,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
         children: [
           Text(
             'MATCH BREAKDOWN',
-            style: GoogleFonts.dmMono(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: AppColors.secondaryMutedText,
-              letterSpacing: 1.2,
-            ),
+            style: AppType.label(size: 10, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.2),
           ),
           const SizedBox(height: 14),
           _buildBreakdownBar('Style Match', match.styleMatch),
@@ -797,12 +725,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
           width: 110,
           child: Text(
             label.toUpperCase(),
-            style: GoogleFonts.dmMono(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              color: AppColors.mutedSageGray,
-              letterSpacing: 0.6,
-            ),
+            style: AppType.label(size: 10, color: AppColors.mutedSageGray, weight: FontWeight.w600, tracking: 0.6),
           ),
         ),
         Expanded(
@@ -824,11 +747,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
           child: Text(
             '$value%',
             textAlign: TextAlign.right,
-            style: GoogleFonts.dmMono(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: AppColors.deepOlive,
-            ),
+            style: AppType.label(size: 11, color: AppColors.deepOlive, weight: FontWeight.w700),
           ),
         ),
       ],
@@ -915,12 +834,7 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
               const SizedBox(width: 8),
               Text(
                 'STYLIST FIT CRITIQUE',
-                style: GoogleFonts.dmMono(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                  color: AppColors.deepLuxuryAccent,
-                ),
+                style: AppType.label(size: 12, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700, tracking: 1.2),
               ),
             ],
           ),
@@ -945,19 +859,12 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                             children: [
                               Text(
                                 'Overall Styling Index',
-                                style: GoogleFonts.dmMono(
-                                  fontSize: 11,
-                                  color: AppColors.mutedSageGray,
-                                ),
+                                style: AppType.label(size: 11, color: AppColors.mutedSageGray),
                               ),
                               const SizedBox(height: 4),
                               Text(
                                 '${critique.overallScore}/100',
-                                style: GoogleFonts.cormorantGaramond(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.deepOlive,
-                                ),
+                                style: AppType.heading(26, weight: FontWeight.w600, color: AppColors.deepOlive),
                               ),
                             ],
                           ),
@@ -967,22 +874,13 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                     const SizedBox(height: 18),
                     Text(
                       critique.critique,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        height: 1.5,
-                        color: AppColors.botanicalCharcoal,
-                      ),
+                      style: AppType.body(14, color: AppColors.botanicalCharcoal, height: 1.5),
                     ),
                     if (critique.strengths.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       Text(
                         'STRENGTHS',
-                        style: GoogleFonts.dmMono(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.deepOlive,
-                          letterSpacing: 1.0,
-                        ),
+                        style: AppType.label(size: 10, color: AppColors.deepOlive, weight: FontWeight.w700, tracking: 1.0),
                       ),
                       const SizedBox(height: 8),
                       ...critique.strengths.map(
@@ -995,10 +893,7 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                               Expanded(
                                 child: Text(
                                   s,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 13,
-                                    color: AppColors.botanicalCharcoal,
-                                  ),
+                                  style: AppType.body(13, color: AppColors.botanicalCharcoal),
                                 ),
                               ),
                             ],
@@ -1010,12 +905,7 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                       const SizedBox(height: 16),
                       Text(
                         'POTENTIAL IMPROVEMENTS',
-                        style: GoogleFonts.dmMono(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.mutedSageGray,
-                          letterSpacing: 1.0,
-                        ),
+                        style: AppType.label(size: 10, color: AppColors.mutedSageGray, weight: FontWeight.w700, tracking: 1.0),
                       ),
                       const SizedBox(height: 8),
                       ...critique.suggestions.map(
@@ -1028,10 +918,7 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                               Expanded(
                                 child: Text(
                                   imp,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 13,
-                                    color: AppColors.botanicalCharcoal,
-                                  ),
+                                  style: AppType.body(13, color: AppColors.botanicalCharcoal),
                                 ),
                               ),
                             ],
@@ -1059,10 +946,7 @@ class _OutfitCritiqueSheet extends ConsumerWidget {
                       const SizedBox(height: 12),
                       Text(
                         'Stylist analysis unavailable right now',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 13,
-                          color: AppColors.botanicalCharcoal,
-                        ),
+                        style: AppType.body(13, color: AppColors.botanicalCharcoal),
                       ),
                       const SizedBox(height: 14),
                       AppButton(

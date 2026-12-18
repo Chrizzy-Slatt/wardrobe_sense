@@ -72,6 +72,16 @@ class AddressListNotifier extends AsyncNotifier<List<UserAddressModel>> {
     return newAddress;
   }
 
+  Future<UserAddressModel> updateAddress(
+    String addressId,
+    Map<String, dynamic> data,
+  ) async {
+    final repo = ref.read(checkoutRepositoryProvider);
+    final updated = await repo.updateAddress(addressId, data);
+    await refresh();
+    return updated;
+  }
+
   Future<void> setDefault(String addressId) async {
     final repo = ref.read(checkoutRepositoryProvider);
     await repo.setDefaultAddress(addressId);

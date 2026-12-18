@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../data/models/wardrobe_enums.dart';
@@ -59,11 +58,7 @@ class WardrobeActionSheet extends StatelessWidget {
                         item.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.cormorantGaramond(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primaryTypographyInk,
-                        ),
+                        style: AppType.heading(24, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
                       ),
                       const SizedBox(height: 16),
                       _ActionSheetTile(
@@ -167,19 +162,12 @@ class _ActionSheetTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: accent,
-                      ),
+                      style: AppType.body(14, weight: FontWeight.w700, color: accent),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.5,
-                        color: AppColors.secondaryMutedText,
-                      ),
+                      style: AppType.body(12.5, color: AppColors.secondaryMutedText),
                     ),
                   ],
                 ),
@@ -229,19 +217,12 @@ class WardrobeUpdatingDialog extends StatelessWidget {
                 children: [
                   Text(
                     'Updating wardrobe',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryTypographyInk,
-                    ),
+                    style: AppType.body(14.5, weight: FontWeight.w700, color: AppColors.primaryTypographyInk),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     'Applying your changes...',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 12.5,
-                      color: AppColors.secondaryMutedText,
-                    ),
+                    style: AppType.body(12.5, color: AppColors.secondaryMutedText),
                   ),
                 ],
               ),

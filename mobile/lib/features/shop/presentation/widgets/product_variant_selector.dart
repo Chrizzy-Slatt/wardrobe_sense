@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../design/design.dart';
 import '../../data/models/product_variant_model.dart';
@@ -125,11 +124,7 @@ class ProductVariantSelector extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 activeColor,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryTypographyInk,
-                ),
+                style: AppType.body(13.5, weight: FontWeight.w600, color: AppColors.primaryTypographyInk),
               ),
             ],
           ),
@@ -244,13 +239,7 @@ class _SizeOptionChip extends StatelessWidget {
           children: [
             Text(
               sizeLabel,
-              style: GoogleFonts.dmMono(
-                fontSize: 12.5,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                color: fgColor,
-                decoration: outOfStock ? TextDecoration.lineThrough : null,
-                decorationColor: AppColors.secondaryMutedText,
-              ),
+              style: AppType.label(size: 12.5, color: fgColor, weight: selected ? FontWeight.w700 : FontWeight.w600).copyWith(decoration: outOfStock ? TextDecoration.lineThrough : null, decorationColor: AppColors.secondaryMutedText),
             ),
           ],
         ),
@@ -288,11 +277,7 @@ class _StockStatusLine extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               'Out of stock in size ${variant.size}',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.danger,
-              ),
+              style: AppType.body(12, weight: FontWeight.w600, color: AppColors.danger),
             ),
           ],
         ),
@@ -318,11 +303,7 @@ class _StockStatusLine extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               'Only $qty left in stock',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.warning,
-              ),
+              style: AppType.body(12, weight: FontWeight.w600, color: AppColors.warning),
             ),
           ],
         ),
@@ -340,11 +321,7 @@ class _StockStatusLine extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           'In stock ($qty available)',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w500,
-            color: AppColors.sageInk,
-          ),
+          style: AppType.body(12.5, weight: FontWeight.w500, color: AppColors.sageInk),
         ),
       ],
     );
