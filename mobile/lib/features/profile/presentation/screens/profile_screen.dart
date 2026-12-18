@@ -12,7 +12,9 @@ import '../../../../core/widgets/dev_host_selection_sheet.dart';
 import '../../../../design/design.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/dialogs/confirm_dialog.dart';
+import '../../../auth/data/models/user_preferences.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../widgets/style_preferences_sheet.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -31,6 +33,20 @@ class ProfileScreen extends ConsumerWidget {
 
     final activeLocale = ref.watch(localeControllerProvider);
     final activeLanguage = AppLanguage.fromLocale(activeLocale);
+    final prefsAsync = ref.watch(userPreferencesProvider);
+    final UserPreferences? prefs = prefsAsync.maybeWhen(
+      data: (value) => value,
+      orElse: () => null,
+    );
+    final String preferencesSubtitle = prefs != null &&
+            (prefs.preferredStyles.isNotEmpty ||
+                prefs.preferredColors.isNotEmpty ||
+                prefs.occasions.isNotEmpty)
+        ? '${prefs.preferredStyles.take(2).map(_formatEnumLabel).join(', ')}'
+            '${prefs.preferredColors.isNotEmpty ? ' • ${prefs.preferredColors.length} colors' : ''}'
+            '${prefs.occasions.isNotEmpty ? ' • ${prefs.occasions.length} occasions' : ''}'
+        : (l10n?.stylePreferencesSubtitle ??
+            'Re-tune your aesthetic, colors, and contexts');
 
     Widget editorialGroup({required List<Widget> children}) {
       return Material(
@@ -190,9 +206,55 @@ class ProfileScreen extends ConsumerWidget {
                         context,
                         icon: Icons.style_outlined,
                         title: l10n?.stylePreferencesTitle ?? 'Style Preferences',
-                        subtitle: l10n?.stylePreferencesSubtitle ?? 'Re-tune your aesthetic, colors, and contexts',
-                        onTap: () => context.push('/onboarding'),
+                        subtitle: preferencesSubtitle,
+                        onTap: () => StylePreferencesSheet.show(
+                          context,
+                          initialPreferences: prefs,
+                        ),
                       ),
+                      if (prefs != null &&
+                          (prefs.preferredStyles.isNotEmpty ||
+                              prefs.preferredColors.isNotEmpty ||
+                              prefs.occasions.isNotEmpty)) ...[
+                        _buildDivider(),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'CURATOR PROFILE • ${displayName.toUpperCase()}',
+                                style: AppType.label(
+                                  size: 9,
+                                  weight: FontWeight.w700,
+                                  color: AppColors.secondaryMutedText,
+                                  tracking: 1.2,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  ...prefs.preferredStyles.map(
+                                    (s) => _PreferenceTagChip(
+                                      label: _formatEnumLabel(s),
+                                    ),
+                                  ),
+                                  ...prefs.preferredColors.take(4).map(
+                                    (c) => _PreferenceTagChip(label: c),
+                                  ),
+                                  ...prefs.occasions.take(3).map(
+                                    (o) => _PreferenceTagChip(
+                                      label: _formatEnumLabel(o),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                       _buildDivider(),
                       const _EmailVerificationTile(),
                       _buildDivider(),
@@ -234,6 +296,14 @@ class ProfileScreen extends ConsumerWidget {
                         title: l10n?.digitalWardrobeTitle ?? 'Digital Wardrobe',
                         subtitle: l10n?.digitalWardrobeSubtitle ?? 'View, filter, and manage your digitized pieces',
                         onTap: () => context.go('/wardrobe'),
+                      ),
+                      _buildDivider(),
+                      _buildListTile(
+                        context,
+                        icon: Icons.bookmark_outline_rounded,
+                        title: 'Saved Looks',
+                        subtitle: 'Revisit curated outfits saved from AI Stylist',
+                        onTap: () => context.push('/stylist/saved'),
                       ),
                     ],
                   ),
@@ -619,6 +689,43 @@ class _EmailVerificationTileState
               color: AppColors.secondaryMutedText,
             ),
       onTap: isVerified || _loading ? null : _resendAndVerifyPrompt,
+    );
+  }
+}
+
+String _formatEnumLabel(String raw) {
+  final parts = raw.trim().split('_').where((p) => p.isNotEmpty);
+  return parts
+      .map(
+        (word) =>
+            '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}',
+      )
+      .join(' ');
+}
+
+class _PreferenceTagChip extends StatelessWidget {
+  const _PreferenceTagChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.primaryCanvas,
+        borderRadius: BorderRadius.circular(AppRadius.xs),
+        border: Border.all(color: AppColors.hairlineDivider),
+      ),
+      child: Text(
+        label,
+        style: AppType.label(
+          size: 9.5,
+          weight: FontWeight.w600,
+          color: AppColors.deepLuxuryAccent,
+          tracking: 0.4,
+        ),
+      ),
     );
   }
 }

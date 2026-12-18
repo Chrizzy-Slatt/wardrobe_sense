@@ -9,11 +9,44 @@ import '../../../payments/presentation/widgets/payment_status_badge.dart';
 import '../../data/models/order_model.dart';
 import '../providers/checkout_providers.dart';
 
-class OrdersScreen extends ConsumerWidget {
+enum OrderStatusFilter {
+  all('All'),
+  unpaid('Unpaid'),
+  processing('Paid & Packing'),
+  shipped('Shipped'),
+  closed('Completed & Closed');
+
+  const OrderStatusFilter(this.label);
+  final String label;
+
+  bool matches(String rawStatus) {
+    final normalized = rawStatus.trim().toUpperCase();
+    return switch (this) {
+      OrderStatusFilter.all => true,
+      OrderStatusFilter.unpaid => normalized == 'PENDING_PAYMENT',
+      OrderStatusFilter.processing =>
+        normalized == 'PAID' || normalized == 'PROCESSING',
+      OrderStatusFilter.shipped => normalized == 'SHIPPED',
+      OrderStatusFilter.closed =>
+        normalized == 'DELIVERED' ||
+            normalized == 'CANCELLED' ||
+            normalized == 'EXPIRED',
+    };
+  }
+}
+
+class OrdersScreen extends ConsumerStatefulWidget {
   const OrdersScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrdersScreen> createState() => _OrdersScreenState();
+}
+
+class _OrdersScreenState extends ConsumerState<OrdersScreen> {
+  OrderStatusFilter _selectedFilter = OrderStatusFilter.all;
+
+  @override
+  Widget build(BuildContext context) {
     final ordersAsync = ref.watch(ordersListProvider);
 
     return Scaffold(
@@ -68,34 +101,87 @@ class OrdersScreen extends ConsumerWidget {
               );
             }
 
+            final filteredOrders = orders
+                .where((o) => _selectedFilter.matches(o.status))
+                .toList(growable: false);
+
             return Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 920),
-                child: RefreshIndicator(
-                  color: AppColors.deepLuxuryAccent,
-                  onRefresh: () async {
-                    ref.invalidate(ordersListProvider);
-                    await ref.read(ordersListProvider.future);
-                  },
-                  child: ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
+                child: Column(
+                  children: [
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                      child: Row(
+                        children: OrderStatusFilter.values.map((filter) {
+                          final count = filter == OrderStatusFilter.all
+                              ? orders.length
+                              : orders
+                                  .where((o) => filter.matches(o.status))
+                                  .length;
+                          final selected = _selectedFilter == filter;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: AppChip(
+                              label: count > 0
+                                  ? '${filter.label} ($count)'
+                                  : filter.label,
+                              selected: selected,
+                              onTap: () =>
+                                  setState(() => _selectedFilter = filter),
+                            ),
+                          );
+                        }).toList(growable: false),
+                      ),
                     ),
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                    itemCount: orders.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 14),
-                    itemBuilder: (context, index) {
-                      final order = orders[index];
-                      return _OrderListCard(
-                        order: order,
-                        onTap: () => context.push('/orders/${order.id}'),
-                        onPayTap: () => context.push(
-                          '/orders/${order.id}/payment',
-                          extra: order,
-                        ),
-                      );
-                    },
-                  ),
+                    Expanded(
+                      child: filteredOrders.isEmpty
+                          ? EmptyState(
+                              title: 'No ${_selectedFilter.label} Orders',
+                              message:
+                                  'There are no orders matching the ${_selectedFilter.label.toLowerCase()} filter.',
+                              icon: Icons.filter_list_off_outlined,
+                              actionLabel: 'SHOW ALL ORDERS',
+                              onAction: () => setState(
+                                () => _selectedFilter = OrderStatusFilter.all,
+                              ),
+                            )
+                          : RefreshIndicator(
+                              color: AppColors.deepLuxuryAccent,
+                              onRefresh: () async {
+                                ref.invalidate(ordersListProvider);
+                                await ref.read(ordersListProvider.future);
+                              },
+                              child: ListView.separated(
+                                physics: const AlwaysScrollableScrollPhysics(
+                                  parent: BouncingScrollPhysics(),
+                                ),
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  8,
+                                  20,
+                                  32,
+                                ),
+                                itemCount: filteredOrders.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 14),
+                                itemBuilder: (context, index) {
+                                  final order = filteredOrders[index];
+                                  return _OrderListCard(
+                                    order: order,
+                                    onTap: () =>
+                                        context.push('/orders/${order.id}'),
+                                    onPayTap: () => context.push(
+                                      '/orders/${order.id}/payment',
+                                      extra: order,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                    ),
+                  ],
                 ),
               ),
             );
@@ -188,6 +274,21 @@ class _OrderListCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppType.body(11.5, color: AppColors.secondaryMutedText),
                       ),
+                      if (order.shipment?.trackingNumber != null &&
+                          order.shipment!.trackingNumber!.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          'Resi: ${order.shipment!.trackingNumber}${order.shipment!.isSimulated ? ' (Simulated)' : ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppType.label(
+                            size: 10,
+                            color: AppColors.deepLuxuryAccent,
+                            weight: FontWeight.w600,
+                            tracking: 0.4,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

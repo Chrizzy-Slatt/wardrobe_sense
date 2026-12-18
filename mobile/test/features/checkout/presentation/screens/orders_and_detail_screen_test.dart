@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wardrobe_sense/features/auth/presentation/providers/auth_controller.dart';
+import 'package:wardrobe_sense/features/auth/presentation/providers/auth_providers.dart';
 import 'package:wardrobe_sense/features/checkout/data/models/checkout_quote_model.dart';
 import 'package:wardrobe_sense/features/checkout/data/models/order_model.dart';
 import 'package:wardrobe_sense/features/checkout/data/models/shipping_quote_model.dart';
@@ -14,6 +16,16 @@ import 'package:wardrobe_sense/features/payments/data/repositories/payment_repos
 import 'package:wardrobe_sense/features/payments/data/services/hosted_checkout_launcher.dart';
 import 'package:wardrobe_sense/features/payments/presentation/providers/payment_providers.dart';
 import 'package:wardrobe_sense/features/payments/presentation/providers/payment_sync_controller.dart';
+
+class _OrdersAuthController extends AuthController {
+  @override
+  AuthState build() => const AuthState.authenticated(
+        userId: 'orders-test-user',
+        email: 'orders@wardrobesense.com',
+        role: 'CUSTOMER',
+        onboardingCompleted: true,
+      );
+}
 
 class _OrdersCheckoutRepo implements CheckoutRepository {
   List<OrderModel> orders = <OrderModel>[];
@@ -141,6 +153,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            authControllerProvider.overrideWith(_OrdersAuthController.new),
             checkoutRepositoryProvider.overrideWithValue(checkoutRepo),
           ],
           child: const MaterialApp(home: OrdersScreen()),
@@ -156,6 +169,7 @@ void main() {
         ProviderScope(
           key: const ValueKey('orders_error'),
           overrides: [
+            authControllerProvider.overrideWith(_OrdersAuthController.new),
             checkoutRepositoryProvider.overrideWithValue(checkoutRepo),
           ],
           child: const MaterialApp(home: OrdersScreen()),

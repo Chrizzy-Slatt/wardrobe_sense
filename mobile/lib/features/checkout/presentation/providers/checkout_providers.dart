@@ -201,14 +201,28 @@ final checkoutQuoteProvider =
 
 final ordersListProvider = FutureProvider.autoDispose<List<OrderModel>>(
   (ref) async {
+    final authUserId =
+        ref.watch(authControllerProvider.select((s) => s.userId));
+    if (authUserId == null) {
+      return const [];
+    }
     final repo = ref.watch(checkoutRepositoryProvider);
-    return repo.getOrders();
+    final orders = await repo.getOrders();
+    if (ref.read(authControllerProvider).userId != authUserId) {
+      return const [];
+    }
+    return orders;
   },
   retry: (_, _) => null,
 );
 
 final orderDetailProvider = FutureProvider.autoDispose.family<OrderModel, String>(
   (ref, orderId) async {
+    final authUserId =
+        ref.watch(authControllerProvider.select((s) => s.userId));
+    if (authUserId == null) {
+      throw StateError('Authentication required to view order details.');
+    }
     final repo = ref.watch(checkoutRepositoryProvider);
     return repo.getOrderById(orderId);
   },
