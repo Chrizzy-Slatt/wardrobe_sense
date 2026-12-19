@@ -199,6 +199,12 @@ export interface AdminProduct {
   currency: string;
   status: ProductStatus;
   primaryImageUrl: string | null;
+  images: Array<{
+    id: string;
+    imageUrl: string;
+    isPrimary: boolean;
+    sortOrder: number;
+  }>;
   variants: AdminVariant[];
   createdAt: string;
 }

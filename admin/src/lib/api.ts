@@ -186,6 +186,7 @@ export const adminApi = {
       price: number;
       status: ProductStatus;
       imageUrl?: string;
+      imageUrls?: string[];
       initialSku?: string;
       initialSize?: string;
       initialStock?: number;
@@ -210,6 +211,7 @@ export const adminApi = {
       primaryColor: string;
       price: number;
       status: ProductStatus;
+      imageUrls: string[];
     }>,
   ): Promise<unknown> {
     return request(
@@ -217,6 +219,26 @@ export const adminApi = {
       { method: 'PATCH', body: JSON.stringify(payload) },
       token,
     );
+  },
+
+  async uploadProductImage(
+    token: string,
+    file: File,
+  ): Promise<{ imageUrl: string; objectKey: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch(`${API_BASE}/admin/products/upload-image`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+      body: formData,
+    });
+    if (!res.ok) {
+      throw new ApiError(await parseError(res), res.status);
+    }
+    return (await res.json()) as { imageUrl: string; objectKey: string };
   },
 
   async createVariant(
@@ -251,6 +273,29 @@ export const adminApi = {
     return request(
       `/admin/products/${productId}/variants/${variantId}`,
       { method: 'PATCH', body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  async deleteVariant(
+    token: string,
+    productId: string,
+    variantId: string,
+  ): Promise<{ deleted: boolean; id: string }> {
+    return request(
+      `/admin/products/${productId}/variants/${variantId}`,
+      { method: 'DELETE' },
+      token,
+    );
+  },
+
+  async deleteProduct(
+    token: string,
+    productId: string,
+  ): Promise<{ deleted: boolean; id: string }> {
+    return request(
+      `/admin/products/${productId}`,
+      { method: 'DELETE' },
       token,
     );
   },

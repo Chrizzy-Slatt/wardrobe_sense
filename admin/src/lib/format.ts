@@ -6,6 +6,18 @@ export function formatCurrency(amount: number, currency = 'IDR'): string {
   return `${currency.toUpperCase()} ${safe.toLocaleString('en-US')}`;
 }
 
+export function formatPriceInput(raw: string | number): string {
+  const digits = String(raw).replace(/\D/g, '');
+  if (!digits) return '';
+  return Number(digits).toLocaleString('id-ID');
+}
+
+export function parsePriceInput(raw: string): number {
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return 0;
+  return Number(digits);
+}
+
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
   const date = new Date(iso);
@@ -26,4 +38,23 @@ export function formatLabel(raw: string): string {
     .filter(Boolean)
     .map((part) => `${part[0].toUpperCase()}${part.slice(1).toLowerCase()}`)
     .join(' ');
+}
+
+export function resolveAssetUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('/uploads/')) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') &&
+      parsed.pathname.startsWith('/uploads/')
+    ) {
+      return parsed.pathname;
+    }
+  } catch {
+    // Not an absolute URL; return as-is.
+  }
+  return trimmed;
 }

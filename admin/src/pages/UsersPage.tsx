@@ -59,12 +59,12 @@ export function UsersPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE2DD] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
         <div>
-          <p className="font-mono-meta text-[10px] uppercase text-[#545B53]">
+          <p className="font-mono-meta text-[10px] uppercase text-ink-muted">
             Directory • Read-Only
           </p>
-          <h1 className="mt-1 text-4xl font-semibold text-[#1C1D1B]">
+          <h1 className="mt-1 text-4xl font-semibold text-ink">
             Users & Roles
           </h1>
         </div>
@@ -83,8 +83,8 @@ export function UsersPage({
               onClick={() => setRoleFilter(role)}
               className={`px-3 py-1.5 rounded border text-[11px] font-mono-meta uppercase cursor-pointer transition-colors ${
                 roleFilter === role
-                  ? 'bg-[#233329] text-[#FBF9F5] border-[#233329]'
-                  : 'bg-[#F2EFE9] text-[#545B53] border-[#DCE2DD] hover:border-[#838B81]'
+                  ? 'bg-cta text-cta-ink border-cta'
+                  : 'bg-surface text-ink-muted border-hairline hover:border-control-border'
               }`}
             >
               {role || 'All'}
@@ -93,13 +93,13 @@ export function UsersPage({
         </div>
 
         <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-[#545B53] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search email or display name"
-            className="w-full pl-9 pr-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm focus:outline-none focus:border-[#233329]"
+            className="w-full pl-9 pr-3 py-2 rounded bg-surface border border-hairline text-sm focus:outline-none focus:border-cta"
           />
         </div>
       </div>
@@ -114,10 +114,10 @@ export function UsersPage({
           description="No accounts match the current role filter or search query."
         />
       ) : (
-        <div className="bg-[#F2EFE9] border border-[#DCE2DD] rounded overflow-x-auto">
+        <div className="bg-surface border border-hairline rounded overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#DCE2DD] font-mono-meta text-[10px] uppercase text-[#545B53]">
+              <tr className="border-b border-hairline font-mono-meta text-[10px] uppercase text-ink-muted">
                 <th className="py-3 px-4 font-medium">Account</th>
                 <th className="py-3 px-4 font-medium">Role</th>
                 <th className="py-3 px-4 font-medium">Status</th>
@@ -126,16 +126,16 @@ export function UsersPage({
                 <th className="py-3 px-4 font-medium text-right">Joined</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DCE2DD] text-sm">
+            <tbody className="divide-y divide-hairline text-sm">
               {users.map((user) => (
-                <tr key={user.id} className="hover:bg-[#E6ECE8]/45">
+                <tr key={user.id} className="hover:bg-sage-tint/45">
                   <td className="py-3.5 px-4">
-                    <div className="font-medium text-[#1C1D1B]">
+                    <div className="font-medium text-ink">
                       {user.displayName ?? user.email}
                     </div>
-                    <div className="text-xs text-[#545B53]">{user.email}</div>
+                    <div className="text-xs text-ink-muted">{user.email}</div>
                   </td>
-                  <td className="py-3.5 px-4 font-mono-meta text-[11px] text-[#3B5546]">
+                  <td className="py-3.5 px-4 font-mono-meta text-[11px] text-sage-ink">
                     {user.role}
                   </td>
                   <td className="py-3.5 px-4">
@@ -150,7 +150,7 @@ export function UsersPage({
                   <td className="py-3.5 px-4 text-right font-mono-meta text-xs">
                     {user.wardrobeItemsCount}
                   </td>
-                  <td className="py-3.5 px-4 text-right text-xs text-[#545B53] whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-right text-xs text-ink-muted whitespace-nowrap">
                     {formatDateTime(user.createdAt)}
                   </td>
                 </tr>

@@ -4,8 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 
+import { validateImageBufferOrThrow } from '../common/utils/image-validation.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { StorageService } from '../storage/storage.service.js';
 import {
   OrderStatus,
   Prisma,
@@ -33,7 +36,10 @@ const LOW_STOCK_THRESHOLD = 5;
 
 @Injectable()
 export class AdminService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storageService: StorageService,
+  ) {}
 
   async getSummary() {
     const [
@@ -278,7 +284,6 @@ export class AdminService {
         category: { select: { id: true, name: true } },
         images: {
           orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
-          take: 1,
         },
         variants: { orderBy: { createdAt: 'asc' } },
       },
@@ -300,6 +305,12 @@ export class AdminService {
       currency: product.currency,
       status: product.status,
       primaryImageUrl: product.images[0]?.imageUrl ?? null,
+      images: product.images.map((img) => ({
+        id: img.id,
+        imageUrl: img.imageUrl,
+        isPrimary: img.isPrimary,
+        sortOrder: img.sortOrder,
+      })),
       variants: product.variants.map((v) => ({
         id: v.id,
         sku: v.sku,
@@ -321,6 +332,11 @@ export class AdminService {
       throw new BadRequestException('Invalid product name for slug generation.');
     }
 
+    const normalizedImageUrls = this.normalizeImageUrls(
+      dto.imageUrls,
+      dto.imageUrl,
+    );
+
     try {
       const created = await this.prisma.product.create({
         data: {
@@ -337,16 +353,14 @@ export class AdminService {
             (dto.status ?? ProductStatus.DRAFT) === ProductStatus.PUBLISHED
               ? new Date()
               : null,
-          ...(dto.imageUrl?.trim()
+          ...(normalizedImageUrls.length > 0
             ? {
                 images: {
-                  create: [
-                    {
-                      imageUrl: dto.imageUrl.trim(),
-                      isPrimary: true,
-                      sortOrder: 0,
-                    },
-                  ],
+                  create: normalizedImageUrls.map((url, idx) => ({
+                    imageUrl: url,
+                    isPrimary: idx === 0,
+                    sortOrder: idx,
+                  })),
                 },
               }
             : {}),
@@ -396,6 +410,11 @@ export class AdminService {
       throw new NotFoundException(`Product not found: ${productId}`);
     }
 
+    const hasImageUrlsUpdate = dto.imageUrls !== undefined;
+    const normalizedImageUrls = hasImageUrlsUpdate
+      ? this.normalizeImageUrls(dto.imageUrls)
+      : [];
+
     const updated = await this.prisma.product.update({
       where: { id: productId },
       data: {
@@ -423,12 +442,49 @@ export class AdminService {
                   : existing.publishedAt,
             }
           : {}),
+        ...(hasImageUrlsUpdate
+          ? {
+              images: {
+                deleteMany: {},
+                ...(normalizedImageUrls.length > 0
+                  ? {
+                      create: normalizedImageUrls.map((url, idx) => ({
+                        imageUrl: url,
+                        isPrimary: idx === 0,
+                        sortOrder: idx,
+                      })),
+                    }
+                  : {}),
+              },
+            }
+          : {}),
+      },
+      include: {
+        images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }] },
       },
     });
 
     return {
       ...updated,
       price: Number(updated.price),
+    };
+  }
+
+  async uploadProductImage(file: {
+    buffer: Buffer;
+    filename: string;
+    mimetype: string;
+  }) {
+    const validated = validateImageBufferOrThrow(file.buffer, file.mimetype);
+    const objectKey = `products/${randomUUID()}.${validated.ext}`;
+    const stored = await this.storageService.storeFile(
+      file.buffer,
+      objectKey,
+      validated.mimeType,
+    );
+    return {
+      imageUrl: stored.publicUrl,
+      objectKey: stored.objectKey,
     };
   }
 
@@ -440,13 +496,31 @@ export class AdminService {
       throw new NotFoundException(`Product not found: ${productId}`);
     }
 
+    const normalizedSize = dto.size.trim();
+    const normalizedColor = dto.color?.trim() || null;
+    const duplicate = await this.prisma.productVariant.findFirst({
+      where: {
+        productId,
+        size: { equals: normalizedSize, mode: 'insensitive' },
+        ...(normalizedColor
+          ? { color: { equals: normalizedColor, mode: 'insensitive' } }
+          : { color: null }),
+      },
+      select: { id: true, sku: true, size: true },
+    });
+    if (duplicate) {
+      throw new ConflictException(
+        `Size "${normalizedSize}"${normalizedColor ? ` (${normalizedColor})` : ''} already exists on this product (${duplicate.sku}).`,
+      );
+    }
+
     try {
       const created = await this.prisma.productVariant.create({
         data: {
           productId,
           sku: dto.sku.trim().toUpperCase(),
-          size: dto.size.trim(),
-          color: dto.color?.trim() ?? null,
+          size: normalizedSize,
+          color: normalizedColor,
           priceOverride:
             dto.priceOverride !== undefined && dto.priceOverride !== null
               ? new Prisma.Decimal(dto.priceOverride)
@@ -469,6 +543,65 @@ export class AdminService {
       }
       throw error;
     }
+  }
+
+  async deleteVariant(productId: string, variantId: string) {
+    const existing = await this.prisma.productVariant.findFirst({
+      where: { id: variantId, productId },
+      include: { _count: { select: { orderItems: true } } },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Variant not found: ${variantId}`);
+    }
+    if (existing.isAvailable) {
+      throw new BadRequestException(
+        'Disable the variant before deleting it.',
+      );
+    }
+    if (existing.reservedQuantity > 0) {
+      throw new ConflictException(
+        'Cannot delete a variant with reserved stock.',
+      );
+    }
+    if (existing._count.orderItems > 0) {
+      throw new ConflictException(
+        'Cannot delete a variant referenced by existing orders. Keep it disabled instead.',
+      );
+    }
+
+    await this.prisma.productVariant.delete({ where: { id: variantId } });
+    return { deleted: true, id: variantId };
+  }
+
+  async deleteProduct(productId: string) {
+    const existing = await this.prisma.product.findUnique({
+      where: { id: productId },
+      include: {
+        _count: { select: { orderItems: true } },
+        variants: { select: { reservedQuantity: true } },
+      },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Product not found: ${productId}`);
+    }
+    if (existing.status !== ProductStatus.ARCHIVED) {
+      throw new BadRequestException(
+        'Archive the product before deleting it.',
+      );
+    }
+    if (existing.variants.some((v) => v.reservedQuantity > 0)) {
+      throw new ConflictException(
+        'Cannot delete a product with reserved inventory.',
+      );
+    }
+    if (existing._count.orderItems > 0) {
+      throw new ConflictException(
+        'Cannot delete a product referenced by existing orders. Keep it archived instead.',
+      );
+    }
+
+    await this.prisma.product.delete({ where: { id: productId } });
+    return { deleted: true, id: productId };
   }
 
   async updateVariant(
@@ -571,6 +704,25 @@ export class AdminService {
       wardrobeItemsCount: u._count.wardrobeItems,
       createdAt: u.createdAt,
     }));
+  }
+
+  private normalizeImageUrls(
+    imageUrls?: string[],
+    fallbackSingle?: string,
+  ): string[] {
+    const combined = [
+      ...(Array.isArray(imageUrls) ? imageUrls : []),
+      ...(fallbackSingle ? [fallbackSingle] : []),
+    ];
+    const seen = new Set<string>();
+    const result: string[] = [];
+    for (const raw of combined) {
+      const trimmed = raw?.trim();
+      if (!trimmed || seen.has(trimmed)) continue;
+      seen.add(trimmed);
+      result.push(trimmed);
+    }
+    return result.slice(0, 10);
   }
 
   private slugify(input: string): string {

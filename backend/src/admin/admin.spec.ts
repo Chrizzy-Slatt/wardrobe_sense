@@ -1,9 +1,15 @@
-import { ForbiddenException, type ExecutionContext } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  type ExecutionContext,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { jest } from '@jest/globals';
 
 import { RolesGuard } from '../auth/security/roles.guard.js';
 import type { PrismaService } from '../database/prisma.service.js';
+import type { StorageService } from '../storage/storage.service.js';
 import {
   OrderStatus,
   ProductStatus,
@@ -43,20 +49,33 @@ describe('Admin Module RBAC & Service (Phase 13)', () => {
     productVariant: {
       findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
       findFirst: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
       update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      delete: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     },
     product: {
       findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
       findUnique: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
       update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      delete: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     },
   };
+
+  const storageService = {
+    storeFile: jest.fn(async (_buf: Buffer, key: string) => ({
+      objectKey: key,
+      publicUrl: `http://localhost:3000/uploads/${key}`,
+    })),
+  } as unknown as StorageService;
 
   let service: AdminService;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    service = new AdminService(prisma as unknown as PrismaService);
+    service = new AdminService(
+      prisma as unknown as PrismaService,
+      storageService,
+    );
   });
 
   describe('RolesGuard RBAC Enforcement', () => {
@@ -68,8 +87,10 @@ describe('Admin Module RBAC & Service (Phase 13)', () => {
         AdminController.prototype.listProducts,
         AdminController.prototype.createProduct,
         AdminController.prototype.updateProduct,
+        AdminController.prototype.deleteProduct,
         AdminController.prototype.createVariant,
         AdminController.prototype.updateVariant,
+        AdminController.prototype.deleteVariant,
         AdminController.prototype.listUsers,
       ];
 
@@ -294,6 +315,115 @@ describe('Admin Module RBAC & Service (Phase 13)', () => {
 
       expect(updated.status).toBe(ProductStatus.PUBLISHED);
       expect(updated.price).toBe(450000);
+    });
+
+    it('rejects duplicate size and color when creating a variant', async () => {
+      prisma.product.findUnique.mockResolvedValue({ id: 'p-1' });
+      prisma.productVariant.findFirst.mockResolvedValue({
+        id: 'v-existing',
+        sku: 'BAJU-M-1',
+        size: 'M',
+      });
+
+      await expect(
+        service.createVariant('p-1', {
+          sku: 'BAJU-M-2',
+          size: 'm',
+          color: 'Ivory',
+          inventoryQuantity: 5,
+        }),
+      ).rejects.toThrow(ConflictException);
+      expect(prisma.productVariant.create).not.toHaveBeenCalled();
+    });
+
+    it('enforces safe delete rules on variants (must be disabled, unreserved, and unused)', async () => {
+      prisma.productVariant.findFirst.mockResolvedValueOnce({
+        id: 'v-1',
+        isAvailable: true,
+        reservedQuantity: 0,
+        _count: { orderItems: 0 },
+      });
+      await expect(service.deleteVariant('p-1', 'v-1')).rejects.toThrow(
+        BadRequestException,
+      );
+
+      prisma.productVariant.findFirst.mockResolvedValueOnce({
+        id: 'v-1',
+        isAvailable: false,
+        reservedQuantity: 1,
+        _count: { orderItems: 0 },
+      });
+      await expect(service.deleteVariant('p-1', 'v-1')).rejects.toThrow(
+        ConflictException,
+      );
+
+      prisma.productVariant.findFirst.mockResolvedValueOnce({
+        id: 'v-1',
+        isAvailable: false,
+        reservedQuantity: 0,
+        _count: { orderItems: 2 },
+      });
+      await expect(service.deleteVariant('p-1', 'v-1')).rejects.toThrow(
+        ConflictException,
+      );
+
+      prisma.productVariant.findFirst.mockResolvedValueOnce({
+        id: 'v-1',
+        isAvailable: false,
+        reservedQuantity: 0,
+        _count: { orderItems: 0 },
+      });
+      prisma.productVariant.delete.mockResolvedValueOnce({ id: 'v-1' });
+      const res = await service.deleteVariant('p-1', 'v-1');
+      expect(res).toEqual({ deleted: true, id: 'v-1' });
+      expect(prisma.productVariant.delete).toHaveBeenCalledWith({
+        where: { id: 'v-1' },
+      });
+    });
+
+    it('enforces safe delete rules on products (must be archived, unreserved, and unused)', async () => {
+      prisma.product.findUnique.mockResolvedValueOnce({
+        id: 'p-1',
+        status: ProductStatus.PUBLISHED,
+        variants: [],
+        _count: { orderItems: 0 },
+      });
+      await expect(service.deleteProduct('p-1')).rejects.toThrow(
+        BadRequestException,
+      );
+
+      prisma.product.findUnique.mockResolvedValueOnce({
+        id: 'p-1',
+        status: ProductStatus.ARCHIVED,
+        variants: [{ reservedQuantity: 1 }],
+        _count: { orderItems: 0 },
+      });
+      await expect(service.deleteProduct('p-1')).rejects.toThrow(
+        ConflictException,
+      );
+
+      prisma.product.findUnique.mockResolvedValueOnce({
+        id: 'p-1',
+        status: ProductStatus.ARCHIVED,
+        variants: [{ reservedQuantity: 0 }],
+        _count: { orderItems: 1 },
+      });
+      await expect(service.deleteProduct('p-1')).rejects.toThrow(
+        ConflictException,
+      );
+
+      prisma.product.findUnique.mockResolvedValueOnce({
+        id: 'p-1',
+        status: ProductStatus.ARCHIVED,
+        variants: [{ reservedQuantity: 0 }],
+        _count: { orderItems: 0 },
+      });
+      prisma.product.delete.mockResolvedValueOnce({ id: 'p-1' });
+      const res = await service.deleteProduct('p-1');
+      expect(res).toEqual({ deleted: true, id: 'p-1' });
+      expect(prisma.product.delete).toHaveBeenCalledWith({
+        where: { id: 'p-1' },
+      });
     });
   });
 });

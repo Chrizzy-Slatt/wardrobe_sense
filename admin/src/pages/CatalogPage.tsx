@@ -1,9 +1,30 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Pencil, Plus, RefreshCw, Search } from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
+import {
+  ImagePlus,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { adminApi, ApiError } from '../lib/api';
-import { formatCurrency } from '../lib/format';
+import {
+  formatCurrency,
+  formatPriceInput,
+  parsePriceInput,
+  resolveAssetUrl,
+} from '../lib/format';
 import type {
   AdminProduct,
+  AdminVariant,
   CatalogRefItem,
   ProductStatus,
   UserRole,
@@ -27,6 +48,8 @@ const CATEGORIES: WardrobeCategory[] = [
   'ACCESSORIES',
 ];
 
+const PRESET_SIZES = ['S', 'M', 'L', 'XL', 'One Size'] as const;
+
 export function CatalogPage({
   token,
   userRole,
@@ -37,6 +60,8 @@ export function CatalogPage({
   onUnauthorized: () => void;
 }) {
   const canEdit = userRole === 'ADMIN' || userRole === 'CATALOG_MANAGER';
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [categories, setCategories] = useState<CatalogRefItem[]>([]);
   const [brands, setBrands] = useState<CatalogRefItem[]>([]);
@@ -48,6 +73,7 @@ export function CatalogPage({
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<AdminProduct | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const [name, setName] = useState('');
@@ -57,15 +83,35 @@ export function CatalogPage({
   const [wardrobeCategory, setWardrobeCategory] =
     useState<WardrobeCategory>('TOPS');
   const [primaryColor, setPrimaryColor] = useState('Ivory');
-  const [price, setPrice] = useState('450000');
+  const [price, setPrice] = useState('450.000');
   const [status, setStatus] = useState<ProductStatus>('DRAFT');
-  const [imageUrl, setImageUrl] = useState('');
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [newImageUrl, setNewImageUrl] = useState('');
   const [initialSku, setInitialSku] = useState('');
   const [initialSize, setInitialSize] = useState('M');
   const [initialStock, setInitialStock] = useState('10');
 
   const [stockTarget, setStockTarget] = useState<AdminProduct | null>(null);
-  const [archiveTarget, setArchiveTarget] = useState<AdminProduct | null>(null);
+  const [stockDrafts, setStockDrafts] = useState<Record<string, number>>({});
+  const [stockSavingId, setStockSavingId] = useState<string | null>(null);
+  const [stockFeedback, setStockFeedback] = useState<string | null>(null);
+  const [variantError, setVariantError] = useState<string | null>(null);
+  const [variantSku, setVariantSku] = useState('');
+  const [variantSize, setVariantSize] = useState('M');
+  const [variantColor, setVariantColor] = useState('');
+  const [variantStock, setVariantStock] = useState('10');
+  const [variantPriceOverride, setVariantPriceOverride] = useState('');
+  const [addingVariant, setAddingVariant] = useState(false);
+  const [statusActionTarget, setStatusActionTarget] = useState<{
+    product: AdminProduct;
+    nextStatus: ProductStatus;
+  } | null>(null);
+  const [deleteProductTarget, setDeleteProductTarget] =
+    useState<AdminProduct | null>(null);
+  const [deleteVariantTarget, setDeleteVariantTarget] = useState<{
+    productId: string;
+    variant: AdminVariant;
+  } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -105,9 +151,10 @@ export function CatalogPage({
     setCategoryId(categories[0]?.id ?? '');
     setWardrobeCategory('TOPS');
     setPrimaryColor('Ivory');
-    setPrice('450000');
+    setPrice('450.000');
     setStatus('DRAFT');
-    setImageUrl('');
+    setImageUrls([]);
+    setNewImageUrl('');
     setInitialSku('');
     setInitialSize('M');
     setInitialStock('10');
@@ -123,10 +170,125 @@ export function CatalogPage({
     setCategoryId(product.categoryId);
     setWardrobeCategory(product.wardrobeCategory);
     setPrimaryColor(product.primaryColor);
-    setPrice(String(product.price));
+    setPrice(formatPriceInput(product.price));
     setStatus(product.status);
+    setImageUrls(
+      product.images?.length > 0
+        ? product.images.map((img) => img.imageUrl)
+        : product.primaryImageUrl
+          ? [product.primaryImageUrl]
+          : [],
+    );
+    setNewImageUrl('');
     setFormError(null);
     setModalOpen(true);
+  }
+
+  function buildSuggestedSku(productName: string, size: string): string {
+    const prefix = productName
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 10);
+    const cleanSize = size
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '')
+      .slice(0, 6);
+    const suffix = Math.random().toString(36).slice(2, 5).toUpperCase();
+    return `${prefix || 'WS'}-${cleanSize || 'M'}-${suffix}`;
+  }
+
+  function findDuplicateVariant(
+    variants: AdminVariant[],
+    sizeValue: string,
+    colorValue: string | null,
+  ): AdminVariant | undefined {
+    const normalizedSize = sizeValue.trim().toLowerCase();
+    const normalizedColor = colorValue?.trim().toLowerCase() || null;
+    if (!normalizedSize) return undefined;
+    return variants.find(
+      (v) =>
+        v.size.trim().toLowerCase() === normalizedSize &&
+        (v.color?.trim().toLowerCase() || null) === normalizedColor,
+    );
+  }
+
+  function openStockModal(product: AdminProduct) {
+    const drafts: Record<string, number> = {};
+    for (const v of product.variants) {
+      drafts[v.id] = v.inventoryQuantity;
+    }
+    const defaultColor = product.primaryColor;
+    const nextSize =
+      PRESET_SIZES.find(
+        (sz) => !findDuplicateVariant(product.variants, sz, defaultColor),
+      ) ?? 'M';
+    setStockDrafts(drafts);
+    setStockFeedback(null);
+    setVariantError(null);
+    setVariantSize(nextSize);
+    setVariantColor(defaultColor);
+    setVariantStock('10');
+    setVariantPriceOverride('');
+    setVariantSku(buildSuggestedSku(product.name, nextSize));
+    setStockTarget(product);
+  }
+
+  function handleAddImageUrl() {
+    const trimmed = newImageUrl.trim();
+    if (!trimmed) return;
+    if (imageUrls.length >= 10) {
+      setFormError('Maximum 10 images per product.');
+      return;
+    }
+    if (!imageUrls.includes(trimmed)) {
+      setImageUrls((prev) => [...prev, trimmed]);
+    }
+    setNewImageUrl('');
+    setFormError(null);
+  }
+
+  async function handleFileUpload(e: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    const remaining = 10 - imageUrls.length;
+    if (remaining <= 0) {
+      setFormError('Maximum 10 images per product.');
+      return;
+    }
+
+    setUploadingImages(true);
+    setFormError(null);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of files.slice(0, remaining)) {
+        const result = await adminApi.uploadProductImage(token, file);
+        uploadedUrls.push(result.imageUrl);
+      }
+      setImageUrls((prev) => [...prev, ...uploadedUrls]);
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : 'Unable to upload image.',
+      );
+    } finally {
+      setUploadingImages(false);
+    }
+  }
+
+  function makePrimaryImage(index: number) {
+    if (index <= 0 || index >= imageUrls.length) return;
+    setImageUrls((prev) => {
+      const chosen = prev[index];
+      return [chosen, ...prev.filter((_, i) => i !== index)];
+    });
+  }
+
+  function removeImageAt(index: number) {
+    setImageUrls((prev) => prev.filter((_, i) => i !== index));
   }
 
   async function handleSaveProduct(e: FormEvent) {
@@ -142,8 +304,9 @@ export function CatalogPage({
           categoryId,
           wardrobeCategory,
           primaryColor,
-          price: Number(price),
+          price: parsePriceInput(price),
           status,
+          imageUrls,
         });
       } else {
         await adminApi.createProduct(token, {
@@ -153,9 +316,9 @@ export function CatalogPage({
           categoryId,
           wardrobeCategory,
           primaryColor,
-          price: Number(price),
+          price: parsePriceInput(price),
           status,
-          imageUrl: imageUrl.trim() || undefined,
+          imageUrls,
           initialSku: initialSku.trim() || undefined,
           initialSize: initialSize.trim() || undefined,
           initialStock: Number(initialStock) || 0,
@@ -172,33 +335,87 @@ export function CatalogPage({
     }
   }
 
-  async function handleToggleArchive(product: AdminProduct) {
-    const nextStatus: ProductStatus =
-      product.status === 'ARCHIVED' ? 'PUBLISHED' : 'ARCHIVED';
+  async function handleChangeProductStatus(
+    product: AdminProduct,
+    nextStatus: ProductStatus,
+  ) {
     try {
       await adminApi.updateProduct(token, product.id, { status: nextStatus });
-      setArchiveTarget(null);
+      setStatusActionTarget(null);
       await load();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Unable to update product status.',
       );
-      setArchiveTarget(null);
+      setStatusActionTarget(null);
     }
   }
 
-  async function handleAdjustStock(
+  async function handleDeleteProduct(product: AdminProduct) {
+    setError(null);
+    try {
+      await adminApi.deleteProduct(token, product.id);
+      setDeleteProductTarget(null);
+      if (stockTarget?.id === product.id) {
+        setStockTarget(null);
+      }
+      await load();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Unable to delete product.',
+      );
+      setDeleteProductTarget(null);
+    }
+  }
+
+  async function handleDeleteVariant(
+    productId: string,
+    variant: AdminVariant,
+  ) {
+    setVariantError(null);
+    setStockFeedback(null);
+    try {
+      await adminApi.deleteVariant(token, productId, variant.id);
+      setDeleteVariantTarget(null);
+      setStockTarget((prev) =>
+        prev && prev.id === productId
+          ? {
+              ...prev,
+              variants: prev.variants.filter((v) => v.id !== variant.id),
+            }
+          : prev,
+      );
+      setStockDrafts((prev) => {
+        const next = { ...prev };
+        delete next[variant.id];
+        return next;
+      });
+      setStockFeedback(`Deleted variant ${variant.sku} (${variant.size}).`);
+      await load();
+    } catch (err) {
+      setVariantError(
+        err instanceof Error ? err.message : 'Unable to delete variant.',
+      );
+      setDeleteVariantTarget(null);
+    }
+  }
+
+  async function handleSaveVariantStock(
     productId: string,
     variantId: string,
     inventoryQuantity: number,
     isAvailable: boolean,
   ) {
+    const safeQty = Math.max(0, Math.floor(inventoryQuantity));
+    setStockSavingId(variantId);
+    setStockFeedback(null);
     try {
       await adminApi.updateVariant(token, productId, variantId, {
-        inventoryQuantity: Math.max(0, inventoryQuantity),
+        inventoryQuantity: safeQty,
         isAvailable,
       });
       await load();
+      setStockDrafts((prev) => ({ ...prev, [variantId]: safeQty }));
       setStockTarget((prev) =>
         prev
           ? {
@@ -207,11 +424,8 @@ export function CatalogPage({
                 v.id === variantId
                   ? {
                       ...v,
-                      inventoryQuantity: Math.max(0, inventoryQuantity),
-                      availableStock: Math.max(
-                        0,
-                        inventoryQuantity - v.reservedQuantity,
-                      ),
+                      inventoryQuantity: safeQty,
+                      availableStock: Math.max(0, safeQty - v.reservedQuantity),
                       isAvailable,
                     }
                   : v,
@@ -219,21 +433,106 @@ export function CatalogPage({
             }
           : null,
       );
+      setStockFeedback(`Saved stock: ${safeQty} physical units.`);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Unable to update variant stock.',
       );
+    } finally {
+      setStockSavingId(null);
+    }
+  }
+
+  async function handleAddVariant(e: FormEvent) {
+    e.preventDefault();
+    if (!stockTarget) return;
+    const sku = variantSku.trim().toUpperCase();
+    const size = variantSize.trim();
+    const color = variantColor.trim() || null;
+    if (!sku || !size) {
+      setVariantError('SKU and size are required.');
+      return;
+    }
+
+    const duplicate = findDuplicateVariant(stockTarget.variants, size, color);
+    if (duplicate) {
+      setVariantError(
+        `Size "${size}"${color ? ` (${color})` : ''} already exists on this product (${duplicate.sku}). Disable and delete it first or choose another size.`,
+      );
+      return;
+    }
+
+    setAddingVariant(true);
+    setVariantError(null);
+    setStockFeedback(null);
+    try {
+      const qty = Math.max(0, Math.floor(Number(variantStock) || 0));
+      const overrideDigits = variantPriceOverride.replace(/\D/g, '');
+      const created = (await adminApi.createVariant(token, stockTarget.id, {
+        sku,
+        size,
+        color: color ?? undefined,
+        priceOverride: overrideDigits ? Number(overrideDigits) : null,
+        inventoryQuantity: qty,
+        isAvailable: true,
+      })) as {
+        id: string;
+        sku: string;
+        size: string;
+        color: string | null;
+        priceOverride: number | null;
+        inventoryQuantity: number;
+        reservedQuantity: number;
+        isAvailable: boolean;
+      };
+
+      const nextVariant = {
+        ...created,
+        availableStock: Math.max(
+          0,
+          created.inventoryQuantity - (created.reservedQuantity ?? 0),
+        ),
+        reservedQuantity: created.reservedQuantity ?? 0,
+      };
+      const updatedVariants = [...stockTarget.variants, nextVariant];
+      setStockDrafts((prev) => ({
+        ...prev,
+        [nextVariant.id]: nextVariant.inventoryQuantity,
+      }));
+      setStockTarget((prev) =>
+        prev
+          ? {
+              ...prev,
+              variants: updatedVariants,
+            }
+          : null,
+      );
+      const nextSuggestedSize =
+        PRESET_SIZES.find(
+          (sz) => !findDuplicateVariant(updatedVariants, sz, color),
+        ) ?? size;
+      setVariantSize(nextSuggestedSize);
+      setVariantSku(buildSuggestedSku(stockTarget.name, nextSuggestedSize));
+      setVariantPriceOverride('');
+      setStockFeedback(`Added variant ${nextVariant.sku} (${nextVariant.size}).`);
+      await load();
+    } catch (err) {
+      setVariantError(
+        err instanceof Error ? err.message : 'Unable to add variant.',
+      );
+    } finally {
+      setAddingVariant(false);
     }
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE2DD] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
         <div>
-          <p className="font-mono-meta text-[10px] uppercase text-[#545B53]">
+          <p className="font-mono-meta text-[10px] uppercase text-ink-muted">
             Catalog & Inventory
           </p>
-          <h1 className="mt-1 text-4xl font-semibold text-[#1C1D1B]">
+          <h1 className="mt-1 text-4xl font-semibold text-ink">
             Products & Variants
           </h1>
         </div>
@@ -260,8 +559,8 @@ export function CatalogPage({
               onClick={() => setStatusFilter(s)}
               className={`px-3 py-1.5 rounded border text-[11px] font-mono-meta uppercase cursor-pointer transition-colors ${
                 statusFilter === s
-                  ? 'bg-[#233329] text-[#FBF9F5] border-[#233329]'
-                  : 'bg-[#F2EFE9] text-[#545B53] border-[#DCE2DD] hover:border-[#838B81]'
+                  ? 'bg-cta text-cta-ink border-cta'
+                  : 'bg-surface text-ink-muted border-hairline hover:border-control-border'
               }`}
             >
               {s || 'All'}
@@ -270,13 +569,13 @@ export function CatalogPage({
         </div>
 
         <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-[#545B53] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, slug, brand"
-            className="w-full pl-9 pr-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm focus:outline-none focus:border-[#233329]"
+            className="w-full pl-9 pr-3 py-2 rounded bg-surface border border-hairline text-sm focus:outline-none focus:border-cta"
           />
         </div>
       </div>
@@ -296,82 +595,146 @@ export function CatalogPage({
           }
         />
       ) : (
-        <div className="bg-[#F2EFE9] border border-[#DCE2DD] rounded overflow-x-auto">
+        <div className="bg-surface border border-hairline rounded overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#DCE2DD] font-mono-meta text-[10px] uppercase text-[#545B53]">
-                <th className="py-3 px-4 font-medium">Product</th>
-                <th className="py-3 px-4 font-medium">Brand / Category</th>
-                <th className="py-3 px-4 font-medium">Status</th>
-                <th className="py-3 px-4 font-medium text-right">Price</th>
-                <th className="py-3 px-4 font-medium text-right">Stock</th>
+              <tr className="border-b border-hairline font-mono-meta text-[10px] uppercase text-ink-muted whitespace-nowrap">
+                <th className="py-3 pl-5 pr-3 font-medium">Product</th>
+                <th className="py-3 px-2.5 font-medium">Brand / Category</th>
+                <th className="py-3 px-2.5 font-medium">Status</th>
+                <th className="py-3 px-2.5 font-medium text-right">Price</th>
+                <th className="py-3 px-2.5 font-medium text-right">Stock</th>
                 {canEdit && (
-                  <th className="py-3 px-4 font-medium text-right">Actions</th>
+                  <th className="py-3 pl-3 pr-5 font-medium text-right">
+                    Actions
+                  </th>
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DCE2DD] text-sm">
+            <tbody className="divide-y divide-hairline text-sm">
               {products.map((product) => {
                 const totalAvail = product.variants.reduce(
                   (sum, v) => sum + v.availableStock,
                   0,
                 );
+                const thumb = resolveAssetUrl(
+                  product.primaryImageUrl ?? product.images?.[0]?.imageUrl,
+                );
+                const extraCount = Math.max(
+                  0,
+                  (product.images?.length ?? 0) - 1,
+                );
                 return (
-                  <tr key={product.id} className="hover:bg-[#E6ECE8]/45">
-                    <td className="py-3.5 px-4">
-                      <div className="font-medium text-[#1C1D1B]">
-                        {product.name}
-                      </div>
-                      <div className="font-mono-meta text-[10px] text-[#545B53]">
-                        {product.primaryColor} • {product.variants.length}{' '}
-                        variant{product.variants.length === 1 ? '' : 's'}
+                  <tr key={product.id} className="hover:bg-sage-tint/45">
+                    <td className="py-3 pl-5 pr-3 max-w-[230px]">
+                      <div className="flex items-center gap-3">
+                        <div className="relative w-11 h-13 shrink-0 rounded overflow-hidden bg-canvas border border-hairline flex items-center justify-center">
+                          {thumb ? (
+                            <img
+                              src={thumb}
+                              alt={product.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <ImagePlus className="w-4 h-4 text-control-border" />
+                          )}
+                          {extraCount > 0 && (
+                            <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-cta/85 text-cta-ink font-mono-meta text-[8px]">
+                              +{extraCount}
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-medium text-ink truncate">
+                            {product.name}
+                          </div>
+                          <div className="font-mono-meta text-[10px] text-ink-muted whitespace-nowrap">
+                            {product.primaryColor} • {product.variants.length}{' '}
+                            variant{product.variants.length === 1 ? '' : 's'}
+                          </div>
+                        </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-[#545B53]">
-                      <div className="text-[#1C1D1B]">{product.brandName}</div>
+                    <td className="py-3.5 px-2.5 text-xs text-ink-muted whitespace-nowrap">
+                      <div className="text-ink">{product.brandName}</div>
                       <div>{product.categoryName}</div>
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-2.5 whitespace-nowrap">
                       <StatusBadge status={product.status} />
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono-meta text-xs text-[#1C1D1B] whitespace-nowrap">
+                    <td className="py-3.5 px-2.5 text-right font-mono-meta text-xs text-ink whitespace-nowrap">
                       {formatCurrency(product.price, product.currency)}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-mono-meta text-xs whitespace-nowrap">
+                    <td className="py-3.5 px-2.5 text-right font-mono-meta text-xs whitespace-nowrap">
                       <span
                         className={
-                          totalAvail <= 5 ? 'text-[#7A4B0E] font-medium' : 'text-[#1C1D1B]'
+                          totalAvail <= 5
+                            ? 'text-warning font-medium'
+                            : 'text-ink'
                         }
                       >
                         {totalAvail} avail
                       </span>
                     </td>
                     {canEdit && (
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <div className="inline-flex gap-1.5">
+                      <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           <Button
                             variant="secondary"
-                            size="sm"
-                            onClick={() => setStockTarget(product)}
+                            size="xs"
+                            onClick={() => openStockModal(product)}
                           >
                             Stock
                           </Button>
                           <Button
                             variant="ghost"
-                            size="sm"
+                            size="xs"
+                            aria-label={`Edit ${product.name}`}
+                            title="Edit product"
                             onClick={() => openEditModal(product)}
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </Button>
-                          <Button
-                            variant={
-                              product.status === 'ARCHIVED' ? 'secondary' : 'danger'
-                            }
-                            size="sm"
-                            onClick={() => setArchiveTarget(product)}
-                          >
-                            {product.status === 'ARCHIVED' ? 'Publish' : 'Archive'}
-                          </Button>
+                          {(product.status === 'DRAFT' ||
+                            product.status === 'ARCHIVED') && (
+                            <Button
+                              variant="secondary"
+                              size="xs"
+                              onClick={() =>
+                                setStatusActionTarget({
+                                  product,
+                                  nextStatus: 'PUBLISHED',
+                                })
+                              }
+                            >
+                              Publish
+                            </Button>
+                          )}
+                          {product.status !== 'ARCHIVED' && (
+                            <Button
+                              variant="danger"
+                              size="xs"
+                              onClick={() =>
+                                setStatusActionTarget({
+                                  product,
+                                  nextStatus: 'ARCHIVED',
+                                })
+                              }
+                            >
+                              Archive
+                            </Button>
+                          )}
+                          {product.status === 'ARCHIVED' && (
+                            <Button
+                              variant="danger"
+                              size="xs"
+                              aria-label={`Delete ${product.name}`}
+                              onClick={() => setDeleteProductTarget(product)}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Delete
+                            </Button>
+                          )}
                         </div>
                       </td>
                     )}
@@ -386,46 +749,51 @@ export function CatalogPage({
       <Modal
         open={modalOpen}
         title={editing ? 'Edit Product' : 'New Product'}
-        subtitle={editing ? editing.slug : 'Create a catalog item with optional initial variant'}
+        subtitle={
+          editing
+            ? editing.slug
+            : 'Create a catalog item with multiple images and optional initial variant'
+        }
         onClose={() => setModalOpen(false)}
         wide
       >
-        <form onSubmit={handleSaveProduct} className="space-y-4">
+        <form onSubmit={handleSaveProduct} className="space-y-5">
           {formError && <ErrorBanner message={formError} />}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
                 Product Name
               </label>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm"
+                className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
               />
             </div>
             <div>
-              <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
                 Price (IDR)
               </label>
               <input
                 required
-                type="number"
-                min="0"
+                type="text"
+                inputMode="numeric"
                 value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm font-mono-meta"
+                onChange={(e) => setPrice(formatPriceInput(e.target.value))}
+                placeholder="300.000"
+                className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm font-mono-meta"
               />
             </div>
             <div>
-              <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
                 Brand
               </label>
               <select
                 required
                 value={brandId}
                 onChange={(e) => setBrandId(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm"
+                className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
               >
                 {brands.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -435,14 +803,14 @@ export function CatalogPage({
               </select>
             </div>
             <div>
-              <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
                 Category
               </label>
               <select
                 required
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm"
+                className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -452,7 +820,7 @@ export function CatalogPage({
               </select>
             </div>
             <div>
-              <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
                 Wardrobe Slot
               </label>
               <select
@@ -460,7 +828,7 @@ export function CatalogPage({
                 onChange={(e) =>
                   setWardrobeCategory(e.target.value as WardrobeCategory)
                 }
-                className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm"
+                className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -470,47 +838,34 @@ export function CatalogPage({
               </select>
             </div>
             <div>
-              <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
                 Primary Color
               </label>
               <input
                 required
                 value={primaryColor}
                 onChange={(e) => setPrimaryColor(e.target.value)}
-                className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm"
+                className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
               />
             </div>
             <div>
-              <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
                 Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as ProductStatus)}
-                className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm"
+                className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
               >
                 <option value="DRAFT">DRAFT</option>
                 <option value="PUBLISHED">PUBLISHED</option>
                 <option value="ARCHIVED">ARCHIVED</option>
               </select>
             </div>
-            {!editing && (
-              <div>
-                <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
-                  Primary Image URL (optional)
-                </label>
-                <input
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="https://..."
-                  className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm"
-                />
-              </div>
-            )}
           </div>
 
           <div>
-            <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+            <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
               Description
             </label>
             <textarea
@@ -518,35 +873,131 @@ export function CatalogPage({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm"
+              className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
             />
           </div>
 
-          {!editing && (
-            <div className="pt-3 border-t border-[#DCE2DD] grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="pt-4 border-t border-hairline space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="font-mono-meta text-[10px] uppercase text-ink-muted">
+                Product Images ({imageUrls.length}/10)
+              </label>
               <div>
-                <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  className="hidden"
+                  onChange={handleFileUpload}
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={uploadingImages || imageUrls.length >= 10}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  {uploadingImages ? 'Uploading...' : 'Upload Images'}
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={newImageUrl}
+                onChange={(e) => setNewImageUrl(e.target.value)}
+                placeholder="Paste image URL (https://...) and click Add"
+                className="flex-1 px-3 py-2 rounded bg-surface border border-hairline text-xs"
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={handleAddImageUrl}
+              >
+                Add URL
+              </Button>
+            </div>
+
+            {imageUrls.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                {imageUrls.map((url, idx) => {
+                  const preview = resolveAssetUrl(url) ?? url;
+                  return (
+                    <div
+                      key={`${url}-${idx}`}
+                      className="rounded border border-hairline bg-surface overflow-hidden flex flex-col"
+                    >
+                      <div className="relative aspect-[4/5] bg-canvas">
+                        <img
+                          src={preview}
+                          alt={`Product ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        {idx === 0 && (
+                          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-cta text-cta-ink font-mono-meta text-[8px] uppercase">
+                            Primary
+                          </span>
+                        )}
+                      </div>
+                      <div className="p-1.5 flex items-center justify-between gap-1">
+                        {idx > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => makePrimaryImage(idx)}
+                            className="font-mono-meta text-[9px] uppercase text-sage-ink hover:underline cursor-pointer"
+                          >
+                            Set Primary
+                          </button>
+                        ) : (
+                          <span className="font-mono-meta text-[9px] uppercase text-ink-muted">
+                            Cover
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          aria-label={`Remove image ${idx + 1}`}
+                          onClick={() => removeImageAt(idx)}
+                          className="p-1 rounded text-danger hover:bg-danger-tint cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {!editing && (
+            <div className="pt-3 border-t border-hairline grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
                   Initial SKU (optional)
                 </label>
                 <input
                   value={initialSku}
                   onChange={(e) => setInitialSku(e.target.value)}
                   placeholder="WS-SHIRT-001"
-                  className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm font-mono-meta"
+                  className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm font-mono-meta"
                 />
               </div>
               <div>
-                <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+                <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
                   Initial Size
                 </label>
                 <input
                   value={initialSize}
                   onChange={(e) => setInitialSize(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm"
+                  className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
                 />
               </div>
               <div>
-                <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+                <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
                   Initial Stock
                 </label>
                 <input
@@ -554,7 +1005,7 @@ export function CatalogPage({
                   min="0"
                   value={initialStock}
                   onChange={(e) => setInitialStock(e.target.value)}
-                  className="w-full px-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm font-mono-meta"
+                  className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm font-mono-meta"
                 />
               </div>
             </div>
@@ -568,8 +1019,12 @@ export function CatalogPage({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Product'}
+            <Button type="submit" disabled={saving || uploadingImages}>
+              {saving
+                ? 'Saving...'
+                : editing
+                  ? 'Save Changes'
+                  : 'Create Product'}
             </Button>
           </div>
         </form>
@@ -578,102 +1033,404 @@ export function CatalogPage({
       <Modal
         open={Boolean(stockTarget)}
         title={stockTarget?.name ?? 'Variant Stock'}
-        subtitle="Adjust physical inventory and variant availability"
+        subtitle="Set exact physical inventory (Available = Physical − Reserved)"
         onClose={() => setStockTarget(null)}
         wide
       >
-        {stockTarget && (
-          <div className="space-y-3">
-            {stockTarget.variants.length === 0 ? (
-              <p className="text-sm text-[#545B53]">No variants configured yet.</p>
-            ) : (
-              stockTarget.variants.map((variant) => (
-                <div
-                  key={variant.id}
-                  className="p-3.5 rounded bg-[#F2EFE9] border border-[#DCE2DD] flex flex-wrap items-center justify-between gap-3"
-                >
-                  <div>
-                    <div className="font-mono-meta text-xs text-[#1C1D1B]">
-                      {variant.sku} • Size {variant.size}
+        {stockTarget && (() => {
+          const duplicateVariant = findDuplicateVariant(
+            stockTarget.variants,
+            variantSize,
+            variantColor,
+          );
+          return (
+            <div className="space-y-3">
+              {stockFeedback && (
+                <div className="p-3 rounded bg-sage-tint border border-sage/60 text-xs text-sage-ink">
+                  {stockFeedback}
+                </div>
+              )}
+              {stockTarget.variants.length === 0 ? (
+                <p className="text-sm text-ink-muted">
+                  No variants configured yet. Use the form below to add your first variant.
+                </p>
+              ) : (
+                stockTarget.variants.map((variant) => {
+                  const draftQty =
+                    stockDrafts[variant.id] ?? variant.inventoryQuantity;
+                  const previewAvail = Math.max(
+                    0,
+                    draftQty - variant.reservedQuantity,
+                  );
+                  const isSaving = stockSavingId === variant.id;
+                  return (
+                    <div
+                      key={variant.id}
+                      className={`p-4 rounded bg-surface border border-hairline flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 ${
+                        variant.isAvailable ? '' : 'opacity-75'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2 font-mono-meta text-xs text-ink">
+                          <span>
+                            {variant.sku} • Size {variant.size}
+                            {variant.color ? ` • ${variant.color}` : ''}
+                          </span>
+                          {!variant.isAvailable && (
+                            <span className="px-1.5 py-0.5 rounded bg-danger-tint border border-danger/35 text-danger text-[9px] uppercase">
+                              Disabled
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-1 text-xs text-ink-muted flex flex-wrap gap-3">
+                          <span>
+                            Physical:{' '}
+                            <strong className="text-ink">
+                              {variant.inventoryQuantity}
+                            </strong>
+                          </span>
+                          <span>
+                            Reserved:{' '}
+                            <strong className="text-ink">
+                              {variant.reservedQuantity}
+                            </strong>
+                          </span>
+                          <span>
+                            Available:{' '}
+                            <strong
+                              className={
+                                previewAvail <= 5
+                                  ? 'text-warning'
+                                  : 'text-sage-ink'
+                              }
+                            >
+                              {previewAvail}
+                            </strong>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() =>
+                            setStockDrafts((prev) => ({
+                              ...prev,
+                              [variant.id]: Math.max(0, draftQty - 1),
+                            }))
+                          }
+                        >
+                          -1
+                        </Button>
+                        <input
+                          type="number"
+                          min={0}
+                          value={draftQty}
+                          onChange={(e) => {
+                            const parsed = Number(e.target.value);
+                            setStockDrafts((prev) => ({
+                              ...prev,
+                              [variant.id]: Number.isFinite(parsed)
+                                ? Math.max(0, Math.floor(parsed))
+                                : 0,
+                            }));
+                          }}
+                          className="w-16 px-2 py-1.5 rounded bg-canvas border border-hairline text-center font-mono-meta text-xs text-ink"
+                        />
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() =>
+                            setStockDrafts((prev) => ({
+                              ...prev,
+                              [variant.id]: draftQty + 1,
+                            }))
+                          }
+                        >
+                          +1
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() =>
+                            setStockDrafts((prev) => ({
+                              ...prev,
+                              [variant.id]: draftQty + 5,
+                            }))
+                          }
+                        >
+                          +5
+                        </Button>
+                        <Button
+                          size="sm"
+                          disabled={isSaving}
+                          onClick={() =>
+                            void handleSaveVariantStock(
+                              stockTarget.id,
+                              variant.id,
+                              draftQty,
+                              variant.isAvailable,
+                            )
+                          }
+                        >
+                          {isSaving ? 'Saving...' : 'Save'}
+                        </Button>
+                        <Button
+                          variant={variant.isAvailable ? 'ghost' : 'secondary'}
+                          size="sm"
+                          disabled={isSaving}
+                          onClick={() =>
+                            void handleSaveVariantStock(
+                              stockTarget.id,
+                              variant.id,
+                              draftQty,
+                              !variant.isAvailable,
+                            )
+                          }
+                        >
+                          {variant.isAvailable ? 'Disable' : 'Enable'}
+                        </Button>
+                        {!variant.isAvailable && (
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            disabled={isSaving}
+                            aria-label={`Delete variant ${variant.sku}`}
+                            onClick={() =>
+                              setDeleteVariantTarget({
+                                productId: stockTarget.id,
+                                variant,
+                              })
+                            }
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            Delete
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                    <div className="text-xs text-[#545B53]">
-                      Reserved: {variant.reservedQuantity} • Available:{' '}
-                      {variant.availableStock}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() =>
-                        void handleAdjustStock(
-                          stockTarget.id,
-                          variant.id,
-                          variant.inventoryQuantity - 1,
-                          variant.isAvailable,
-                        )
-                      }
-                    >
-                      -1
-                    </Button>
-                    <span className="w-10 text-center font-mono-meta text-xs">
-                      {variant.inventoryQuantity}
-                    </span>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() =>
-                        void handleAdjustStock(
-                          stockTarget.id,
-                          variant.id,
-                          variant.inventoryQuantity + 5,
-                          variant.isAvailable,
-                        )
-                      }
-                    >
-                      +5
-                    </Button>
-                    <Button
-                      variant={variant.isAvailable ? 'ghost' : 'danger'}
-                      size="sm"
-                      onClick={() =>
-                        void handleAdjustStock(
-                          stockTarget.id,
-                          variant.id,
-                          variant.inventoryQuantity,
-                          !variant.isAvailable,
-                        )
-                      }
-                    >
-                      {variant.isAvailable ? 'Disable' : 'Enable'}
-                    </Button>
+                  );
+                })
+              )}
+
+              <form
+                onSubmit={handleAddVariant}
+                className="mt-4 pt-4 border-t border-hairline space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-mono-meta text-[10px] uppercase text-ink-muted">
+                    + Add New Variant
+                  </h3>
+                  <div className="flex flex-wrap gap-1">
+                    {PRESET_SIZES.map((sz) => {
+                      const exists = Boolean(
+                        findDuplicateVariant(
+                          stockTarget.variants,
+                          sz,
+                          variantColor,
+                        ),
+                      );
+                      const isSelected =
+                        variantSize.trim().toLowerCase() === sz.toLowerCase();
+                      return (
+                        <button
+                          key={sz}
+                          type="button"
+                          disabled={exists}
+                          title={
+                            exists
+                              ? `Size ${sz} already exists for ${variantColor.trim() || 'this product'}`
+                              : `Use size ${sz}`
+                          }
+                          onClick={() => {
+                            setVariantSize(sz);
+                            setVariantError(null);
+                            setVariantSku(
+                              buildSuggestedSku(stockTarget.name, sz),
+                            );
+                          }}
+                          className={`px-2 py-0.5 rounded border font-mono-meta text-[10px] ${
+                            exists
+                              ? 'bg-canvas text-ink-muted border-hairline opacity-45 line-through cursor-not-allowed'
+                              : isSelected
+                                ? 'bg-cta text-cta-ink border-cta cursor-pointer'
+                                : 'bg-surface text-ink-muted border-hairline hover:border-control-border cursor-pointer'
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
-              ))
-            )}
-          </div>
-        )}
+
+                {variantError && <ErrorBanner message={variantError} />}
+                {!variantError && duplicateVariant && (
+                  <p className="text-xs text-warning">
+                    Size &ldquo;{variantSize.trim()}&rdquo;
+                    {variantColor.trim() ? ` (${variantColor.trim()})` : ''} already exists (
+                    {duplicateVariant.sku}). Disable &amp; delete it first or pick another size.
+                  </p>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                  <div className="lg:col-span-2">
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="font-mono-meta text-[9.5px] uppercase text-ink-muted">
+                        SKU
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setVariantSku(
+                            buildSuggestedSku(stockTarget.name, variantSize),
+                          )
+                        }
+                        className="font-mono-meta text-[9px] uppercase text-sage-ink underline cursor-pointer"
+                      >
+                        Auto
+                      </button>
+                    </div>
+                    <input
+                      required
+                      value={variantSku}
+                      onChange={(e) => setVariantSku(e.target.value)}
+                      placeholder="WS-ITEM-M"
+                      className="w-full px-2.5 py-2 rounded bg-surface border border-hairline text-xs font-mono-meta"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono-meta text-[9.5px] uppercase text-ink-muted mb-1">
+                      Size
+                    </label>
+                    <input
+                      required
+                      value={variantSize}
+                      onChange={(e) => {
+                        setVariantSize(e.target.value);
+                        setVariantError(null);
+                      }}
+                      placeholder="M / 42"
+                      className="w-full px-2.5 py-2 rounded bg-surface border border-hairline text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono-meta text-[9.5px] uppercase text-ink-muted mb-1">
+                      Color
+                    </label>
+                    <input
+                      value={variantColor}
+                      onChange={(e) => {
+                        setVariantColor(e.target.value);
+                        setVariantError(null);
+                      }}
+                      placeholder={stockTarget.primaryColor}
+                      className="w-full px-2.5 py-2 rounded bg-surface border border-hairline text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono-meta text-[9.5px] uppercase text-ink-muted mb-1">
+                      Initial Stock
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      required
+                      value={variantStock}
+                      onChange={(e) => setVariantStock(e.target.value)}
+                      className="w-full px-2.5 py-2 rounded bg-surface border border-hairline text-xs font-mono-meta"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div className="w-full sm:w-52">
+                    <label className="block font-mono-meta text-[9.5px] uppercase text-ink-muted mb-1">
+                      Price Override (optional)
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={variantPriceOverride}
+                      onChange={(e) =>
+                        setVariantPriceOverride(
+                          formatPriceInput(e.target.value),
+                        )
+                      }
+                      placeholder={`Default ${formatPriceInput(stockTarget.price)}`}
+                      className="w-full px-2.5 py-2 rounded bg-surface border border-hairline text-xs font-mono-meta"
+                    />
+                  </div>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={addingVariant || Boolean(duplicateVariant)}
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    {addingVariant ? 'Adding...' : 'Add Variant'}
+                  </Button>
+                </div>
+              </form>
+            </div>
+          );
+        })()}
       </Modal>
 
       <ConfirmDialog
-        open={Boolean(archiveTarget)}
+        open={Boolean(statusActionTarget)}
         title={
-          archiveTarget?.status === 'ARCHIVED'
+          statusActionTarget?.nextStatus === 'PUBLISHED'
             ? 'Publish Product?'
             : 'Archive Product?'
         }
         description={
-          archiveTarget?.status === 'ARCHIVED'
-            ? `Make "${archiveTarget.name}" visible in the storefront catalog again?`
-            : `Archive "${archiveTarget?.name}"? It will be hidden from the customer storefront and blocked from new checkouts.`
+          statusActionTarget?.nextStatus === 'PUBLISHED'
+            ? `Make "${statusActionTarget.product.name}" visible in the storefront catalog?`
+            : `Archive "${statusActionTarget?.product.name}"? It will be hidden from the customer storefront and blocked from new checkouts.`
         }
         confirmLabel={
-          archiveTarget?.status === 'ARCHIVED' ? 'Publish' : 'Archive'
+          statusActionTarget?.nextStatus === 'PUBLISHED' ? 'Publish' : 'Archive'
         }
-        onCancel={() => setArchiveTarget(null)}
+        confirmVariant={
+          statusActionTarget?.nextStatus === 'PUBLISHED' ? 'primary' : 'danger'
+        }
+        onCancel={() => setStatusActionTarget(null)}
         onConfirm={() => {
-          if (archiveTarget) {
-            void handleToggleArchive(archiveTarget);
+          if (statusActionTarget) {
+            void handleChangeProductStatus(
+              statusActionTarget.product,
+              statusActionTarget.nextStatus,
+            );
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteProductTarget)}
+        title="Delete Archived Product?"
+        description={`Permanently delete "${deleteProductTarget?.name}" and its unused variants? Products referenced by existing orders cannot be deleted.`}
+        confirmLabel="Delete Product"
+        onCancel={() => setDeleteProductTarget(null)}
+        onConfirm={() => {
+          if (deleteProductTarget) {
+            void handleDeleteProduct(deleteProductTarget);
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteVariantTarget)}
+        title="Delete Disabled Variant?"
+        description={`Permanently delete variant "${deleteVariantTarget?.variant.sku}" (Size ${deleteVariantTarget?.variant.size})? Variants referenced by existing orders cannot be deleted.`}
+        confirmLabel="Delete Variant"
+        onCancel={() => setDeleteVariantTarget(null)}
+        onConfirm={() => {
+          if (deleteVariantTarget) {
+            void handleDeleteVariant(
+              deleteVariantTarget.productId,
+              deleteVariantTarget.variant,
+            );
           }
         }}
       />

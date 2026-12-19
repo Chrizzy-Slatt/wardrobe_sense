@@ -1,5 +1,7 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsEnum,
   IsInt,
@@ -93,6 +95,13 @@ export class AdminCreateProductDto {
   imageUrl?: string;
 
   @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  @MaxLength(512, { each: true })
+  imageUrls?: string[];
+
+  @IsOptional()
   @IsString()
   @MaxLength(100)
   initialSku?: string;
@@ -151,6 +160,13 @@ export class AdminUpdateProductDto {
   @IsOptional()
   @IsEnum(ProductStatus)
   status?: ProductStatus;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  @MaxLength(512, { each: true })
+  imageUrls?: string[];
 }
 
 export class AdminCreateVariantDto {

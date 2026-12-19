@@ -10,16 +10,21 @@ export function Button({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
-  size?: 'sm' | 'md';
+  size?: 'xs' | 'sm' | 'md';
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded font-medium transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer';
-  const sizing = size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2.5 text-xs font-mono-meta uppercase';
+    'inline-flex items-center justify-center gap-1.5 rounded font-medium transition-colors disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer';
+  const sizing =
+    size === 'xs'
+      ? 'px-2 py-1.5 text-xs'
+      : size === 'sm'
+        ? 'px-3 py-1.5 text-xs'
+        : 'px-4 py-2.5 text-xs font-mono-meta uppercase';
   const styles = {
-    primary: 'bg-[#233329] text-[#FBF9F5] hover:bg-[#3B5546] border border-[#233329]',
-    secondary: 'bg-transparent text-[#233329] border border-[#838B81] hover:bg-[#E6ECE8]',
-    danger: 'bg-[#FBF0EE] text-[#B84234] border border-[#B84234]/40 hover:bg-[#B84234] hover:text-[#FBF9F5]',
-    ghost: 'bg-transparent text-[#545B53] hover:text-[#1C1D1B] hover:bg-[#F2EFE9]',
+    primary: 'bg-cta text-cta-ink hover:bg-cta-hover border border-cta',
+    secondary: 'bg-transparent text-sage-ink border border-control-border hover:bg-sage-tint',
+    danger: 'bg-danger-tint text-danger border border-danger/40 hover:bg-danger hover:text-cta-ink',
+    ghost: 'bg-transparent text-ink-muted hover:text-ink hover:bg-surface',
   }[variant];
 
   return (
@@ -37,21 +42,21 @@ export function StatusBadge({ status }: { status: string }) {
     normalized === 'PUBLISHED' ||
     normalized === 'ACTIVE' ||
     normalized === 'VERIFIED'
-      ? 'bg-[#E6ECE8] text-[#233329] border-[#8FA395]/60'
+      ? 'bg-sage-tint text-sage-ink border-sage/60'
       : normalized === 'PENDING_PAYMENT' ||
           normalized === 'PENDING' ||
           normalized === 'PROCESSING' ||
           normalized === 'PACKED' ||
           normalized === 'SHIPPED' ||
           normalized === 'DRAFT'
-        ? 'bg-[#F7EFE2] text-[#7A4B0E] border-[#B57C33]/50'
+        ? 'bg-warning-tint text-warning border-warning-border/50'
         : normalized === 'CANCELLED' ||
             normalized === 'FAILED' ||
             normalized === 'REFUNDED' ||
             normalized === 'SUSPENDED' ||
             normalized === 'ARCHIVED'
-          ? 'bg-[#FBF0EE] text-[#B84234] border-[#B84234]/40'
-          : 'bg-[#F2EFE9] text-[#545B53] border-[#DCE2DD]';
+          ? 'bg-danger-tint text-danger border-danger/40'
+          : 'bg-surface text-ink-muted border-hairline';
 
   return (
     <span
@@ -70,7 +75,7 @@ export function ErrorBanner({
   onRetry?: () => void;
 }) {
   return (
-    <div className="flex items-start gap-3 p-4 rounded bg-[#FBF0EE] border border-[#B84234]/35 text-[#B84234]">
+    <div className="flex items-start gap-3 p-4 rounded bg-danger-tint border border-danger/35 text-danger">
       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
       <div className="flex-1 text-sm leading-relaxed">{message}</div>
       {onRetry && (
@@ -92,9 +97,9 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-6 text-center rounded bg-[#F2EFE9] border border-[#DCE2DD]">
-      <h3 className="text-2xl font-semibold text-[#1C1D1B]">{title}</h3>
-      <p className="mt-2 max-w-md text-sm text-[#545B53] leading-relaxed">{description}</p>
+    <div className="flex flex-col items-center justify-center py-16 px-6 text-center rounded bg-surface border border-hairline">
+      <h3 className="text-2xl font-semibold text-ink">{title}</h3>
+      <p className="mt-2 max-w-md text-sm text-ink-muted leading-relaxed">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -106,7 +111,7 @@ export function SkeletonRows({ rows = 5 }: { rows?: number }) {
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-14 rounded bg-[#F2EFE9] border border-[#DCE2DD]"
+          className="h-14 rounded bg-surface border border-hairline"
         />
       ))}
     </div>
@@ -130,22 +135,22 @@ export function Modal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1D1B]/35">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-backdrop">
       <div
-        className={`w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[90vh] flex flex-col rounded bg-[#FBF9F5] border border-[#DCE2DD]`}
+        className={`w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[90vh] flex flex-col rounded bg-canvas border border-hairline`}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-[#DCE2DD]">
+        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-hairline">
           <div>
-            <h2 className="text-2xl font-semibold text-[#1C1D1B]">{title}</h2>
+            <h2 className="text-2xl font-semibold text-ink">{title}</h2>
             {subtitle && (
-              <p className="mt-1 text-xs text-[#545B53]">{subtitle}</p>
+              <p className="mt-1 text-xs text-ink-muted">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             aria-label="Close modal"
             onClick={onClose}
-            className="p-1.5 rounded text-[#545B53] hover:bg-[#F2EFE9] hover:text-[#1C1D1B] cursor-pointer"
+            className="p-1.5 rounded text-ink-muted hover:bg-surface hover:text-ink cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -171,20 +176,20 @@ export function Drawer({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[#1C1D1B]/35">
-      <div className="w-full max-w-xl h-full flex flex-col bg-[#FBF9F5] border-l border-[#DCE2DD]">
-        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-[#DCE2DD]">
+    <div className="fixed inset-0 z-50 flex justify-end bg-backdrop">
+      <div className="w-full max-w-xl h-full flex flex-col bg-canvas border-l border-hairline">
+        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-hairline">
           <div>
-            <h2 className="text-2xl font-semibold text-[#1C1D1B]">{title}</h2>
+            <h2 className="text-2xl font-semibold text-ink">{title}</h2>
             {subtitle && (
-              <p className="mt-1 text-xs font-mono-meta text-[#545B53] uppercase">{subtitle}</p>
+              <p className="mt-1 text-xs font-mono-meta text-ink-muted uppercase">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             aria-label="Close drawer"
             onClick={onClose}
-            className="p-1.5 rounded text-[#545B53] hover:bg-[#F2EFE9] hover:text-[#1C1D1B] cursor-pointer"
+            className="p-1.5 rounded text-ink-muted hover:bg-surface hover:text-ink cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -200,6 +205,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = 'Confirm',
+  confirmVariant = 'danger',
   onConfirm,
   onCancel,
 }: {
@@ -207,17 +213,18 @@ export function ConfirmDialog({
   title: string;
   description: string;
   confirmLabel?: string;
+  confirmVariant?: 'danger' | 'primary';
   onConfirm: () => void;
   onCancel: () => void;
 }) {
   return (
     <Modal open={open} title={title} onClose={onCancel}>
-      <p className="text-sm text-[#545B53] leading-relaxed">{description}</p>
+      <p className="text-sm text-ink-muted leading-relaxed">{description}</p>
       <div className="mt-6 flex items-center justify-end gap-3">
         <Button variant="secondary" onClick={onCancel}>
           Cancel
         </Button>
-        <Button variant="danger" onClick={onConfirm}>
+        <Button variant={confirmVariant} onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </div>

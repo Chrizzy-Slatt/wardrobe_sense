@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { adminApi } from '../lib/api';
 import { ALLOWED_ADMIN_ROLES, type AuthSession } from '../lib/types';
 import { Button, ErrorBanner } from '../components/ui';
+import { ThemeToggleButton } from '../lib/theme';
 
 export function LoginPage({
   onAuthenticated,
@@ -35,8 +36,8 @@ export function LoginPage({
   }
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] flex flex-col md:flex-row">
-      <div className="hidden md:flex md:w-[44%] bg-[#233329] text-[#FBF9F5] p-12 flex-col justify-between border-r border-[#DCE2DD]">
+    <div className="min-h-screen bg-canvas flex flex-col md:flex-row">
+      <div className="hidden md:flex md:w-[44%] bg-olive text-[#F5F7F5] p-12 flex-col justify-between border-r border-hairline">
         <div>
           <p className="font-mono-meta text-[11px] uppercase text-[#8FA395]">
             Wardrobe Sense • Atelier Console
@@ -58,13 +59,16 @@ export function LoginPage({
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-6 md:p-12">
+      <div className="relative flex-1 flex items-center justify-center p-6 md:p-12">
+        <div className="absolute top-5 right-5">
+          <ThemeToggleButton compact />
+        </div>
         <div className="w-full max-w-md">
-          <p className="font-mono-meta text-[10px] uppercase text-[#3B5546] md:hidden mb-2">
+          <p className="font-mono-meta text-[10px] uppercase text-sage-ink md:hidden mb-2">
             Wardrobe Sense • Admin CMS
           </p>
-          <h2 className="text-4xl font-semibold text-[#1C1D1B]">Sign In</h2>
-          <p className="mt-2 text-sm text-[#545B53]">
+          <h2 className="text-4xl font-semibold text-ink">Sign In</h2>
+          <p className="mt-2 text-sm text-ink-muted">
             Use your operator credentials to access the dashboard.
           </p>
 
@@ -78,7 +82,7 @@ export function LoginPage({
             <div>
               <label
                 htmlFor="admin-email"
-                className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-2"
+                className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-2"
               >
                 Email Address
               </label>
@@ -90,14 +94,14 @@ export function LoginPage({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@wardrobesense.com"
-                className="w-full px-3.5 py-2.5 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm text-[#1C1D1B] focus:outline-none focus:border-[#233329]"
+                className="w-full px-3.5 py-2.5 rounded bg-surface border border-hairline text-sm text-ink focus:outline-none focus:border-cta"
               />
             </div>
 
             <div>
               <label
                 htmlFor="admin-password"
-                className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-2"
+                className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-2"
               >
                 Password
               </label>
@@ -109,7 +113,7 @@ export function LoginPage({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="w-full px-3.5 py-2.5 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm text-[#1C1D1B] focus:outline-none focus:border-[#233329]"
+                className="w-full px-3.5 py-2.5 rounded bg-surface border border-hairline text-sm text-ink focus:outline-none focus:border-cta"
               />
             </div>
 
@@ -118,7 +122,7 @@ export function LoginPage({
             </Button>
           </form>
 
-          <p className="mt-6 text-xs text-[#545B53]">
+          <p className="mt-6 text-xs text-ink-muted">
             Sessions are stored in browser tab storage (<span className="font-mono-meta">sessionStorage</span>) and cleared on sign out or tab close.
           </p>
         </div>

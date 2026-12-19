@@ -47,12 +47,12 @@ export function OverviewPage({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE2DD] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
         <div>
-          <p className="font-mono-meta text-[10px] uppercase text-[#545B53]">
+          <p className="font-mono-meta text-[10px] uppercase text-ink-muted">
             Overview
           </p>
-          <h1 className="mt-1 text-4xl font-semibold text-[#1C1D1B]">
+          <h1 className="mt-1 text-4xl font-semibold text-ink">
             Atelier Summary
           </h1>
         </div>
@@ -92,12 +92,12 @@ export function OverviewPage({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <section className="lg:col-span-2 bg-[#F2EFE9] border border-[#DCE2DD] rounded p-6">
+            <section className="lg:col-span-2 bg-surface border border-hairline rounded p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-semibold text-[#1C1D1B]">
+                <h2 className="text-2xl font-semibold text-ink">
                   Recent Orders
                 </h2>
-                <span className="font-mono-meta text-[10px] uppercase text-[#545B53]">
+                <span className="font-mono-meta text-[10px] uppercase text-ink-muted">
                   Latest {summary.recentOrders.length}
                 </span>
               </div>
@@ -110,7 +110,7 @@ export function OverviewPage({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-[#DCE2DD] font-mono-meta text-[10px] uppercase text-[#545B53]">
+                      <tr className="border-b border-hairline font-mono-meta text-[10px] uppercase text-ink-muted">
                         <th className="py-2.5 pr-4 font-medium">Order</th>
                         <th className="py-2.5 pr-4 font-medium">Customer</th>
                         <th className="py-2.5 pr-4 font-medium">Status</th>
@@ -118,31 +118,31 @@ export function OverviewPage({
                         <th className="py-2.5 font-medium text-right">Created</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#DCE2DD] text-sm">
+                    <tbody className="divide-y divide-hairline text-sm">
                       {summary.recentOrders.map((order) => (
                         <tr
                           key={order.id}
                           onClick={() => onOpenOrder(order.id)}
-                          className="hover:bg-[#E6ECE8]/55 cursor-pointer transition-colors"
+                          className="hover:bg-sage-tint/55 cursor-pointer transition-colors"
                         >
-                          <td className="py-3 pr-4 font-mono-meta text-xs text-[#1C1D1B]">
+                          <td className="py-3 pr-4 font-mono-meta text-xs text-ink">
                             {order.orderNumber}
                           </td>
                           <td className="py-3 pr-4">
-                            <div className="font-medium text-[#1C1D1B]">
+                            <div className="font-medium text-ink">
                               {order.customerName}
                             </div>
-                            <div className="text-xs text-[#545B53]">
+                            <div className="text-xs text-ink-muted">
                               {order.customerEmail}
                             </div>
                           </td>
                           <td className="py-3 pr-4">
                             <StatusBadge status={order.status} />
                           </td>
-                          <td className="py-3 pr-4 text-right font-mono-meta text-xs text-[#1C1D1B] whitespace-nowrap">
+                          <td className="py-3 pr-4 text-right font-mono-meta text-xs text-ink whitespace-nowrap">
                             {formatCurrency(order.totalAmount, order.currency)}
                           </td>
-                          <td className="py-3 text-right text-xs text-[#545B53] whitespace-nowrap">
+                          <td className="py-3 text-right text-xs text-ink-muted whitespace-nowrap">
                             {formatDateTime(order.createdAt)}
                           </td>
                         </tr>
@@ -154,12 +154,12 @@ export function OverviewPage({
             </section>
 
             <section className="space-y-6">
-              <div className="bg-[#F2EFE9] border border-[#DCE2DD] rounded p-6">
-                <h2 className="text-2xl font-semibold text-[#1C1D1B] mb-4">
+              <div className="bg-surface border border-hairline rounded p-6">
+                <h2 className="text-2xl font-semibold text-ink mb-4">
                   Orders by Status
                 </h2>
                 {Object.keys(summary.ordersByStatus).length === 0 ? (
-                  <p className="text-xs text-[#545B53]">No status data yet.</p>
+                  <p className="text-xs text-ink-muted">No status data yet.</p>
                 ) : (
                   <div className="space-y-3">
                     {Object.entries(summary.ordersByStatus)
@@ -172,16 +172,16 @@ export function OverviewPage({
                         return (
                           <div key={status}>
                             <div className="flex items-center justify-between text-xs mb-1">
-                              <span className="text-[#1C1D1B] font-medium">
+                              <span className="text-ink font-medium">
                                 {formatLabel(status)}
                               </span>
-                              <span className="font-mono-meta text-[#545B53]">
+                              <span className="font-mono-meta text-ink-muted">
                                 {count} ({pct}%)
                               </span>
                             </div>
-                            <div className="h-1.5 rounded bg-[#FBF9F5] overflow-hidden">
+                            <div className="h-1.5 rounded bg-canvas overflow-hidden">
                               <div
-                                className="h-full bg-[#233329]"
+                                className="h-full bg-cta"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -192,30 +192,30 @@ export function OverviewPage({
                 )}
               </div>
 
-              <div className="bg-[#F2EFE9] border border-[#DCE2DD] rounded p-6">
-                <h2 className="text-2xl font-semibold text-[#1C1D1B] mb-4">
+              <div className="bg-surface border border-hairline rounded p-6">
+                <h2 className="text-2xl font-semibold text-ink mb-4">
                   Low Stock Watchlist
                 </h2>
                 {summary.lowStockVariants.length === 0 ? (
-                  <p className="text-xs text-[#545B53]">
+                  <p className="text-xs text-ink-muted">
                     All published variants have healthy inventory.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-[#DCE2DD] text-xs">
+                  <ul className="divide-y divide-hairline text-xs">
                     {summary.lowStockVariants.map((variant) => (
                       <li
                         key={variant.id}
                         className="py-2.5 flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <div className="font-medium text-[#1C1D1B] truncate">
+                          <div className="font-medium text-ink truncate">
                             {variant.productName}
                           </div>
-                          <div className="font-mono-meta text-[10px] text-[#545B53]">
+                          <div className="font-mono-meta text-[10px] text-ink-muted">
                             {variant.sku} • Size {variant.size}
                           </div>
                         </div>
-                        <span className="px-2 py-0.5 rounded bg-[#F7EFE2] border border-[#B57C33]/40 font-mono-meta text-[10px] text-[#7A4B0E] whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded bg-warning-tint border border-warning-border/40 font-mono-meta text-[10px] text-warning whitespace-nowrap">
                           {variant.availableStock} left
                         </span>
                       </li>
@@ -241,14 +241,14 @@ function KpiCard({
   hint: string;
 }) {
   return (
-    <div className="bg-[#F2EFE9] border border-[#DCE2DD] rounded p-5">
-      <p className="font-mono-meta text-[10px] uppercase text-[#545B53]">
+    <div className="bg-surface border border-hairline rounded p-5">
+      <p className="font-mono-meta text-[10px] uppercase text-ink-muted">
         {label}
       </p>
-      <p className="mt-2 font-display text-3xl font-semibold text-[#1C1D1B]">
+      <p className="mt-2 font-display text-3xl font-semibold text-ink">
         {value}
       </p>
-      <p className="mt-1 text-xs text-[#545B53]">{hint}</p>
+      <p className="mt-1 text-xs text-ink-muted">{hint}</p>
     </div>
   );
 }

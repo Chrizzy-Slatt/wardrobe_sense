@@ -38,6 +38,18 @@ const NEXT_SHIPMENT_STATUS: Record<ShipmentStatus, ShipmentStatus[]> = {
   CANCELLED: [],
 };
 
+function generateSimulatedResi(order: AdminOrderDetail): string {
+  const paidRef =
+    order.payments.find((p) => p.status === 'PAID')?.referenceId ??
+    order.payments[0]?.referenceId;
+  if (paidRef && /^WS-PAY-/i.test(paidRef)) {
+    return paidRef.replace(/^WS-PAY-/i, 'WS-SIM-').toUpperCase();
+  }
+  const cleanOrder = order.orderNumber.replace(/[^A-Z0-9]/gi, '').slice(-8);
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `WS-SIM-${cleanOrder}-${rand}`;
+}
+
 export function OrdersPage({
   token,
   userRole,
@@ -100,7 +112,9 @@ export function OrdersPage({
       try {
         const data = await adminApi.getOrderDetail(token, orderId);
         setDetail(data);
-        setTrackingNumber(data.shipment?.trackingNumber ?? '');
+        setTrackingNumber(
+          data.shipment?.trackingNumber?.trim() || generateSimulatedResi(data),
+        );
         const options = data.shipment
           ? NEXT_SHIPMENT_STATUS[data.shipment.status]
           : [];
@@ -187,12 +201,12 @@ export function OrdersPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DCE2DD] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
         <div>
-          <p className="font-mono-meta text-[10px] uppercase text-[#545B53]">
+          <p className="font-mono-meta text-[10px] uppercase text-ink-muted">
             Orders & Fulfillment
           </p>
-          <h1 className="mt-1 text-4xl font-semibold text-[#1C1D1B]">
+          <h1 className="mt-1 text-4xl font-semibold text-ink">
             Customer Orders
           </h1>
         </div>
@@ -213,8 +227,8 @@ export function OrdersPage({
                 onClick={() => setStatusFilter(f.value)}
                 className={`px-3 py-1.5 rounded border text-[11px] font-mono-meta uppercase cursor-pointer transition-colors ${
                   active
-                    ? 'bg-[#233329] text-[#FBF9F5] border-[#233329]'
-                    : 'bg-[#F2EFE9] text-[#545B53] border-[#DCE2DD] hover:border-[#838B81]'
+                    ? 'bg-cta text-cta-ink border-cta'
+                    : 'bg-surface text-ink-muted border-hairline hover:border-control-border'
                 }`}
               >
                 {f.label}
@@ -224,13 +238,13 @@ export function OrdersPage({
         </div>
 
         <div className="relative w-full md:w-72">
-          <Search className="w-4 h-4 text-[#545B53] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search order #, name, email"
-            className="w-full pl-9 pr-3 py-2 rounded bg-[#F2EFE9] border border-[#DCE2DD] text-sm focus:outline-none focus:border-[#233329]"
+            className="w-full pl-9 pr-3 py-2 rounded bg-surface border border-hairline text-sm focus:outline-none focus:border-cta"
           />
         </div>
       </div>
@@ -245,10 +259,10 @@ export function OrdersPage({
           description="Try clearing the search query or selecting a different order status filter."
         />
       ) : (
-        <div className="bg-[#F2EFE9] border border-[#DCE2DD] rounded overflow-x-auto">
+        <div className="bg-surface border border-hairline rounded overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#DCE2DD] font-mono-meta text-[10px] uppercase text-[#545B53]">
+              <tr className="border-b border-hairline font-mono-meta text-[10px] uppercase text-ink-muted">
                 <th className="py-3 px-4 font-medium">Order</th>
                 <th className="py-3 px-4 font-medium">Customer</th>
                 <th className="py-3 px-4 font-medium">Status</th>
@@ -257,46 +271,46 @@ export function OrdersPage({
                 <th className="py-3 px-4 font-medium text-right">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DCE2DD] text-sm">
+            <tbody className="divide-y divide-hairline text-sm">
               {orders.map((order) => (
                 <tr
                   key={order.id}
                   onClick={() => setSelectedOrderId(order.id)}
-                  className="hover:bg-[#E6ECE8]/55 cursor-pointer transition-colors"
+                  className="hover:bg-sage-tint/55 cursor-pointer transition-colors"
                 >
                   <td className="py-3.5 px-4">
-                    <div className="font-mono-meta text-xs text-[#1C1D1B]">
+                    <div className="font-mono-meta text-xs text-ink">
                       {order.orderNumber}
                     </div>
-                    <div className="text-xs text-[#545B53]">
+                    <div className="text-xs text-ink-muted">
                       {order.itemsCount} item{order.itemsCount === 1 ? '' : 's'}
                     </div>
                   </td>
                   <td className="py-3.5 px-4">
-                    <div className="font-medium text-[#1C1D1B]">
+                    <div className="font-medium text-ink">
                       {order.customerName}
                     </div>
-                    <div className="text-xs text-[#545B53]">
+                    <div className="text-xs text-ink-muted">
                       {order.customerEmail}
                     </div>
                   </td>
                   <td className="py-3.5 px-4">
                     <StatusBadge status={order.status} />
                   </td>
-                  <td className="py-3.5 px-4 text-xs text-[#545B53]">
+                  <td className="py-3.5 px-4 text-xs text-ink-muted">
                     <div>
                       {order.shippingProvider} {order.shippingService}
                     </div>
                     {order.shipment?.trackingNumber && (
-                      <div className="font-mono-meta text-[10px] text-[#3B5546] mt-0.5">
+                      <div className="font-mono-meta text-[10px] text-sage-ink mt-0.5">
                         {order.shipment.trackingNumber}
                       </div>
                     )}
                   </td>
-                  <td className="py-3.5 px-4 text-right font-mono-meta text-xs text-[#1C1D1B] whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-right font-mono-meta text-xs text-ink whitespace-nowrap">
                     {formatCurrency(order.totalAmount, order.currency)}
                   </td>
-                  <td className="py-3.5 px-4 text-right text-xs text-[#545B53] whitespace-nowrap">
+                  <td className="py-3.5 px-4 text-right text-xs text-ink-muted whitespace-nowrap">
                     {formatDateTime(order.createdAt)}
                   </td>
                 </tr>
@@ -318,19 +332,19 @@ export function OrdersPage({
           <div className="space-y-6">
             {detailError && <ErrorBanner message={detailError} />}
             {actionFeedback && (
-              <div className="p-3 rounded bg-[#E6ECE8] border border-[#8FA395]/60 text-xs text-[#233329]">
+              <div className="p-3 rounded bg-sage-tint border border-sage/60 text-xs text-sage-ink">
                 {actionFeedback}
               </div>
             )}
 
             {detail && (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#DCE2DD]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-hairline">
                   <div>
-                    <div className="font-medium text-[#1C1D1B]">
+                    <div className="font-medium text-ink">
                       {detail.user.profile?.displayName ?? detail.user.email}
                     </div>
-                    <div className="text-xs text-[#545B53]">
+                    <div className="text-xs text-ink-muted">
                       {detail.user.email}
                     </div>
                   </div>
@@ -338,31 +352,31 @@ export function OrdersPage({
                 </div>
 
                 <div>
-                  <h3 className="font-mono-meta text-[10px] uppercase text-[#545B53] mb-3">
+                  <h3 className="font-mono-meta text-[10px] uppercase text-ink-muted mb-3">
                     Line Items
                   </h3>
-                  <ul className="divide-y divide-[#DCE2DD] border border-[#DCE2DD] rounded bg-[#F2EFE9]">
+                  <ul className="divide-y divide-hairline border border-hairline rounded bg-surface">
                     {detail.items.map((item) => (
                       <li
                         key={item.id}
                         className="p-3 flex items-center justify-between gap-3 text-sm"
                       >
                         <div className="min-w-0">
-                          <div className="font-medium text-[#1C1D1B] truncate">
+                          <div className="font-medium text-ink truncate">
                             {item.productNameSnapshot}
                           </div>
-                          <div className="text-xs text-[#545B53]">
+                          <div className="text-xs text-ink-muted">
                             {item.skuSnapshot} • Size {item.sizeSnapshot} • Qty{' '}
                             {item.quantity}
                           </div>
                         </div>
-                        <div className="font-mono-meta text-xs text-[#1C1D1B] whitespace-nowrap">
+                        <div className="font-mono-meta text-xs text-ink whitespace-nowrap">
                           {formatCurrency(item.subtotal, detail.currency)}
                         </div>
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-3 flex justify-between text-sm font-medium text-[#1C1D1B]">
+                  <div className="mt-3 flex justify-between text-sm font-medium text-ink">
                     <span>Total Amount</span>
                     <span className="font-mono-meta">
                       {formatCurrency(detail.totalAmount, detail.currency)}
@@ -370,11 +384,11 @@ export function OrdersPage({
                   </div>
                 </div>
 
-                <div className="p-4 rounded bg-[#F2EFE9] border border-[#DCE2DD] space-y-4">
+                <div className="p-4 rounded bg-surface border border-hairline space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Truck className="w-4 h-4 text-[#3B5546]" />
-                      <h3 className="font-mono-meta text-[10px] uppercase text-[#1C1D1B]">
+                      <Truck className="w-4 h-4 text-sage-ink" />
+                      <h3 className="font-mono-meta text-[10px] uppercase text-ink">
                         Fulfillment & Simulated Tracking
                       </h3>
                     </div>
@@ -384,10 +398,10 @@ export function OrdersPage({
                   </div>
 
                   {detail.shipment ? (
-                    <div className="text-xs text-[#545B53] space-y-1">
+                    <div className="text-xs text-ink-muted space-y-1">
                       <div>
                         Tracking Number:{' '}
-                        <span className="font-mono-meta text-[#1C1D1B]">
+                        <span className="font-mono-meta text-ink">
                           {detail.shipment.trackingNumber ?? 'Not assigned'}
                         </span>
                       </div>
@@ -397,7 +411,7 @@ export function OrdersPage({
                       </div>
                     </div>
                   ) : (
-                    <p className="text-xs text-[#545B53]">
+                    <p className="text-xs text-ink-muted">
                       No shipment record yet for this order.
                     </p>
                   )}
@@ -415,10 +429,10 @@ export function OrdersPage({
                     )}
 
                   {canFulfill && detail.shipment && allowedNext.length > 0 && (
-                    <div className="pt-3 border-t border-[#DCE2DD] space-y-3">
+                    <div className="pt-3 border-t border-hairline space-y-3">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
+                          <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
                             Next Status
                           </label>
                           <select
@@ -426,7 +440,7 @@ export function OrdersPage({
                             onChange={(e) =>
                               setNextStatus(e.target.value as ShipmentStatus)
                             }
-                            className="w-full px-3 py-2 rounded bg-[#FBF9F5] border border-[#DCE2DD] text-xs"
+                            className="w-full px-3 py-2 rounded bg-canvas border border-hairline text-xs"
                           >
                             {allowedNext.map((s) => (
                               <option key={s} value={s}>
@@ -436,15 +450,28 @@ export function OrdersPage({
                           </select>
                         </div>
                         <div>
-                          <label className="block font-mono-meta text-[10px] uppercase text-[#545B53] mb-1">
-                            Simulated Resi
-                          </label>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="font-mono-meta text-[10px] uppercase text-ink-muted">
+                              Simulated Resi
+                            </label>
+                            {detail && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setTrackingNumber(generateSimulatedResi(detail))
+                                }
+                                className="font-mono-meta text-[9.5px] uppercase text-sage-ink hover:text-sage-ink underline cursor-pointer"
+                              >
+                                Auto-Generate
+                              </button>
+                            )}
+                          </div>
                           <input
                             type="text"
                             value={trackingNumber}
                             onChange={(e) => setTrackingNumber(e.target.value)}
                             placeholder="WS-SIM-..."
-                            className="w-full px-3 py-2 rounded bg-[#FBF9F5] border border-[#DCE2DD] text-xs font-mono-meta"
+                            className="w-full px-3 py-2 rounded bg-canvas border border-hairline text-xs font-mono-meta"
                           />
                         </div>
                       </div>
@@ -453,14 +480,14 @@ export function OrdersPage({
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
                         placeholder="Checkpoint location"
-                        className="w-full px-3 py-2 rounded bg-[#FBF9F5] border border-[#DCE2DD] text-xs"
+                        className="w-full px-3 py-2 rounded bg-canvas border border-hairline text-xs"
                       />
                       <input
                         type="text"
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         placeholder="Optional operator note"
-                        className="w-full px-3 py-2 rounded bg-[#FBF9F5] border border-[#DCE2DD] text-xs"
+                        className="w-full px-3 py-2 rounded bg-canvas border border-hairline text-xs"
                       />
                       <Button
                         size="sm"
@@ -474,8 +501,8 @@ export function OrdersPage({
 
                   {detail.shipment?.trackingEvents &&
                     detail.shipment.trackingEvents.length > 0 && (
-                      <div className="pt-3 border-t border-[#DCE2DD] space-y-2">
-                        <p className="font-mono-meta text-[10px] uppercase text-[#545B53]">
+                      <div className="pt-3 border-t border-hairline space-y-2">
+                        <p className="font-mono-meta text-[10px] uppercase text-ink-muted">
                           Tracking Log
                         </p>
                         {[...detail.shipment.trackingEvents]
@@ -483,12 +510,12 @@ export function OrdersPage({
                           .map((evt, idx) => (
                             <div
                               key={`${evt.timestamp}-${idx}`}
-                              className="text-xs border-l-2 border-[#8FA395] pl-3 py-0.5"
+                              className="text-xs border-l-2 border-sage pl-3 py-0.5"
                             >
-                              <div className="font-medium text-[#1C1D1B]">
+                              <div className="font-medium text-ink">
                                 {evt.title}
                               </div>
-                              <div className="text-[#545B53]">
+                              <div className="text-ink-muted">
                                 {evt.location} • {formatDateTime(evt.timestamp)}
                               </div>
                             </div>
@@ -499,20 +526,20 @@ export function OrdersPage({
 
                 {detail.payments.length > 0 && (
                   <div>
-                    <h3 className="font-mono-meta text-[10px] uppercase text-[#545B53] mb-2">
+                    <h3 className="font-mono-meta text-[10px] uppercase text-ink-muted mb-2">
                       Payment Attempts
                     </h3>
                     <div className="space-y-2">
                       {detail.payments.map((p) => (
                         <div
                           key={p.id}
-                          className="p-3 rounded bg-[#F2EFE9] border border-[#DCE2DD] flex items-center justify-between gap-2 text-xs"
+                          className="p-3 rounded bg-surface border border-hairline flex items-center justify-between gap-2 text-xs"
                         >
                           <div>
-                            <div className="font-mono-meta text-[#1C1D1B]">
+                            <div className="font-mono-meta text-ink">
                               #{p.attemptNumber} • {p.referenceId}
                             </div>
-                            <div className="text-[#545B53]">
+                            <div className="text-ink-muted">
                               {p.provider}
                               {p.paymentMethod ? ` • ${p.paymentMethod}` : ''}
                             </div>
