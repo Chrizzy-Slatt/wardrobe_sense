@@ -16,6 +16,43 @@ import { RecordWearDto } from './dto/record-wear.dto.js';
 import { UpdateWardrobeItemDto } from './dto/update-wardrobe-item.dto.js';
 import { WardrobeQueryDto } from './dto/wardrobe-query.dto.js';
 
+export interface WardrobeAnalyticsDistributionEntry {
+  label: string;
+  count: number;
+  percentage: number;
+}
+
+export interface WardrobeAnalyticsItemSummary {
+  id: string;
+  name: string;
+  category: string;
+  primaryColor: string;
+  wearCount: number;
+  purchasePrice: number | null;
+  currency: string;
+  costPerWear: number | null;
+  imageUrl: string | null;
+  lastWornAt: string | null;
+  createdAt: string;
+}
+
+export interface WardrobeAnalyticsResponse {
+  totalItems: number;
+  wornItemsCount: number;
+  unusedItemsCount: number;
+  utilizationPercent: number;
+  totalEstimatedValue: number;
+  valuedItemsCount: number;
+  averageCostPerWear: number | null;
+  trackedCpwItemsCount: number;
+  currency: string;
+  categoryDistribution: WardrobeAnalyticsDistributionEntry[];
+  colorDistribution: WardrobeAnalyticsDistributionEntry[];
+  unusedItems: WardrobeAnalyticsItemSummary[];
+  bestCpwItems: WardrobeAnalyticsItemSummary[];
+  needsMoreWearItems: WardrobeAnalyticsItemSummary[];
+}
+
 @Injectable()
 export class WardrobeService {
   constructor(
@@ -541,5 +578,190 @@ export class WardrobeService {
         url: this.storageService.getPublicUrl(img.objectKey),
       })),
     };
+  }
+
+  async getAnalytics(userId: string): Promise<WardrobeAnalyticsResponse> {
+    const items = await this.prisma.wardrobeItem.findMany({
+      where: {
+        userId,
+        status: WardrobeItemStatus.ACTIVE,
+      },
+      include: {
+        images: {
+          orderBy: [
+            { isPrimary: 'desc' },
+            { sortOrder: 'asc' },
+          ],
+          take: 1,
+        },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    const totalItems = items.length;
+    if (totalItems === 0) {
+      return {
+        totalItems: 0,
+        wornItemsCount: 0,
+        unusedItemsCount: 0,
+        utilizationPercent: 0,
+        totalEstimatedValue: 0,
+        valuedItemsCount: 0,
+        averageCostPerWear: null,
+        trackedCpwItemsCount: 0,
+        currency: 'IDR',
+        categoryDistribution: [],
+        colorDistribution: [],
+        unusedItems: [],
+        bestCpwItems: [],
+        needsMoreWearItems: [],
+      };
+    }
+
+    let wornItemsCount = 0;
+    let totalEstimatedValue = 0;
+    let valuedItemsCount = 0;
+    let totalCpw = 0;
+    let trackedCpwItemsCount = 0;
+
+    const categoryCounts = new Map<string, number>();
+    const colorCounts = new Map<string, number>();
+    const currencyCounts = new Map<string, number>();
+
+    const summaries: WardrobeAnalyticsItemSummary[] = [];
+
+    for (const item of items) {
+      const wearCount = item.wearCount ?? 0;
+      if (wearCount > 0) {
+        wornItemsCount += 1;
+      }
+
+      const rawPrice = item.purchasePrice?.toString() ?? null;
+      const numericPrice = rawPrice !== null ? Number(rawPrice) : NaN;
+      const validPrice =
+        Number.isFinite(numericPrice) && numericPrice > 0 ? numericPrice : null;
+
+      if (validPrice !== null) {
+        totalEstimatedValue += validPrice;
+        valuedItemsCount += 1;
+      }
+
+      const costPerWear =
+        validPrice !== null && wearCount > 0
+          ? Math.round(validPrice / wearCount)
+          : null;
+
+      if (validPrice !== null && wearCount > 0) {
+        totalCpw += validPrice / wearCount;
+        trackedCpwItemsCount += 1;
+      }
+
+      const catKey = item.category;
+      categoryCounts.set(catKey, (categoryCounts.get(catKey) ?? 0) + 1);
+
+      const normalizedColor = this.normalizeAnalyticsLabel(item.primaryColor);
+      colorCounts.set(normalizedColor, (colorCounts.get(normalizedColor) ?? 0) + 1);
+
+      const currency = item.currency?.trim().toUpperCase() || 'IDR';
+      currencyCounts.set(currency, (currencyCounts.get(currency) ?? 0) + 1);
+
+      const firstImage = item.images?.[0];
+      summaries.push({
+        id: item.id,
+        name: item.name,
+        category: item.category,
+        primaryColor: normalizedColor,
+        wearCount,
+        purchasePrice: validPrice,
+        currency,
+        costPerWear,
+        imageUrl: firstImage
+          ? this.storageService.getPublicUrl(firstImage.objectKey)
+          : null,
+        lastWornAt: item.lastWornAt ? item.lastWornAt.toISOString() : null,
+        createdAt: item.createdAt.toISOString(),
+      });
+    }
+
+    const unusedItemsCount = totalItems - wornItemsCount;
+    const utilizationPercent = Math.round((wornItemsCount / totalItems) * 100);
+    const averageCostPerWear =
+      trackedCpwItemsCount > 0 ? Math.round(totalCpw / trackedCpwItemsCount) : null;
+
+    const primaryCurrency =
+      [...currencyCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'IDR';
+
+    const categoryDistribution: WardrobeAnalyticsDistributionEntry[] = [
+      ...categoryCounts.entries(),
+    ]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([label, count]) => ({
+        label,
+        count,
+        percentage: Math.round((count / totalItems) * 100),
+      }));
+
+    const colorDistribution: WardrobeAnalyticsDistributionEntry[] = [
+      ...colorCounts.entries(),
+    ]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 6)
+      .map(([label, count]) => ({
+        label,
+        count,
+        percentage: Math.round((count / totalItems) * 100),
+      }));
+
+    const unusedItems = summaries
+      .filter((s) => s.wearCount === 0)
+      .sort(
+        (a, b) =>
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      )
+      .slice(0, 15);
+
+    const bestCpwItems = summaries
+      .filter((s) => s.costPerWear !== null && s.wearCount > 0)
+      .sort(
+        (a, b) =>
+          (a.costPerWear as number) - (b.costPerWear as number) ||
+          b.wearCount - a.wearCount,
+      )
+      .slice(0, 5);
+
+    const needsMoreWearItems = summaries
+      .filter((s) => s.purchasePrice !== null && s.purchasePrice > 0)
+      .sort((a, b) => {
+        const burdenA = a.costPerWear ?? (a.purchasePrice as number);
+        const burdenB = b.costPerWear ?? (b.purchasePrice as number);
+        return burdenB - burdenA || a.wearCount - b.wearCount;
+      })
+      .slice(0, 5);
+
+    return {
+      totalItems,
+      wornItemsCount,
+      unusedItemsCount,
+      utilizationPercent,
+      totalEstimatedValue: Math.round(totalEstimatedValue),
+      valuedItemsCount,
+      averageCostPerWear,
+      trackedCpwItemsCount,
+      currency: primaryCurrency,
+      categoryDistribution,
+      colorDistribution,
+      unusedItems,
+      bestCpwItems,
+      needsMoreWearItems,
+    };
+  }
+
+  private normalizeAnalyticsLabel(raw: string): string {
+    const trimmed = raw?.trim();
+    if (!trimmed) return 'Unspecified';
+    return trimmed
+      .split(/\s+/)
+      .map((part) => `${part[0].toUpperCase()}${part.slice(1).toLowerCase()}`)
+      .join(' ');
   }
 }

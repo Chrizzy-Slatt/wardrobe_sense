@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../design/design.dart';
 import '../../../wardrobe/data/models/wardrobe_item_model.dart';
@@ -57,12 +58,14 @@ class HomeWardrobeSummary extends StatelessWidget {
             hint: cpw.hint,
           );
 
-          if (isCompact) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
+          final headerRow = Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
                   'WARDROBE SUMMARY',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppType.label(
                     size: 11,
                     weight: FontWeight.w700,
@@ -70,6 +73,49 @@ class HomeWardrobeSummary extends StatelessWidget {
                     color: AppColors.secondaryMutedText,
                   ),
                 ),
+              ),
+              InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.xs),
+                onTap: () {
+                  if (GoRouter.maybeOf(context) != null) {
+                    context.push('/wardrobe/analytics');
+                  }
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'ANALYTICS',
+                        style: AppType.label(
+                          size: 10,
+                          weight: FontWeight.w700,
+                          tracking: 1.0,
+                          color: AppColors.deepLuxuryAccent,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 13,
+                        color: AppColors.deepLuxuryAccent,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+
+          if (isCompact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                headerRow,
                 const SizedBox(height: 14),
                 IntrinsicHeight(
                   child: Row(
@@ -95,15 +141,7 @@ class HomeWardrobeSummary extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'WARDROBE SUMMARY',
-                style: AppType.label(
-                  size: 11,
-                  weight: FontWeight.w700,
-                  tracking: 1.4,
-                  color: AppColors.secondaryMutedText,
-                ),
-              ),
+              headerRow,
               const SizedBox(height: 16),
               IntrinsicHeight(
                 child: Row(

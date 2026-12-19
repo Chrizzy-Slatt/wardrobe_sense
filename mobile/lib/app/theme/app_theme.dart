@@ -196,9 +196,20 @@ abstract final class AppTheme {
         disabledColor: AppColors.secondarySurface.withValues(alpha: 0.6),
         side: const BorderSide(color: AppColors.hairlineDivider),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-        labelStyle: AppType.label(size: 11, color: AppColors.primaryTypographyInk, weight: FontWeight.w500, tracking: 1.0),
-        secondaryLabelStyle: AppType.label(size: 11, color: AppColors.primaryCanvas, weight: FontWeight.w600, tracking: 1.0),
-        showCheckmark: false,
+        labelStyle: AppType.label(
+          size: 11,
+          color: AppColors.primaryTypographyInk,
+          weight: FontWeight.w500,
+          tracking: 1.0,
+        ),
+        secondaryLabelStyle: AppType.label(
+          size: 11,
+          color: AppColors.primaryCanvas,
+          weight: FontWeight.w600,
+          tracking: 1.0,
+        ),
+        showCheckmark: true,
+        checkmarkColor: AppColors.primaryCanvas,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(

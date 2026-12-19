@@ -29,6 +29,7 @@ import '../../features/checkout/presentation/screens/order_detail_screen.dart';
 import '../../features/checkout/presentation/screens/orders_screen.dart';
 import '../../features/payments/presentation/screens/payment_status_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_add_item_screen.dart';
+import '../../features/wardrobe/presentation/screens/wardrobe_analytics_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_item_detail_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_screen.dart';
 import 'app_shell.dart';
@@ -200,6 +201,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                           : null;
                       return WardrobeAddItemScreen(userId: userId);
                     },
+                  ),
+                  GoRoute(
+                    path: 'analytics',
+                    builder: (context, state) =>
+                        const WardrobeAnalyticsScreen(),
                   ),
                   GoRoute(
                     path: ':itemId',

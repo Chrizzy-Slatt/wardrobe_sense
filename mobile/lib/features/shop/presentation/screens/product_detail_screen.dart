@@ -90,8 +90,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
           );
 
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        final messenger = ScaffoldMessenger.of(context);
+        messenger.removeCurrentSnackBar();
+        messenger.showSnackBar(
           SnackBar(
+            persist: false,
+            duration: const Duration(seconds: 3),
             content: Text(
               'Added "${product.name}" (Size ${variant.size}) to bag.',
               style: AppType.body(14, color: AppColors.primaryCanvas),
@@ -100,7 +104,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             action: SnackBarAction(
               label: 'VIEW BAG',
               textColor: AppColors.sageSurfaceTint,
-              onPressed: () => context.push('/cart'),
+              onPressed: () {
+                messenger.removeCurrentSnackBar();
+                context.push('/cart');
+              },
             ),
           ),
         );

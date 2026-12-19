@@ -47,6 +47,7 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
   final _imagePicker = ImagePicker();
 
   XFile? _selectedImage;
+  bool _showPhotoRequiredError = false;
   bool _isAnalyzingImage = false;
   _AiAnalysisStatus _aiStatus = _AiAnalysisStatus.idle;
   String? _aiErrorMessage;
@@ -137,6 +138,7 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
         final requestId = ++_analysisRequestId;
         setState(() {
           _selectedImage = picked;
+          _showPhotoRequiredError = false;
           _isAnalyzingImage = true;
           _aiStatus = _AiAnalysisStatus.analyzing;
           _aiErrorMessage = null;
@@ -370,7 +372,20 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) {
+    final hasPhoto = _selectedImage != null;
+    final formValid = _formKey.currentState!.validate();
+    if (!hasPhoto) {
+      setState(() => _showPhotoRequiredError = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          duration: Duration(seconds: 3),
+          content: Text('Please add a garment photo before saving.'),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+      return;
+    }
+    if (!formValid) {
       return;
     }
 
@@ -507,7 +522,33 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           children: [
             // Image Upload Section
-            _buildImagePicker(theme),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildImagePicker(theme),
+                if (_showPhotoRequiredError && _selectedImage == null) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        size: 16,
+                        color: AppColors.danger,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Garment photo is required',
+                        style: AppType.body(
+                          12.5,
+                          color: AppColors.danger,
+                          weight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
             const SizedBox(height: 24),
 
             // AI Insight Banner (when image picked)
@@ -699,6 +740,22 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                 return FilterChip(
                   label: Text(_label(season.name)),
                   selected: selected,
+                  selectedColor: AppColors.deepLuxuryAccent,
+                  backgroundColor: AppColors.secondarySurface,
+                  checkmarkColor: AppColors.primaryCanvas,
+                  side: BorderSide(
+                    color: selected
+                        ? AppColors.deepLuxuryAccent
+                        : AppColors.hairlineDivider,
+                  ),
+                  labelStyle: AppType.label(
+                    size: 11,
+                    color: selected
+                        ? AppColors.primaryCanvas
+                        : AppColors.primaryTypographyInk,
+                    weight: selected ? FontWeight.w600 : FontWeight.w500,
+                    tracking: 0.6,
+                  ),
                   onSelected: _isSubmitting
                       ? null
                       : (val) {
@@ -728,6 +785,22 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                 return FilterChip(
                   label: Text(_label(occ.name)),
                   selected: selected,
+                  selectedColor: AppColors.deepLuxuryAccent,
+                  backgroundColor: AppColors.secondarySurface,
+                  checkmarkColor: AppColors.primaryCanvas,
+                  side: BorderSide(
+                    color: selected
+                        ? AppColors.deepLuxuryAccent
+                        : AppColors.hairlineDivider,
+                  ),
+                  labelStyle: AppType.label(
+                    size: 11,
+                    color: selected
+                        ? AppColors.primaryCanvas
+                        : AppColors.primaryTypographyInk,
+                    weight: selected ? FontWeight.w600 : FontWeight.w500,
+                    tracking: 0.6,
+                  ),
                   onSelected: _isSubmitting
                       ? null
                       : (val) {
@@ -1073,6 +1146,7 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                           selected: selected,
                           selectedColor: AppColors.sageSurfaceTint,
                           backgroundColor: AppColors.warmStone,
+                          checkmarkColor: AppColors.deepOlive,
                           labelStyle: TextStyle(
                             color: selected ? AppColors.deepOlive : AppColors.botanicalCharcoal,
                             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
@@ -1135,6 +1209,7 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                           selected: selected,
                           selectedColor: AppColors.sageSurfaceTint,
                           backgroundColor: AppColors.warmStone,
+                          checkmarkColor: AppColors.deepOlive,
                           labelStyle: TextStyle(
                             color: selected ? AppColors.deepOlive : AppColors.botanicalCharcoal,
                             fontWeight: selected ? FontWeight.w600 : FontWeight.w400,

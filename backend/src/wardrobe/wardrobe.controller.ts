@@ -51,6 +51,11 @@ export class WardrobeController {
     );
   }
 
+  @Get('analytics')
+  async getAnalytics(@Req() request: AuthenticatedRequest) {
+    return this.wardrobeService.getAnalytics(request.auth.userId);
+  }
+
   @Get(':id')
   async findOne(
     @Req() request: AuthenticatedRequest,

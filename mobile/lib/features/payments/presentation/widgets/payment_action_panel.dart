@@ -210,22 +210,32 @@ class PaymentActionPanel extends StatelessWidget {
             side: const BorderSide(color: AppColors.hairlineDivider),
           ),
           title: Text(
-            'Sandbox Payment Session',
-            style: AppType.heading(22, weight: FontWeight.w700, color: AppColors.primaryTypographyInk),
+            'Sandbox Payment Session (MOCK)',
+            style: AppType.heading(
+              22,
+              weight: FontWeight.w700,
+              color: AppColors.primaryTypographyInk,
+            ),
           ),
           content: Text(
-            'This checkout is running in local sandbox mode (MOCK provider). Your session has been created on the server. Tap Check Status to refresh order state.',
-            style: AppType.body(13, color: AppColors.secondaryMutedText, height: 1.45),
+            'Backend is running with PAYMENT_PROVIDER=MOCK, so the checkout link (mock-checkout.wardrobesense.local) is a simulated local URL and cannot be opened in a browser.\n\n'
+            'To test real hosted checkout (QRIS, Virtual Account, E-Wallet, Card), switch backend/.env to PAYMENT_PROVIDER=XENDIT with XENDIT_MODE=test and restart the backend.',
+            style: AppType.body(
+              13,
+              color: AppColors.secondaryMutedText,
+              height: 1.45,
+            ),
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                onOpenRawMockUrl();
-              },
+              onPressed: () => Navigator.of(ctx).pop(),
               child: Text(
-                'OPEN SESSION URL',
-                style: AppType.label(size: 10.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700),
+                'CLOSE',
+                style: AppType.label(
+                  size: 10.5,
+                  color: AppColors.secondaryMutedText,
+                  weight: FontWeight.w700,
+                ),
               ),
             ),
             TextButton(
@@ -235,7 +245,11 @@ class PaymentActionPanel extends StatelessWidget {
               },
               child: Text(
                 'CHECK STATUS',
-                style: AppType.label(size: 10.5, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700),
+                style: AppType.label(
+                  size: 10.5,
+                  color: AppColors.deepLuxuryAccent,
+                  weight: FontWeight.w700,
+                ),
               ),
             ),
           ],

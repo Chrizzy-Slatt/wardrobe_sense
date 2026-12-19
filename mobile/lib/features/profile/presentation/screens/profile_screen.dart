@@ -300,6 +300,14 @@ class ProfileScreen extends ConsumerWidget {
                       _buildDivider(),
                       _buildListTile(
                         context,
+                        icon: Icons.bar_chart_outlined,
+                        title: 'Wardrobe Analytics',
+                        subtitle: 'Utilization, category balance, unused items & CPW',
+                        onTap: () => context.push('/wardrobe/analytics'),
+                      ),
+                      _buildDivider(),
+                      _buildListTile(
+                        context,
                         icon: Icons.bookmark_outline_rounded,
                         title: 'Saved Looks',
                         subtitle: 'Revisit curated outfits saved from AI Stylist',

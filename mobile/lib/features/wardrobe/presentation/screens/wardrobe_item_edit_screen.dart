@@ -271,9 +271,26 @@ class _WardrobeItemEditScreenState
               spacing: 8,
               runSpacing: 8,
               children: WardrobeSeason.values.map((season) {
+                final selected = _seasons.contains(season);
                 return FilterChip(
                   label: Text(_label(season.name)),
-                  selected: _seasons.contains(season),
+                  selected: selected,
+                  selectedColor: AppColors.deepLuxuryAccent,
+                  backgroundColor: AppColors.secondarySurface,
+                  checkmarkColor: AppColors.primaryCanvas,
+                  side: BorderSide(
+                    color: selected
+                        ? AppColors.deepLuxuryAccent
+                        : AppColors.hairlineDivider,
+                  ),
+                  labelStyle: AppType.label(
+                    size: 11,
+                    color: selected
+                        ? AppColors.primaryCanvas
+                        : AppColors.primaryTypographyInk,
+                    weight: selected ? FontWeight.w600 : FontWeight.w500,
+                    tracking: 0.6,
+                  ),
                   onSelected: _isSaving
                       ? null
                       : (selected) {
@@ -294,9 +311,26 @@ class _WardrobeItemEditScreenState
               spacing: 8,
               runSpacing: 8,
               children: WardrobeOccasion.values.map((occasion) {
+                final selected = _occasions.contains(occasion);
                 return FilterChip(
                   label: Text(_label(occasion.name)),
-                  selected: _occasions.contains(occasion),
+                  selected: selected,
+                  selectedColor: AppColors.deepLuxuryAccent,
+                  backgroundColor: AppColors.secondarySurface,
+                  checkmarkColor: AppColors.primaryCanvas,
+                  side: BorderSide(
+                    color: selected
+                        ? AppColors.deepLuxuryAccent
+                        : AppColors.hairlineDivider,
+                  ),
+                  labelStyle: AppType.label(
+                    size: 11,
+                    color: selected
+                        ? AppColors.primaryCanvas
+                        : AppColors.primaryTypographyInk,
+                    weight: selected ? FontWeight.w600 : FontWeight.w500,
+                    tracking: 0.6,
+                  ),
                   onSelected: _isSaving
                       ? null
                       : (selected) {
