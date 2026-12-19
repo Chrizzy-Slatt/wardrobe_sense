@@ -1,0 +1,299 @@
+import { ForbiddenException, type ExecutionContext } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { jest } from '@jest/globals';
+
+import { RolesGuard } from '../auth/security/roles.guard.js';
+import type { PrismaService } from '../database/prisma.service.js';
+import {
+  OrderStatus,
+  ProductStatus,
+  UserRole,
+} from '../generated/prisma/client.js';
+import { AdminController } from './admin.controller.js';
+import { AdminService } from './admin.service.js';
+
+function createExecutionContext(
+  handler: (...args: unknown[]) => unknown,
+  role: string,
+): ExecutionContext {
+  return {
+    getHandler: () => handler,
+    getClass: () => AdminController,
+    switchToHttp: () => ({
+      getRequest: () => ({
+        auth: { userId: 'actor-1', role },
+      }),
+    }),
+  } as unknown as ExecutionContext;
+}
+
+describe('Admin Module RBAC & Service (Phase 13)', () => {
+  const reflector = new Reflector();
+  const guard = new RolesGuard(reflector);
+
+  const prisma = {
+    order: {
+      findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
+      findUnique: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    },
+    user: {
+      count: jest.fn<(...args: unknown[]) => Promise<number>>(),
+      findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
+    },
+    productVariant: {
+      findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
+      findFirst: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    },
+    product: {
+      findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
+      findUnique: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    },
+  };
+
+  let service: AdminService;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    service = new AdminService(prisma as unknown as PrismaService);
+  });
+
+  describe('RolesGuard RBAC Enforcement', () => {
+    it('rejects CUSTOMER with 403 Forbidden on every admin endpoint', () => {
+      const handlers = [
+        AdminController.prototype.getSummary,
+        AdminController.prototype.listOrders,
+        AdminController.prototype.getOrderDetail,
+        AdminController.prototype.listProducts,
+        AdminController.prototype.createProduct,
+        AdminController.prototype.updateProduct,
+        AdminController.prototype.createVariant,
+        AdminController.prototype.updateVariant,
+        AdminController.prototype.listUsers,
+      ];
+
+      for (const handler of handlers) {
+        expect(() =>
+          guard.canActivate(
+            createExecutionContext(
+              handler as (...args: unknown[]) => unknown,
+              UserRole.CUSTOMER,
+            ),
+          ),
+        ).toThrow(ForbiddenException);
+      }
+    });
+
+    it('allows ADMIN on all admin endpoints', () => {
+      expect(
+        guard.canActivate(
+          createExecutionContext(
+            AdminController.prototype.getSummary as (...args: unknown[]) => unknown,
+            UserRole.ADMIN,
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        guard.canActivate(
+          createExecutionContext(
+            AdminController.prototype.listUsers as (...args: unknown[]) => unknown,
+            UserRole.ADMIN,
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        guard.canActivate(
+          createExecutionContext(
+            AdminController.prototype.createProduct as (...args: unknown[]) => unknown,
+            UserRole.ADMIN,
+          ),
+        ),
+      ).toBe(true);
+    });
+
+    it('allows FULFILLMENT_MANAGER on summary/orders but rejects catalog writes & users', () => {
+      expect(
+        guard.canActivate(
+          createExecutionContext(
+            AdminController.prototype.getSummary as (...args: unknown[]) => unknown,
+            UserRole.FULFILLMENT_MANAGER,
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        guard.canActivate(
+          createExecutionContext(
+            AdminController.prototype.listOrders as (...args: unknown[]) => unknown,
+            UserRole.FULFILLMENT_MANAGER,
+          ),
+        ),
+      ).toBe(true);
+      expect(() =>
+        guard.canActivate(
+          createExecutionContext(
+            AdminController.prototype.createProduct as (...args: unknown[]) => unknown,
+            UserRole.FULFILLMENT_MANAGER,
+          ),
+        ),
+      ).toThrow(ForbiddenException);
+      expect(() =>
+        guard.canActivate(
+          createExecutionContext(
+            AdminController.prototype.listUsers as (...args: unknown[]) => unknown,
+            UserRole.FULFILLMENT_MANAGER,
+          ),
+        ),
+      ).toThrow(ForbiddenException);
+    });
+
+    it('allows CATALOG_MANAGER on products/variants but rejects orders & users', () => {
+      expect(
+        guard.canActivate(
+          createExecutionContext(
+            AdminController.prototype.createProduct as (...args: unknown[]) => unknown,
+            UserRole.CATALOG_MANAGER,
+          ),
+        ),
+      ).toBe(true);
+      expect(() =>
+        guard.canActivate(
+          createExecutionContext(
+            AdminController.prototype.listOrders as (...args: unknown[]) => unknown,
+            UserRole.CATALOG_MANAGER,
+          ),
+        ),
+      ).toThrow(ForbiddenException);
+      expect(() =>
+        guard.canActivate(
+          createExecutionContext(
+            AdminController.prototype.listUsers as (...args: unknown[]) => unknown,
+            UserRole.CATALOG_MANAGER,
+          ),
+        ),
+      ).toThrow(ForbiddenException);
+    });
+  });
+
+  describe('AdminService', () => {
+    it('aggregates simulated revenue only from paid/fulfilled orders and flags low stock variants', async () => {
+      prisma.order.findMany.mockResolvedValue([
+        {
+          id: 'o-1',
+          orderNumber: 'WS-001',
+          status: OrderStatus.PAID,
+          totalAmount: '500000',
+          currency: 'IDR',
+          createdAt: new Date('2026-12-19T10:00:00Z'),
+          user: { email: 'a@example.com', profile: { displayName: 'Aria' } },
+          shipment: null,
+        },
+        {
+          id: 'o-2',
+          orderNumber: 'WS-002',
+          status: OrderStatus.PENDING_PAYMENT,
+          totalAmount: '900000',
+          currency: 'IDR',
+          createdAt: new Date('2026-12-19T09:00:00Z'),
+          user: { email: 'b@example.com', profile: null },
+          shipment: null,
+        },
+        {
+          id: 'o-3',
+          orderNumber: 'WS-003',
+          status: OrderStatus.CANCELLED,
+          totalAmount: '300000',
+          currency: 'IDR',
+          createdAt: new Date('2026-12-18T09:00:00Z'),
+          user: { email: 'c@example.com', profile: null },
+          shipment: null,
+        },
+      ]);
+      prisma.user.count.mockResolvedValue(12);
+      prisma.productVariant.findMany.mockResolvedValue([
+        {
+          id: 'v-low',
+          sku: 'WS-LOW-S',
+          size: 'S',
+          inventoryQuantity: 4,
+          reservedQuantity: 2,
+          product: { id: 'p-1', name: 'Sage Linen Shirt' },
+        },
+        {
+          id: 'v-ok',
+          sku: 'WS-OK-M',
+          size: 'M',
+          inventoryQuantity: 20,
+          reservedQuantity: 1,
+          product: { id: 'p-1', name: 'Sage Linen Shirt' },
+        },
+      ]);
+
+      const summary = await service.getSummary();
+
+      expect(summary.totalOrders).toBe(3);
+      expect(summary.activeOrdersCount).toBe(2);
+      expect(summary.simulatedRevenue).toBe(500000);
+      expect(summary.totalUsers).toBe(12);
+      expect(summary.lowStockCount).toBe(1);
+      expect(summary.lowStockVariants[0].availableStock).toBe(2);
+      expect(summary.ordersByStatus[OrderStatus.PAID]).toBe(1);
+      expect(summary.ordersByStatus[OrderStatus.PENDING_PAYMENT]).toBe(1);
+    });
+
+    it('lists users without selecting passwordHash or sensitive tokens', async () => {
+      prisma.user.findMany.mockResolvedValue([
+        {
+          id: 'u-1',
+          email: 'customer@example.com',
+          role: UserRole.CUSTOMER,
+          status: 'ACTIVE',
+          emailVerifiedAt: new Date(),
+          createdAt: new Date('2026-12-01T00:00:00Z'),
+          profile: {
+            displayName: 'Maya',
+            firstName: 'Maya',
+            lastName: null,
+            onboardingCompletedAt: new Date(),
+          },
+          _count: { orders: 2, wardrobeItems: 8 },
+        },
+      ]);
+
+      const users = await service.listUsers({});
+
+      const callArg = prisma.user.findMany.mock.calls[0]?.[0] as {
+        select: Record<string, unknown>;
+      };
+      expect(callArg.select).not.toHaveProperty('passwordHash');
+      expect(callArg.select).not.toHaveProperty('sessions');
+      expect(users[0]).toMatchObject({
+        email: 'customer@example.com',
+        ordersCount: 2,
+        wardrobeItemsCount: 8,
+        emailVerified: true,
+        onboardingCompleted: true,
+      });
+    });
+
+    it('toggles product status cleanly via updateProduct', async () => {
+      prisma.product.findUnique.mockResolvedValue({
+        id: 'p-1',
+        status: ProductStatus.DRAFT,
+        publishedAt: null,
+      });
+      prisma.product.update.mockResolvedValue({
+        id: 'p-1',
+        status: ProductStatus.PUBLISHED,
+        price: '450000',
+      });
+
+      const updated = await service.updateProduct('p-1', {
+        status: ProductStatus.PUBLISHED,
+      });
+
+      expect(updated.status).toBe(ProductStatus.PUBLISHED);
+      expect(updated.price).toBe(450000);
+    });
+  });
+});

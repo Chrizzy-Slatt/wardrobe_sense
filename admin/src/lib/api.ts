@@ -1,0 +1,268 @@
+import type {
+  AdminOrderDetail,
+  AdminOrderListItem,
+  AdminProduct,
+  AdminSummary,
+  AdminUser,
+  AuthSession,
+  CatalogRefItem,
+  ProductStatus,
+  ShipmentStatus,
+  WardrobeCategory,
+} from './types';
+
+const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '/api/v1';
+const STORAGE_KEY = 'ws_admin_session_v1';
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export function loadSession(): AuthSession | null {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AuthSession;
+    if (!parsed?.accessToken || !parsed?.user?.role) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSession(session: AuthSession | null): void {
+  if (!session) {
+    sessionStorage.removeItem(STORAGE_KEY);
+    return;
+  }
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+}
+
+async function parseError(res: Response): Promise<string> {
+  try {
+    const data = (await res.json()) as { message?: string | string[] };
+    if (Array.isArray(data?.message)) {
+      return data.message.join(', ');
+    }
+    if (typeof data?.message === 'string' && data.message.trim()) {
+      return data.message;
+    }
+  } catch {
+    // Ignore parse error and fall back to status text.
+  }
+  return `Request failed (${res.status})`;
+}
+
+async function request<T>(
+  path: string,
+  options: RequestInit = {},
+  token?: string | null,
+): Promise<T> {
+  const headers = new Headers(options.headers);
+  headers.set('Accept', 'application/json');
+  if (options.body !== undefined) {
+    headers.set('Content-Type', 'application/json');
+  }
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+  });
+
+  if (!res.ok) {
+    throw new ApiError(await parseError(res), res.status);
+  }
+  if (res.status === 204) {
+    return undefined as T;
+  }
+  return (await res.json()) as T;
+}
+
+export const adminApi = {
+  async login(email: string, password: string): Promise<AuthSession> {
+    return request<AuthSession>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+  },
+
+  async logout(refreshToken: string | null, accessToken: string | null): Promise<void> {
+    if (!refreshToken && !accessToken) return;
+    try {
+      await request<void>(
+        '/auth/logout',
+        {
+          method: 'POST',
+          body: JSON.stringify({ refreshToken: refreshToken ?? undefined }),
+        },
+        accessToken,
+      );
+    } catch {
+      // Clear local session regardless of logout API response.
+    }
+  },
+
+  async getSummary(token: string): Promise<AdminSummary> {
+    return request<AdminSummary>('/admin/summary', {}, token);
+  },
+
+  async listOrders(
+    token: string,
+    params: { status?: string; q?: string },
+  ): Promise<AdminOrderListItem[]> {
+    const qs = new URLSearchParams();
+    if (params.status) qs.set('status', params.status);
+    if (params.q?.trim()) qs.set('q', params.q.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<AdminOrderListItem[]>(`/admin/orders${suffix}`, {}, token);
+  },
+
+  async getOrderDetail(token: string, orderId: string): Promise<AdminOrderDetail> {
+    return request<AdminOrderDetail>(`/admin/orders/${orderId}`, {}, token);
+  },
+
+  async createShipment(token: string, orderId: string): Promise<unknown> {
+    return request(`/orders/${orderId}/shipment`, { method: 'POST' }, token);
+  },
+
+  async updateShipmentStatus(
+    token: string,
+    orderId: string,
+    payload: {
+      status: ShipmentStatus;
+      trackingNumber?: string;
+      location?: string;
+      note?: string;
+    },
+  ): Promise<unknown> {
+    return request(
+      `/orders/${orderId}/shipment/status`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      },
+      token,
+    );
+  },
+
+  async listProducts(
+    token: string,
+    params: { status?: string; q?: string },
+  ): Promise<AdminProduct[]> {
+    const qs = new URLSearchParams();
+    if (params.status) qs.set('status', params.status);
+    if (params.q?.trim()) qs.set('q', params.q.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<AdminProduct[]>(`/admin/products${suffix}`, {}, token);
+  },
+
+  async listCategories(token: string): Promise<CatalogRefItem[]> {
+    const raw = await request<CatalogRefItem[]>('/catalog/categories', {}, token);
+    return raw;
+  },
+
+  async listBrands(token: string): Promise<CatalogRefItem[]> {
+    const raw = await request<CatalogRefItem[]>('/catalog/brands', {}, token);
+    return raw;
+  },
+
+  async createProduct(
+    token: string,
+    payload: {
+      name: string;
+      description: string;
+      brandId: string;
+      categoryId: string;
+      wardrobeCategory: WardrobeCategory;
+      primaryColor: string;
+      price: number;
+      status: ProductStatus;
+      imageUrl?: string;
+      initialSku?: string;
+      initialSize?: string;
+      initialStock?: number;
+    },
+  ): Promise<unknown> {
+    return request(
+      '/admin/products',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  async updateProduct(
+    token: string,
+    productId: string,
+    payload: Partial<{
+      name: string;
+      description: string;
+      brandId: string;
+      categoryId: string;
+      wardrobeCategory: WardrobeCategory;
+      primaryColor: string;
+      price: number;
+      status: ProductStatus;
+    }>,
+  ): Promise<unknown> {
+    return request(
+      `/admin/products/${productId}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  async createVariant(
+    token: string,
+    productId: string,
+    payload: {
+      sku: string;
+      size: string;
+      color?: string;
+      priceOverride?: number | null;
+      inventoryQuantity: number;
+      isAvailable: boolean;
+    },
+  ): Promise<unknown> {
+    return request(
+      `/admin/products/${productId}/variants`,
+      { method: 'POST', body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  async updateVariant(
+    token: string,
+    productId: string,
+    variantId: string,
+    payload: {
+      priceOverride?: number | null;
+      inventoryQuantity?: number;
+      isAvailable?: boolean;
+    },
+  ): Promise<unknown> {
+    return request(
+      `/admin/products/${productId}/variants/${variantId}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  async listUsers(
+    token: string,
+    params: { role?: string; q?: string },
+  ): Promise<AdminUser[]> {
+    const qs = new URLSearchParams();
+    if (params.role) qs.set('role', params.role);
+    if (params.q?.trim()) qs.set('q', params.q.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<AdminUser[]>(`/admin/users${suffix}`, {}, token);
+  },
+};
