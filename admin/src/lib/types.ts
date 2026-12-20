@@ -39,6 +39,50 @@ export type WardrobeCategory =
   | 'FOOTWEAR'
   | 'ACCESSORIES';
 
+export type WardrobePattern =
+  | 'SOLID'
+  | 'STRIPED'
+  | 'CHECKED'
+  | 'PLAID'
+  | 'GRAPHIC'
+  | 'FLORAL'
+  | 'CAMOUFLAGE'
+  | 'ABSTRACT'
+  | 'COLORBLOCK'
+  | 'OTHER';
+
+export type WardrobeStyle =
+  | 'CASUAL'
+  | 'SMART_CASUAL'
+  | 'FORMAL'
+  | 'STREETWEAR'
+  | 'SPORTY'
+  | 'MINIMAL'
+  | 'VINTAGE'
+  | 'WORKWEAR'
+  | 'PREPPY'
+  | 'OTHER';
+
+export type WardrobeSeason =
+  | 'ALL_SEASON'
+  | 'SPRING'
+  | 'SUMMER'
+  | 'AUTUMN'
+  | 'WINTER';
+
+export type WardrobeOccasion =
+  | 'CAMPUS'
+  | 'CASUAL'
+  | 'WORK'
+  | 'DINNER'
+  | 'FORMAL_EVENT'
+  | 'PARTY'
+  | 'SPORT'
+  | 'TRAVEL'
+  | 'OUTDOOR'
+  | 'DAILY'
+  | 'OTHER';
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -194,7 +238,16 @@ export interface AdminProduct {
   categoryId: string;
   categoryName: string;
   wardrobeCategory: WardrobeCategory;
+  subcategory: string | null;
   primaryColor: string;
+  secondaryColor: string | null;
+  pattern: WardrobePattern;
+  material: string | null;
+  style: WardrobeStyle | null;
+  formality: number | null;
+  seasons: WardrobeSeason[];
+  occasions: WardrobeOccasion[];
+  weightGrams: number;
   price: number;
   currency: string;
   status: ProductStatus;
@@ -213,6 +266,28 @@ export interface CatalogRefItem {
   id: string;
   name: string;
   slug: string;
+}
+
+export interface AdminBrand {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  websiteUrl: string | null;
+  productsCount: number;
+  createdAt: string;
+}
+
+export interface AdminCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  wardrobeCategory: WardrobeCategory | null;
+  displayOrder: number;
+  productsCount: number;
+  childrenCount: number;
+  createdAt: string;
 }
 
 export interface AdminUser {

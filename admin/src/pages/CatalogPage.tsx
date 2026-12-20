@@ -18,6 +18,7 @@ import {
 import { adminApi, ApiError } from '../lib/api';
 import {
   formatCurrency,
+  formatLabel,
   formatPriceInput,
   parsePriceInput,
   resolveAssetUrl,
@@ -29,6 +30,10 @@ import type {
   ProductStatus,
   UserRole,
   WardrobeCategory,
+  WardrobeOccasion,
+  WardrobePattern,
+  WardrobeSeason,
+  WardrobeStyle,
 } from '../lib/types';
 import {
   Button,
@@ -49,6 +54,62 @@ const CATEGORIES: WardrobeCategory[] = [
 ];
 
 const PRESET_SIZES = ['S', 'M', 'L', 'XL', 'One Size'] as const;
+
+const PATTERNS: WardrobePattern[] = [
+  'SOLID',
+  'STRIPED',
+  'CHECKED',
+  'PLAID',
+  'GRAPHIC',
+  'FLORAL',
+  'CAMOUFLAGE',
+  'ABSTRACT',
+  'COLORBLOCK',
+  'OTHER',
+];
+
+const STYLES: WardrobeStyle[] = [
+  'CASUAL',
+  'SMART_CASUAL',
+  'FORMAL',
+  'STREETWEAR',
+  'SPORTY',
+  'MINIMAL',
+  'VINTAGE',
+  'WORKWEAR',
+  'PREPPY',
+  'OTHER',
+];
+
+const SEASONS: WardrobeSeason[] = [
+  'ALL_SEASON',
+  'SPRING',
+  'SUMMER',
+  'AUTUMN',
+  'WINTER',
+];
+
+const OCCASIONS: WardrobeOccasion[] = [
+  'CAMPUS',
+  'CASUAL',
+  'WORK',
+  'DINNER',
+  'FORMAL_EVENT',
+  'PARTY',
+  'SPORT',
+  'TRAVEL',
+  'OUTDOOR',
+  'DAILY',
+  'OTHER',
+];
+
+const FORMALITY_OPTIONS = [
+  { value: '1', label: '1 — Ultra Casual' },
+  { value: '2', label: '2 — Casual' },
+  { value: '3', label: '3 — Smart Casual' },
+  { value: '4', label: '4 — Semi-Formal' },
+  { value: '5', label: '5 — Formal / Black Tie' },
+] as const;
 
 export function CatalogPage({
   token,
@@ -82,7 +143,16 @@ export function CatalogPage({
   const [categoryId, setCategoryId] = useState('');
   const [wardrobeCategory, setWardrobeCategory] =
     useState<WardrobeCategory>('TOPS');
+  const [subcategory, setSubcategory] = useState('');
   const [primaryColor, setPrimaryColor] = useState('Ivory');
+  const [secondaryColor, setSecondaryColor] = useState('');
+  const [pattern, setPattern] = useState<WardrobePattern>('SOLID');
+  const [material, setMaterial] = useState('');
+  const [style, setStyle] = useState<'' | WardrobeStyle>('');
+  const [formality, setFormality] = useState('');
+  const [seasons, setSeasons] = useState<WardrobeSeason[]>(['ALL_SEASON']);
+  const [occasions, setOccasions] = useState<WardrobeOccasion[]>([]);
+  const [weightGrams, setWeightGrams] = useState('450');
   const [price, setPrice] = useState('450.000');
   const [status, setStatus] = useState<ProductStatus>('DRAFT');
   const [imageUrls, setImageUrls] = useState<string[]>([]);
@@ -112,6 +182,13 @@ export function CatalogPage({
     productId: string;
     variant: AdminVariant;
   } | null>(null);
+  const [quickAddKind, setQuickAddKind] = useState<
+    'brand' | 'category' | null
+  >(null);
+  const [quickAddName, setQuickAddName] = useState('');
+  const [quickAddSlot, setQuickAddSlot] = useState<WardrobeCategory>('TOPS');
+  const [quickAddError, setQuickAddError] = useState<string | null>(null);
+  const [quickAddSaving, setQuickAddSaving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -150,7 +227,16 @@ export function CatalogPage({
     setBrandId(brands[0]?.id ?? '');
     setCategoryId(categories[0]?.id ?? '');
     setWardrobeCategory('TOPS');
+    setSubcategory('');
     setPrimaryColor('Ivory');
+    setSecondaryColor('');
+    setPattern('SOLID');
+    setMaterial('');
+    setStyle('');
+    setFormality('');
+    setSeasons(['ALL_SEASON']);
+    setOccasions([]);
+    setWeightGrams('450');
     setPrice('450.000');
     setStatus('DRAFT');
     setImageUrls([]);
@@ -169,7 +255,16 @@ export function CatalogPage({
     setBrandId(product.brandId);
     setCategoryId(product.categoryId);
     setWardrobeCategory(product.wardrobeCategory);
+    setSubcategory(product.subcategory ?? '');
     setPrimaryColor(product.primaryColor);
+    setSecondaryColor(product.secondaryColor ?? '');
+    setPattern(product.pattern ?? 'SOLID');
+    setMaterial(product.material ?? '');
+    setStyle(product.style ?? '');
+    setFormality(product.formality ? String(product.formality) : '');
+    setSeasons(product.seasons ?? []);
+    setOccasions(product.occasions ?? []);
+    setWeightGrams(String(product.weightGrams || 450));
     setPrice(formatPriceInput(product.price));
     setStatus(product.status);
     setImageUrls(
@@ -279,6 +374,51 @@ export function CatalogPage({
     }
   }
 
+  async function handleQuickAdd(e: FormEvent) {
+    e.preventDefault();
+    if (!quickAddKind) return;
+    const trimmed = quickAddName.trim();
+    if (!trimmed) {
+      setQuickAddError('Name is required.');
+      return;
+    }
+    setQuickAddSaving(true);
+    setQuickAddError(null);
+    try {
+      if (quickAddKind === 'brand') {
+        const created = await adminApi.createBrand(token, { name: trimmed });
+        setBrands((prev) =>
+          [...prev, { id: created.id, name: created.name, slug: created.slug }].sort(
+            (a, b) => a.name.localeCompare(b.name),
+          ),
+        );
+        setBrandId(created.id);
+      } else {
+        const created = await adminApi.createCategory(token, {
+          name: trimmed,
+          wardrobeCategory: quickAddSlot,
+          displayOrder: categories.length + 1,
+        });
+        setCategories((prev) => [
+          ...prev,
+          { id: created.id, name: created.name, slug: created.slug },
+        ]);
+        setCategoryId(created.id);
+        setWardrobeCategory(quickAddSlot);
+      }
+      setQuickAddKind(null);
+      setQuickAddName('');
+    } catch (err) {
+      setQuickAddError(
+        err instanceof Error
+          ? err.message
+          : `Unable to add ${quickAddKind}.`,
+      );
+    } finally {
+      setQuickAddSaving(false);
+    }
+  }
+
   function makePrimaryImage(index: number) {
     if (index <= 0 || index >= imageUrls.length) return;
     setImageUrls((prev) => {
@@ -296,6 +436,8 @@ export function CatalogPage({
     setSaving(true);
     setFormError(null);
     try {
+      const parsedWeight = Math.max(1, Math.floor(Number(weightGrams) || 450));
+      const parsedFormality = formality ? Number(formality) : null;
       if (editing) {
         await adminApi.updateProduct(token, editing.id, {
           name,
@@ -303,7 +445,16 @@ export function CatalogPage({
           brandId,
           categoryId,
           wardrobeCategory,
+          subcategory: subcategory.trim() || null,
           primaryColor,
+          secondaryColor: secondaryColor.trim() || null,
+          pattern,
+          material: material.trim() || null,
+          style: style || null,
+          formality: parsedFormality,
+          seasons,
+          occasions,
+          weightGrams: parsedWeight,
           price: parsePriceInput(price),
           status,
           imageUrls,
@@ -315,7 +466,16 @@ export function CatalogPage({
           brandId,
           categoryId,
           wardrobeCategory,
+          subcategory: subcategory.trim() || undefined,
           primaryColor,
+          secondaryColor: secondaryColor.trim() || undefined,
+          pattern,
+          material: material.trim() || undefined,
+          style: style || null,
+          formality: parsedFormality,
+          seasons,
+          occasions,
+          weightGrams: parsedWeight,
           price: parsePriceInput(price),
           status,
           imageUrls,
@@ -786,9 +946,22 @@ export function CatalogPage({
               />
             </div>
             <div>
-              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
-                Brand
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="font-mono-meta text-[10px] uppercase text-ink-muted">
+                  Brand
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuickAddName('');
+                    setQuickAddError(null);
+                    setQuickAddKind('brand');
+                  }}
+                  className="font-mono-meta text-[9.5px] uppercase text-sage-ink hover:underline cursor-pointer"
+                >
+                  + New
+                </button>
+              </div>
               <select
                 required
                 value={brandId}
@@ -803,9 +976,23 @@ export function CatalogPage({
               </select>
             </div>
             <div>
-              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
-                Category
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="font-mono-meta text-[10px] uppercase text-ink-muted">
+                  Category
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuickAddName('');
+                    setQuickAddSlot(wardrobeCategory);
+                    setQuickAddError(null);
+                    setQuickAddKind('category');
+                  }}
+                  className="font-mono-meta text-[9.5px] uppercase text-sage-ink hover:underline cursor-pointer"
+                >
+                  + New
+                </button>
+              </div>
               <select
                 required
                 value={categoryId}
@@ -875,6 +1062,171 @@ export function CatalogPage({
               onChange={(e) => setDescription(e.target.value)}
               className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
             />
+          </div>
+
+          <div className="pt-4 border-t border-hairline space-y-4">
+            <h3 className="font-mono-meta text-[10px] uppercase text-ink-muted">
+              Garment Details &amp; Styling Metadata
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
+                  Subcategory
+                </label>
+                <input
+                  value={subcategory}
+                  onChange={(e) => setSubcategory(e.target.value)}
+                  placeholder="e.g. Utility Jacket"
+                  className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
+                />
+              </div>
+              <div>
+                <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
+                  Material
+                </label>
+                <input
+                  value={material}
+                  onChange={(e) => setMaterial(e.target.value)}
+                  placeholder="e.g. 100% Ripstop Cotton"
+                  className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
+                />
+              </div>
+              <div>
+                <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
+                  Secondary Color
+                </label>
+                <input
+                  value={secondaryColor}
+                  onChange={(e) => setSecondaryColor(e.target.value)}
+                  placeholder="Optional"
+                  className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
+                />
+              </div>
+              <div>
+                <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
+                  Style
+                </label>
+                <select
+                  value={style}
+                  onChange={(e) =>
+                    setStyle(e.target.value as '' | WardrobeStyle)
+                  }
+                  className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
+                >
+                  <option value="">Not specified</option>
+                  {STYLES.map((s) => (
+                    <option key={s} value={s}>
+                      {formatLabel(s)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
+                  Pattern
+                </label>
+                <select
+                  value={pattern}
+                  onChange={(e) =>
+                    setPattern(e.target.value as WardrobePattern)
+                  }
+                  className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
+                >
+                  {PATTERNS.map((p) => (
+                    <option key={p} value={p}>
+                      {formatLabel(p)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
+                  Formality
+                </label>
+                <select
+                  value={formality}
+                  onChange={(e) => setFormality(e.target.value)}
+                  className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
+                >
+                  <option value="">Not specified</option>
+                  {FORMALITY_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
+                  Weight (grams)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={weightGrams}
+                  onChange={(e) => setWeightGrams(e.target.value)}
+                  className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm font-mono-meta"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1.5">
+                Seasons
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {SEASONS.map((s) => {
+                  const active = seasons.includes(s);
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() =>
+                        setSeasons((prev) =>
+                          active ? prev.filter((x) => x !== s) : [...prev, s],
+                        )
+                      }
+                      className={`px-2.5 py-1 rounded border font-mono-meta text-[10px] uppercase cursor-pointer transition-colors ${
+                        active
+                          ? 'bg-cta text-cta-ink border-cta'
+                          : 'bg-surface text-ink-muted border-hairline hover:border-control-border'
+                      }`}
+                    >
+                      {formatLabel(s)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1.5">
+                Occasions
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {OCCASIONS.map((o) => {
+                  const active = occasions.includes(o);
+                  return (
+                    <button
+                      key={o}
+                      type="button"
+                      onClick={() =>
+                        setOccasions((prev) =>
+                          active ? prev.filter((x) => x !== o) : [...prev, o],
+                        )
+                      }
+                      className={`px-2.5 py-1 rounded border font-mono-meta text-[10px] uppercase cursor-pointer transition-colors ${
+                        active
+                          ? 'bg-cta text-cta-ink border-cta'
+                          : 'bg-surface text-ink-muted border-hairline hover:border-control-border'
+                      }`}
+                    >
+                      {formatLabel(o)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           <div className="pt-4 border-t border-hairline space-y-3">
@@ -1434,6 +1786,70 @@ export function CatalogPage({
           }
         }}
       />
+
+      <Modal
+        open={Boolean(quickAddKind)}
+        title={quickAddKind === 'brand' ? 'Quick Add Brand' : 'Quick Add Category'}
+        subtitle="Added immediately and selected in the product form"
+        onClose={() => setQuickAddKind(null)}
+      >
+        <form onSubmit={handleQuickAdd} className="space-y-4">
+          {quickAddError && <ErrorBanner message={quickAddError} />}
+          <div>
+            <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
+              {quickAddKind === 'brand' ? 'Brand Name' : 'Category Name'}
+            </label>
+            <input
+              required
+              autoFocus
+              value={quickAddName}
+              onChange={(e) => setQuickAddName(e.target.value)}
+              placeholder={
+                quickAddKind === 'brand'
+                  ? 'e.g. Atelier Nusantara'
+                  : 'e.g. Dresses & Jumpsuits'
+              }
+              className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
+            />
+          </div>
+          {quickAddKind === 'category' && (
+            <div>
+              <label className="block font-mono-meta text-[10px] uppercase text-ink-muted mb-1">
+                Wardrobe Slot
+              </label>
+              <select
+                value={quickAddSlot}
+                onChange={(e) =>
+                  setQuickAddSlot(e.target.value as WardrobeCategory)
+                }
+                className="w-full px-3 py-2 rounded bg-surface border border-hairline text-sm"
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <div className="pt-2 flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setQuickAddKind(null)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={quickAddSaving}>
+              {quickAddSaving
+                ? 'Saving...'
+                : quickAddKind === 'brand'
+                  ? 'Add Brand'
+                  : 'Add Category'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

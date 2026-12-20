@@ -15,10 +15,14 @@ import {
   ProductStatus,
 } from '../generated/prisma/client.js';
 import type {
+  AdminCreateBrandDto,
+  AdminCreateCategoryDto,
   AdminCreateProductDto,
   AdminCreateVariantDto,
   AdminOrdersQueryDto,
   AdminProductsQueryDto,
+  AdminUpdateBrandDto,
+  AdminUpdateCategoryDto,
   AdminUpdateProductDto,
   AdminUpdateVariantDto,
   AdminUsersQueryDto,
@@ -300,7 +304,16 @@ export class AdminService {
       categoryId: product.categoryId,
       categoryName: product.category.name,
       wardrobeCategory: product.wardrobeCategory,
+      subcategory: product.subcategory,
       primaryColor: product.primaryColor,
+      secondaryColor: product.secondaryColor,
+      pattern: product.pattern,
+      material: product.material,
+      style: product.style,
+      formality: product.formality,
+      seasons: product.seasons,
+      occasions: product.occasions,
+      weightGrams: product.weightGrams,
       price: Number(product.price),
       currency: product.currency,
       status: product.status,
@@ -346,7 +359,18 @@ export class AdminService {
           brandId: dto.brandId,
           categoryId: dto.categoryId,
           wardrobeCategory: dto.wardrobeCategory,
+          subcategory: dto.subcategory?.trim() || null,
           primaryColor: dto.primaryColor.trim(),
+          secondaryColor: dto.secondaryColor?.trim() || null,
+          ...(dto.pattern !== undefined ? { pattern: dto.pattern } : {}),
+          material: dto.material?.trim() || null,
+          style: dto.style ?? null,
+          formality: dto.formality ?? null,
+          seasons: dto.seasons ?? [],
+          occasions: dto.occasions ?? [],
+          ...(dto.weightGrams !== undefined
+            ? { weightGrams: dto.weightGrams }
+            : {}),
           price: new Prisma.Decimal(dto.price),
           status: dto.status ?? ProductStatus.DRAFT,
           publishedAt:
@@ -427,8 +451,27 @@ export class AdminService {
         ...(dto.wardrobeCategory !== undefined
           ? { wardrobeCategory: dto.wardrobeCategory }
           : {}),
+        ...(dto.subcategory !== undefined
+          ? { subcategory: dto.subcategory?.trim() || null }
+          : {}),
         ...(dto.primaryColor !== undefined
           ? { primaryColor: dto.primaryColor.trim() }
+          : {}),
+        ...(dto.secondaryColor !== undefined
+          ? { secondaryColor: dto.secondaryColor?.trim() || null }
+          : {}),
+        ...(dto.pattern !== undefined ? { pattern: dto.pattern } : {}),
+        ...(dto.material !== undefined
+          ? { material: dto.material?.trim() || null }
+          : {}),
+        ...(dto.style !== undefined ? { style: dto.style ?? null } : {}),
+        ...(dto.formality !== undefined
+          ? { formality: dto.formality ?? null }
+          : {}),
+        ...(dto.seasons !== undefined ? { seasons: dto.seasons } : {}),
+        ...(dto.occasions !== undefined ? { occasions: dto.occasions } : {}),
+        ...(dto.weightGrams !== undefined
+          ? { weightGrams: dto.weightGrams }
           : {}),
         ...(dto.price !== undefined
           ? { price: new Prisma.Decimal(dto.price) }
@@ -645,6 +688,261 @@ export class AdminService {
         updated.inventoryQuantity - updated.reservedQuantity,
       ),
     };
+  }
+
+  async listBrands() {
+    const brands = await this.prisma.brand.findMany({
+      include: { _count: { select: { products: true } } },
+      orderBy: { name: 'asc' },
+    });
+    return brands.map((b) => ({
+      id: b.id,
+      name: b.name,
+      slug: b.slug,
+      description: b.description,
+      websiteUrl: b.websiteUrl,
+      productsCount: b._count.products,
+      createdAt: b.createdAt,
+    }));
+  }
+
+  async createBrand(dto: AdminCreateBrandDto) {
+    const name = dto.name.trim();
+    if (!name) {
+      throw new BadRequestException('Brand name is required.');
+    }
+    const slug = this.slugify(name);
+    if (!slug) {
+      throw new BadRequestException('Brand name must contain letters or numbers.');
+    }
+
+    const existing = await this.prisma.brand.findFirst({
+      where: {
+        OR: [
+          { name: { equals: name, mode: 'insensitive' } },
+          { slug },
+        ],
+      },
+      select: { id: true, name: true },
+    });
+    if (existing) {
+      throw new ConflictException(`Brand "${existing.name}" already exists.`);
+    }
+
+    const created = await this.prisma.brand.create({
+      data: {
+        name,
+        slug,
+        description: dto.description?.trim() || null,
+        websiteUrl: dto.websiteUrl?.trim() || null,
+      },
+    });
+    return { ...created, productsCount: 0 };
+  }
+
+  async updateBrand(brandId: string, dto: AdminUpdateBrandDto) {
+    const existing = await this.prisma.brand.findUnique({
+      where: { id: brandId },
+      include: { _count: { select: { products: true } } },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Brand not found: ${brandId}`);
+    }
+
+    let nextName = existing.name;
+    let nextSlug = existing.slug;
+    if (dto.name !== undefined) {
+      const trimmed = dto.name.trim();
+      if (!trimmed) {
+        throw new BadRequestException('Brand name cannot be empty.');
+      }
+      const slug = this.slugify(trimmed);
+      if (!slug) {
+        throw new BadRequestException('Brand name must contain letters or numbers.');
+      }
+      const duplicate = await this.prisma.brand.findFirst({
+        where: {
+          id: { not: brandId },
+          OR: [
+            { name: { equals: trimmed, mode: 'insensitive' } },
+            { slug },
+          ],
+        },
+        select: { id: true, name: true },
+      });
+      if (duplicate) {
+        throw new ConflictException(`Brand "${duplicate.name}" already exists.`);
+      }
+      nextName = trimmed;
+      nextSlug = slug;
+    }
+
+    const updated = await this.prisma.brand.update({
+      where: { id: brandId },
+      data: {
+        name: nextName,
+        slug: nextSlug,
+        ...(dto.description !== undefined
+          ? { description: dto.description?.trim() || null }
+          : {}),
+        ...(dto.websiteUrl !== undefined
+          ? { websiteUrl: dto.websiteUrl?.trim() || null }
+          : {}),
+      },
+    });
+    return { ...updated, productsCount: existing._count.products };
+  }
+
+  async deleteBrand(brandId: string) {
+    const existing = await this.prisma.brand.findUnique({
+      where: { id: brandId },
+      include: { _count: { select: { products: true } } },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Brand not found: ${brandId}`);
+    }
+    if (existing._count.products > 0) {
+      throw new ConflictException(
+        `Cannot delete "${existing.name}" because ${existing._count.products} product(s) still use this brand.`,
+      );
+    }
+    await this.prisma.brand.delete({ where: { id: brandId } });
+    return { deleted: true, id: brandId };
+  }
+
+  async listCategories() {
+    const categories = await this.prisma.category.findMany({
+      include: { _count: { select: { products: true, children: true } } },
+      orderBy: [{ displayOrder: 'asc' }, { name: 'asc' }],
+    });
+    return categories.map((c) => ({
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      description: c.description,
+      wardrobeCategory: c.wardrobeCategory,
+      displayOrder: c.displayOrder,
+      productsCount: c._count.products,
+      childrenCount: c._count.children,
+      createdAt: c.createdAt,
+    }));
+  }
+
+  async createCategory(dto: AdminCreateCategoryDto) {
+    const name = dto.name.trim();
+    if (!name) {
+      throw new BadRequestException('Category name is required.');
+    }
+    const slug = this.slugify(name);
+    if (!slug) {
+      throw new BadRequestException('Category name must contain letters or numbers.');
+    }
+
+    const existing = await this.prisma.category.findFirst({
+      where: {
+        OR: [
+          { name: { equals: name, mode: 'insensitive' } },
+          { slug },
+        ],
+      },
+      select: { id: true, name: true },
+    });
+    if (existing) {
+      throw new ConflictException(`Category "${existing.name}" already exists.`);
+    }
+
+    const created = await this.prisma.category.create({
+      data: {
+        name,
+        slug,
+        description: dto.description?.trim() || null,
+        wardrobeCategory: dto.wardrobeCategory ?? null,
+        displayOrder: dto.displayOrder ?? 0,
+      },
+    });
+    return { ...created, productsCount: 0, childrenCount: 0 };
+  }
+
+  async updateCategory(categoryId: string, dto: AdminUpdateCategoryDto) {
+    const existing = await this.prisma.category.findUnique({
+      where: { id: categoryId },
+      include: { _count: { select: { products: true, children: true } } },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Category not found: ${categoryId}`);
+    }
+
+    let nextName = existing.name;
+    let nextSlug = existing.slug;
+    if (dto.name !== undefined) {
+      const trimmed = dto.name.trim();
+      if (!trimmed) {
+        throw new BadRequestException('Category name cannot be empty.');
+      }
+      const slug = this.slugify(trimmed);
+      if (!slug) {
+        throw new BadRequestException('Category name must contain letters or numbers.');
+      }
+      const duplicate = await this.prisma.category.findFirst({
+        where: {
+          id: { not: categoryId },
+          OR: [
+            { name: { equals: trimmed, mode: 'insensitive' } },
+            { slug },
+          ],
+        },
+        select: { id: true, name: true },
+      });
+      if (duplicate) {
+        throw new ConflictException(`Category "${duplicate.name}" already exists.`);
+      }
+      nextName = trimmed;
+      nextSlug = slug;
+    }
+
+    const updated = await this.prisma.category.update({
+      where: { id: categoryId },
+      data: {
+        name: nextName,
+        slug: nextSlug,
+        ...(dto.description !== undefined
+          ? { description: dto.description?.trim() || null }
+          : {}),
+        ...(dto.wardrobeCategory !== undefined
+          ? { wardrobeCategory: dto.wardrobeCategory }
+          : {}),
+        ...(dto.displayOrder !== undefined
+          ? { displayOrder: dto.displayOrder }
+          : {}),
+      },
+    });
+    return {
+      ...updated,
+      productsCount: existing._count.products,
+      childrenCount: existing._count.children,
+    };
+  }
+
+  async deleteCategory(categoryId: string) {
+    const existing = await this.prisma.category.findUnique({
+      where: { id: categoryId },
+      include: { _count: { select: { products: true, children: true } } },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Category not found: ${categoryId}`);
+    }
+    if (existing._count.products > 0) {
+      throw new ConflictException(
+        `Cannot delete "${existing.name}" because ${existing._count.products} product(s) still use this category.`,
+      );
+    }
+    if (existing._count.children > 0) {
+      throw new ConflictException(
+        `Cannot delete "${existing.name}" because it has child categories.`,
+      );
+    }
+    await this.prisma.category.delete({ where: { id: categoryId } });
+    return { deleted: true, id: categoryId };
   }
 
   async listUsers(query: AdminUsersQueryDto) {

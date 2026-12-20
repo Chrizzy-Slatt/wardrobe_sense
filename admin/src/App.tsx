@@ -5,6 +5,7 @@ import {
   Menu,
   Package,
   ShoppingBag,
+  Tags,
   Users,
   X,
 } from 'lucide-react';
@@ -15,9 +16,10 @@ import { LoginPage } from './pages/LoginPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { CatalogPage } from './pages/CatalogPage';
+import { TaxonomyPage } from './pages/TaxonomyPage';
 import { UsersPage } from './pages/UsersPage';
 
-type NavKey = 'overview' | 'orders' | 'catalog' | 'users';
+type NavKey = 'overview' | 'orders' | 'catalog' | 'taxonomy' | 'users';
 
 export default function App() {
   const [session, setSession] = useState<AuthSession | null>(() => {
@@ -59,6 +61,13 @@ export default function App() {
           role === 'ADMIN' || role === 'CATALOG_MANAGER' || role === 'SUPPORT',
       },
       {
+        key: 'taxonomy' as const,
+        label: 'Brands & Categories',
+        icon: Tags,
+        visible:
+          role === 'ADMIN' || role === 'CATALOG_MANAGER' || role === 'SUPPORT',
+      },
+      {
         key: 'users' as const,
         label: 'Users',
         icon: Users,
@@ -93,13 +102,20 @@ export default function App() {
 
   const sidebarContent = (
     <div className="flex flex-col h-full">
-      <div className="px-6 py-6 border-b border-hairline">
-        <p className="font-mono-meta text-[9px] uppercase text-ink-muted">
-          Wardrobe Sense
-        </p>
-        <h2 className="mt-1 text-2xl font-semibold text-ink">
-          Admin Atelier
-        </h2>
+      <div className="px-6 py-6 border-b border-hairline flex items-center gap-3">
+        <img
+          src="/logo.png"
+          alt="Wardrobe Sense"
+          className="w-10 h-10 rounded border border-hairline shrink-0 object-cover"
+        />
+        <div className="min-w-0">
+          <p className="font-mono-meta text-[9px] uppercase text-ink-muted">
+            Wardrobe Sense
+          </p>
+          <h2 className="mt-0.5 text-xl font-semibold text-ink truncate">
+            Admin Atelier
+          </h2>
+        </div>
       </div>
 
       <nav className="flex-1 p-4 space-y-1">
@@ -214,6 +230,13 @@ export default function App() {
           )}
           {activePage === 'catalog' && (
             <CatalogPage
+              token={session.accessToken}
+              userRole={session.user.role}
+              onUnauthorized={handleUnauthorized}
+            />
+          )}
+          {activePage === 'taxonomy' && (
+            <TaxonomyPage
               token={session.accessToken}
               userRole={session.user.role}
               onUnauthorized={handleUnauthorized}

@@ -59,6 +59,22 @@ describe('Admin Module RBAC & Service (Phase 13)', () => {
       update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
       delete: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     },
+    brand: {
+      findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
+      findFirst: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      findUnique: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      delete: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    },
+    category: {
+      findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
+      findFirst: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      findUnique: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      delete: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    },
   };
 
   const storageService = {
@@ -91,6 +107,14 @@ describe('Admin Module RBAC & Service (Phase 13)', () => {
         AdminController.prototype.createVariant,
         AdminController.prototype.updateVariant,
         AdminController.prototype.deleteVariant,
+        AdminController.prototype.listBrands,
+        AdminController.prototype.createBrand,
+        AdminController.prototype.updateBrand,
+        AdminController.prototype.deleteBrand,
+        AdminController.prototype.listCategories,
+        AdminController.prototype.createCategory,
+        AdminController.prototype.updateCategory,
+        AdminController.prototype.deleteCategory,
         AdminController.prototype.listUsers,
       ];
 
@@ -423,6 +447,77 @@ describe('Admin Module RBAC & Service (Phase 13)', () => {
       expect(res).toEqual({ deleted: true, id: 'p-1' });
       expect(prisma.product.delete).toHaveBeenCalledWith({
         where: { id: 'p-1' },
+      });
+    });
+
+    it('rejects duplicate brand and blocks deleting brands used by products', async () => {
+      prisma.brand.findFirst.mockResolvedValueOnce({
+        id: 'b-1',
+        name: 'Aesthetic Works',
+      });
+      await expect(
+        service.createBrand({ name: 'aesthetic works' }),
+      ).rejects.toThrow(ConflictException);
+      expect(prisma.brand.create).not.toHaveBeenCalled();
+
+      prisma.brand.findUnique.mockResolvedValueOnce({
+        id: 'b-1',
+        name: 'Aesthetic Works',
+        _count: { products: 3 },
+      });
+      await expect(service.deleteBrand('b-1')).rejects.toThrow(
+        ConflictException,
+      );
+
+      prisma.brand.findUnique.mockResolvedValueOnce({
+        id: 'b-2',
+        name: 'Unused Brand',
+        _count: { products: 0 },
+      });
+      prisma.brand.delete.mockResolvedValueOnce({ id: 'b-2' });
+      await expect(service.deleteBrand('b-2')).resolves.toEqual({
+        deleted: true,
+        id: 'b-2',
+      });
+    });
+
+    it('rejects duplicate category and blocks deleting categories with products or children', async () => {
+      prisma.category.findFirst.mockResolvedValueOnce({
+        id: 'c-1',
+        name: 'Tops & Shirts',
+      });
+      await expect(
+        service.createCategory({ name: 'Tops & Shirts' }),
+      ).rejects.toThrow(ConflictException);
+      expect(prisma.category.create).not.toHaveBeenCalled();
+
+      prisma.category.findUnique.mockResolvedValueOnce({
+        id: 'c-1',
+        name: 'Tops & Shirts',
+        _count: { products: 2, children: 0 },
+      });
+      await expect(service.deleteCategory('c-1')).rejects.toThrow(
+        ConflictException,
+      );
+
+      prisma.category.findUnique.mockResolvedValueOnce({
+        id: 'c-2',
+        name: 'Parent Cat',
+        _count: { products: 0, children: 1 },
+      });
+      await expect(service.deleteCategory('c-2')).rejects.toThrow(
+        ConflictException,
+      );
+
+      prisma.category.findUnique.mockResolvedValueOnce({
+        id: 'c-3',
+        name: 'Empty Cat',
+        _count: { products: 0, children: 0 },
+      });
+      prisma.category.delete.mockResolvedValueOnce({ id: 'c-3' });
+      await expect(service.deleteCategory('c-3')).resolves.toEqual({
+        deleted: true,
+        id: 'c-3',
       });
     });
   });

@@ -1,4 +1,6 @@
 import type {
+  AdminBrand,
+  AdminCategory,
   AdminOrderDetail,
   AdminOrderListItem,
   AdminProduct,
@@ -9,6 +11,10 @@ import type {
   ProductStatus,
   ShipmentStatus,
   WardrobeCategory,
+  WardrobeOccasion,
+  WardrobePattern,
+  WardrobeSeason,
+  WardrobeStyle,
 } from './types';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '/api/v1';
@@ -174,6 +180,96 @@ export const adminApi = {
     return raw;
   },
 
+  async listAdminBrands(token: string): Promise<AdminBrand[]> {
+    return request<AdminBrand[]>('/admin/brands', {}, token);
+  },
+
+  async createBrand(
+    token: string,
+    payload: { name: string; description?: string; websiteUrl?: string },
+  ): Promise<AdminBrand> {
+    return request<AdminBrand>(
+      '/admin/brands',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  async updateBrand(
+    token: string,
+    brandId: string,
+    payload: {
+      name?: string;
+      description?: string | null;
+      websiteUrl?: string | null;
+    },
+  ): Promise<AdminBrand> {
+    return request<AdminBrand>(
+      `/admin/brands/${brandId}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  async deleteBrand(
+    token: string,
+    brandId: string,
+  ): Promise<{ deleted: boolean; id: string }> {
+    return request(
+      `/admin/brands/${brandId}`,
+      { method: 'DELETE' },
+      token,
+    );
+  },
+
+  async listAdminCategories(token: string): Promise<AdminCategory[]> {
+    return request<AdminCategory[]>('/admin/categories', {}, token);
+  },
+
+  async createCategory(
+    token: string,
+    payload: {
+      name: string;
+      wardrobeCategory?: WardrobeCategory | null;
+      description?: string;
+      displayOrder?: number;
+    },
+  ): Promise<AdminCategory> {
+    return request<AdminCategory>(
+      '/admin/categories',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  async updateCategory(
+    token: string,
+    categoryId: string,
+    payload: {
+      name?: string;
+      wardrobeCategory?: WardrobeCategory | null;
+      description?: string | null;
+      displayOrder?: number;
+    },
+  ): Promise<AdminCategory> {
+    return request<AdminCategory>(
+      `/admin/categories/${categoryId}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  async deleteCategory(
+    token: string,
+    categoryId: string,
+  ): Promise<{ deleted: boolean; id: string }> {
+    return request(
+      `/admin/categories/${categoryId}`,
+      { method: 'DELETE' },
+      token,
+    );
+  },
+
   async createProduct(
     token: string,
     payload: {
@@ -182,7 +278,16 @@ export const adminApi = {
       brandId: string;
       categoryId: string;
       wardrobeCategory: WardrobeCategory;
+      subcategory?: string;
       primaryColor: string;
+      secondaryColor?: string;
+      pattern?: WardrobePattern;
+      material?: string;
+      style?: WardrobeStyle | null;
+      formality?: number | null;
+      seasons?: WardrobeSeason[];
+      occasions?: WardrobeOccasion[];
+      weightGrams?: number;
       price: number;
       status: ProductStatus;
       imageUrl?: string;
@@ -208,7 +313,16 @@ export const adminApi = {
       brandId: string;
       categoryId: string;
       wardrobeCategory: WardrobeCategory;
+      subcategory: string | null;
       primaryColor: string;
+      secondaryColor: string | null;
+      pattern: WardrobePattern;
+      material: string | null;
+      style: WardrobeStyle | null;
+      formality: number | null;
+      seasons: WardrobeSeason[];
+      occasions: WardrobeOccasion[];
+      weightGrams: number;
       price: number;
       status: ProductStatus;
       imageUrls: string[];

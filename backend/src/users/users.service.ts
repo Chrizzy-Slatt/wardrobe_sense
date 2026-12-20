@@ -3,12 +3,15 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 
+import { validateImageBufferOrThrow } from '../common/utils/image-validation.js';
 import {
   WardrobeOccasion,
   WardrobeStyle,
 } from '../generated/prisma/client.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { StorageService } from '../storage/storage.service.js';
 import type { UpdatePreferencesDto } from './dto/update-preferences.dto.js';
 
 export interface UserProfileResult {
@@ -30,6 +33,7 @@ export interface UserPreferencesResult {
 export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly storageService: StorageService,
   ) {}
 
   async getProfile(
@@ -111,6 +115,86 @@ export class UsersService {
           onboardingCompletedAt: true,
         },
       });
+
+    return profile;
+  }
+
+  async uploadAvatar(
+    userId: string,
+    file: {
+      buffer: Buffer;
+      filename: string;
+      mimetype: string;
+    },
+  ): Promise<UserProfileResult> {
+    const validated = validateImageBufferOrThrow(file.buffer, file.mimetype);
+    const existing = await this.prisma.userProfile.findUnique({
+      where: { userId },
+      select: { avatarObjectKey: true },
+    });
+
+    const objectKey = `avatars/${userId}/${randomUUID()}.${validated.ext}`;
+    const stored = await this.storageService.storeFile(
+      file.buffer,
+      objectKey,
+      validated.mimeType,
+    );
+
+    const profile = await this.prisma.userProfile.upsert({
+      where: { userId },
+      create: {
+        userId,
+        avatarObjectKey: stored.objectKey,
+      },
+      update: {
+        avatarObjectKey: stored.objectKey,
+      },
+      select: {
+        firstName: true,
+        lastName: true,
+        displayName: true,
+        avatarObjectKey: true,
+        onboardingCompletedAt: true,
+      },
+    });
+
+    if (
+      existing?.avatarObjectKey &&
+      existing.avatarObjectKey !== stored.objectKey
+    ) {
+      await this.storageService.deleteFile(existing.avatarObjectKey);
+    }
+
+    return profile;
+  }
+
+  async deleteAvatar(userId: string): Promise<UserProfileResult> {
+    const existing = await this.prisma.userProfile.findUnique({
+      where: { userId },
+      select: { avatarObjectKey: true },
+    });
+
+    const profile = await this.prisma.userProfile.upsert({
+      where: { userId },
+      create: {
+        userId,
+        avatarObjectKey: null,
+      },
+      update: {
+        avatarObjectKey: null,
+      },
+      select: {
+        firstName: true,
+        lastName: true,
+        displayName: true,
+        avatarObjectKey: true,
+        onboardingCompletedAt: true,
+      },
+    });
+
+    if (existing?.avatarObjectKey) {
+      await this.storageService.deleteFile(existing.avatarObjectKey);
+    }
 
     return profile;
   }

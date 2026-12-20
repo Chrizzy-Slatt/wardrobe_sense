@@ -1,6 +1,8 @@
 import {
+  BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   Patch,
   Post,
@@ -47,6 +49,40 @@ export class UsersController {
       request.auth.userId,
       dto,
     );
+  }
+
+  @Post('me/avatar')
+  async uploadAvatar(
+    @Req() request: AuthenticatedRequest,
+  ): Promise<UserProfileResult> {
+    const part = await (
+      request as unknown as {
+        file: () => Promise<
+          | {
+              toBuffer: () => Promise<Buffer>;
+              filename: string;
+              mimetype: string;
+            }
+          | undefined
+        >;
+      }
+    ).file();
+    if (!part) {
+      throw new BadRequestException('Avatar image file is required.');
+    }
+    const buffer = await part.toBuffer();
+    return this.usersService.uploadAvatar(request.auth.userId, {
+      buffer,
+      filename: part.filename,
+      mimetype: part.mimetype,
+    });
+  }
+
+  @Delete('me/avatar')
+  async deleteAvatar(
+    @Req() request: AuthenticatedRequest,
+  ): Promise<UserProfileResult> {
+    return this.usersService.deleteAvatar(request.auth.userId);
   }
 
   @Post('me/onboarding/complete')

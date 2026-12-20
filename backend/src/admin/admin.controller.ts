@@ -21,10 +21,14 @@ import { Roles, RolesGuard } from '../auth/security/roles.guard.js';
 import { UserRole } from '../generated/prisma/client.js';
 import { AdminService } from './admin.service.js';
 import {
+  AdminCreateBrandDto,
+  AdminCreateCategoryDto,
   AdminCreateProductDto,
   AdminCreateVariantDto,
   AdminOrdersQueryDto,
   AdminProductsQueryDto,
+  AdminUpdateBrandDto,
+  AdminUpdateCategoryDto,
   AdminUpdateProductDto,
   AdminUpdateVariantDto,
   AdminUsersQueryDto,
@@ -132,6 +136,60 @@ export class AdminController {
     @Param('variantId', new ParseUUIDPipe()) variantId: string,
   ) {
     return this.adminService.deleteVariant(productId, variantId);
+  }
+
+  @Get('brands')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER, UserRole.SUPPORT)
+  async listBrands() {
+    return this.adminService.listBrands();
+  }
+
+  @Post('brands')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER)
+  async createBrand(@Body() dto: AdminCreateBrandDto) {
+    return this.adminService.createBrand(dto);
+  }
+
+  @Patch('brands/:id')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER)
+  async updateBrand(
+    @Param('id', new ParseUUIDPipe()) brandId: string,
+    @Body() dto: AdminUpdateBrandDto,
+  ) {
+    return this.adminService.updateBrand(brandId, dto);
+  }
+
+  @Delete('brands/:id')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER)
+  async deleteBrand(@Param('id', new ParseUUIDPipe()) brandId: string) {
+    return this.adminService.deleteBrand(brandId);
+  }
+
+  @Get('categories')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER, UserRole.SUPPORT)
+  async listCategories() {
+    return this.adminService.listCategories();
+  }
+
+  @Post('categories')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER)
+  async createCategory(@Body() dto: AdminCreateCategoryDto) {
+    return this.adminService.createCategory(dto);
+  }
+
+  @Patch('categories/:id')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER)
+  async updateCategory(
+    @Param('id', new ParseUUIDPipe()) categoryId: string,
+    @Body() dto: AdminUpdateCategoryDto,
+  ) {
+    return this.adminService.updateCategory(categoryId, dto);
+  }
+
+  @Delete('categories/:id')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER)
+  async deleteCategory(@Param('id', new ParseUUIDPipe()) categoryId: string) {
+    return this.adminService.deleteCategory(categoryId);
   }
 
   @Get('users')
