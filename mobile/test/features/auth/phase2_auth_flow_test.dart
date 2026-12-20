@@ -29,6 +29,18 @@ class _FakeAuthRepository implements AuthRepository {
   bool updatedPreferences = false;
   bool completedOnboarding = false;
   bool failUpdatePreferences = false;
+  bool loggedOut = false;
+  bool clearedSession = false;
+
+  @override
+  Future<void> logout() async {
+    loggedOut = true;
+  }
+
+  @override
+  Future<void> clearSession() async {
+    clearedSession = true;
+  }
 
   @override
   Future<String> forgotPassword(String email) async {
@@ -204,6 +216,7 @@ void main() {
 
     expect(fakeRepo.lastResetToken, 'reset-token-123');
     expect(fakeRepo.lastResetPassword, 'NewPass1234!');
+    expect(fakeRepo.clearedSession, isTrue);
     expect(find.text('Password updated'), findsOneWidget);
   });
 
@@ -269,6 +282,7 @@ void main() {
 
     expect(fakeRepo.lastCurrentPassword, 'OldPass123!');
     expect(fakeRepo.lastNewPassword, 'NewPass1234!');
+    expect(fakeRepo.loggedOut, isTrue);
   });
 
   testWidgets('P2-TC30b: OnboardingScreen saves preferences before completing onboarding', (
@@ -346,7 +360,6 @@ void main() {
 class _StaleSessionAuthRepository extends _FakeAuthRepository {
   _StaleSessionAuthRepository({required this.failRefresh});
   final bool failRefresh;
-  bool clearedSession = false;
   int _meCalls = 0;
 
   @override

@@ -46,13 +46,16 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             currentPassword: _currentController.text,
             newPassword: _newController.text,
           );
+      await ref.read(authControllerProvider.notifier).logout();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Password updated. All other sessions have been signed out.'),
+          duration: Duration(seconds: 4),
+          content: Text(
+            'Password updated. Please sign in with your new password.',
+          ),
         ),
       );
-      context.pop();
     } on DioException catch (e) {
       if (!mounted) return;
       final data = e.response?.data;
@@ -119,7 +122,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                       Text('Security Update', style: AppType.display(26)),
                       const SizedBox(height: 6),
                       Text(
-                        'Changing your password will rotate your active session and sign out all other devices.',
+                        'Changing your password will sign out all devices, including this session. You will need to sign in again with your new password.',
                         style: AppType.body(
                           13,
                           color: AppColors.secondaryMutedText,

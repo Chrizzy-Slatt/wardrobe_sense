@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../../core/storage/secure_token_storage.dart';
 import '../datasources/auth_remote_data_source.dart';
 import '../models/auth_response.dart';
@@ -35,6 +37,12 @@ abstract interface class AuthRepository {
     String? lastName,
     String? displayName,
   });
+  Future<UserProfile> uploadAvatar({
+    required Uint8List bytes,
+    required String filename,
+    required String mimeType,
+  });
+  Future<UserProfile> deleteAvatar();
   Future<UserPreferences> getPreferences();
   Future<UserPreferences> updatePreferences({
     required List<String> preferredStyles,
@@ -230,6 +238,33 @@ final class DefaultAuthRepository implements AuthRepository {
       throw Exception('No access token found');
     }
     return _remoteDataSource.revokeOtherSessions(token);
+  }
+
+  @override
+  Future<UserProfile> uploadAvatar({
+    required Uint8List bytes,
+    required String filename,
+    required String mimeType,
+  }) async {
+    final token = await _secureStorage.getAccessToken();
+    if (token == null) {
+      throw Exception('No access token found');
+    }
+    return _remoteDataSource.uploadAvatar(
+      accessToken: token,
+      bytes: bytes,
+      filename: filename,
+      mimeType: mimeType,
+    );
+  }
+
+  @override
+  Future<UserProfile> deleteAvatar() async {
+    final token = await _secureStorage.getAccessToken();
+    if (token == null) {
+      throw Exception('No access token found');
+    }
+    return _remoteDataSource.deleteAvatar(token);
   }
 
   @override

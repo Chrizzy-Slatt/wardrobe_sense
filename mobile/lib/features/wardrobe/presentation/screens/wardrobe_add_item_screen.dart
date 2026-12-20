@@ -199,6 +199,23 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
     }
   }
 
+  String _formatSubmitErrorMessage(Object error) {
+    if (error is ApiException) {
+      return error.message;
+    }
+    if (error is DioException) {
+      final statusCode = error.response?.statusCode;
+      if (statusCode != null) {
+        return ApiException.fromResponseData(
+          statusCode,
+          error.response?.data,
+        ).message;
+      }
+      return 'Unable to reach server. Please check your connection.';
+    }
+    return error.toString();
+  }
+
   String _formatAiErrorMessage(Object error) {
     if (error is ApiException) {
       return error.message;
@@ -407,6 +424,7 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
       final priceText = _purchasePriceController.text.trim();
       final price = priceText.isEmpty ? null : priceText.replaceAll(',', '.');
 
+      final currencyText = _currencyController.text.trim().toUpperCase();
       final request = CreateWardrobeItemRequest(
         name: _nameController.text.trim(),
         category: _category,
@@ -432,7 +450,7 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
             ? null
             : _brandController.text.trim(),
         purchasePrice: price,
-        currency: _currencyController.text.trim().toUpperCase(),
+        currency: currencyText.isEmpty ? null : currencyText,
         purchaseDate: _purchaseDate,
         notes: _notesController.text.trim().isEmpty
             ? null
@@ -482,10 +500,12 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
       }
     } catch (e) {
       if (mounted) {
+        final message = _formatSubmitErrorMessage(e);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to add item: $e'),
-            backgroundColor: Colors.red.shade800,
+            duration: const Duration(seconds: 4),
+            content: Text('Failed to add item: $message'),
+            backgroundColor: AppColors.danger,
           ),
         );
       }
@@ -869,8 +889,17 @@ class _WardrobeAddItemScreenState extends ConsumerState<WardrobeAddItemScreen> {
                     textCapitalization: TextCapitalization.characters,
                     decoration: const InputDecoration(
                       labelText: 'Currency',
+                      hintText: 'IDR',
                       border: OutlineInputBorder(),
                     ),
+                    validator: (value) {
+                      final trimmed = (value ?? '').trim().toUpperCase();
+                      if (trimmed.isEmpty) return null;
+                      if (!RegExp(r'^[A-Z]{3}$').hasMatch(trimmed)) {
+                        return 'Use 3 letters (e.g. IDR)';
+                      }
+                      return null;
+                    },
                   ),
                 ),
               ],

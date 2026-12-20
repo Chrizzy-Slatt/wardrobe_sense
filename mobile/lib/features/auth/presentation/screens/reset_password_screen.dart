@@ -57,6 +57,11 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             token: _tokenController.text.trim(),
             newPassword: _passwordController.text,
           );
+      if (ref.read(authControllerProvider) is AuthStateAuthenticated) {
+        await ref.read(authControllerProvider.notifier).logout();
+      } else {
+        await ref.read(authRepositoryProvider).clearSession();
+      }
       if (!mounted) return;
       setState(() {
         _completed = true;

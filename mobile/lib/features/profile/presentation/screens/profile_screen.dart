@@ -7,12 +7,14 @@ import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/locale_controller.dart';
 import '../../../../core/localization/widgets/language_selection_sheet.dart';
 import '../../../../core/localization/widgets/language_selector_button.dart';
+import '../../../../core/network/image_url_resolver.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/widgets/dev_host_selection_sheet.dart';
 import '../../../../design/design.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/dialogs/confirm_dialog.dart';
 import '../../../auth/data/models/user_preferences.dart';
+import '../../../auth/data/models/user_profile.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../widgets/style_preferences_sheet.dart';
 
@@ -34,6 +36,12 @@ class ProfileScreen extends ConsumerWidget {
     final activeLocale = ref.watch(localeControllerProvider);
     final activeLanguage = AppLanguage.fromLocale(activeLocale);
     final prefsAsync = ref.watch(userPreferencesProvider);
+    final profileAsync = ref.watch(userProfileProvider);
+    final UserProfile? profile = profileAsync.maybeWhen(
+      data: (value) => value,
+      orElse: () => null,
+    );
+    final String? avatarKey = profile?.avatarObjectKey;
     final UserPreferences? prefs = prefsAsync.maybeWhen(
       data: (value) => value,
       orElse: () => null,
@@ -110,16 +118,34 @@ class ProfileScreen extends ConsumerWidget {
                               width: 1.0,
                             ),
                           ),
-                          child: Center(
-                            child: Text(
-                              displayName.isNotEmpty
-                                  ? displayName[0].toUpperCase()
-                                  : 'W',
-                              style: AppType.display(
-                                28,
-                                color: AppColors.deepLuxuryAccent,
-                              ),
-                            ),
+                          child: ClipOval(
+                            child: (avatarKey != null && avatarKey.isNotEmpty)
+                                ? AppNetworkImage(
+                                    rawUrl: avatarKey,
+                                    fit: BoxFit.cover,
+                                    placeholder: Center(
+                                      child: Text(
+                                        displayName.isNotEmpty
+                                            ? displayName[0].toUpperCase()
+                                            : 'W',
+                                        style: AppType.display(
+                                          28,
+                                          color: AppColors.deepLuxuryAccent,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : Center(
+                                    child: Text(
+                                      displayName.isNotEmpty
+                                          ? displayName[0].toUpperCase()
+                                          : 'W',
+                                      style: AppType.display(
+                                        28,
+                                        color: AppColors.deepLuxuryAccent,
+                                      ),
+                                    ),
+                                  ),
                           ),
                         ),
                         const SizedBox(width: 16),

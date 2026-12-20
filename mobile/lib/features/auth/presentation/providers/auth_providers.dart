@@ -5,6 +5,7 @@ import '../../../../core/providers/core_providers.dart';
 import '../../../../core/storage/secure_token_storage.dart';
 import '../../data/datasources/auth_remote_data_source.dart';
 import '../../data/models/user_preferences.dart';
+import '../../data/models/user_profile.dart';
 import '../../data/repositories/auth_repository.dart';
 import 'auth_controller.dart';
 import 'auth_state.dart';
@@ -33,6 +34,24 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 /// The central auth state provider.
 final authControllerProvider =
     NotifierProvider<AuthController, AuthState>(AuthController.new);
+
+/// Persisted user profile (including avatar) isolated by authenticated userId.
+final userProfileProvider = FutureProvider.autoDispose<UserProfile?>(
+  (ref) async {
+    final authUserId =
+        ref.watch(authControllerProvider.select((s) => s.userId));
+    if (authUserId == null) {
+      return null;
+    }
+    final repo = ref.watch(authRepositoryProvider);
+    final profile = await repo.getProfile();
+    if (ref.read(authControllerProvider).userId != authUserId) {
+      return null;
+    }
+    return profile;
+  },
+  retry: (_, _) => null,
+);
 
 /// Persisted style preferences isolated by authenticated userId.
 final userPreferencesProvider =

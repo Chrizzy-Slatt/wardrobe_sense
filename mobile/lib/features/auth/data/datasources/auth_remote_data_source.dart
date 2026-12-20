@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../models/auth_response.dart';
@@ -41,6 +43,13 @@ abstract interface class AuthRemoteDataSource {
     String? lastName,
     String? displayName,
   });
+  Future<UserProfile> uploadAvatar({
+    required String accessToken,
+    required Uint8List bytes,
+    required String filename,
+    required String mimeType,
+  });
+  Future<UserProfile> deleteAvatar(String accessToken);
   Future<UserPreferences> getPreferences(String accessToken);
   Future<UserPreferences> updatePreferences({
     required String accessToken,
@@ -272,6 +281,45 @@ final class DioAuthRemoteDataSource implements AuthRemoteDataSource {
     );
     final map = _requireMap(response.data, 'revoke other sessions');
     return (map['revokedCount'] as num?)?.toInt() ?? 0;
+  }
+
+  @override
+  Future<UserProfile> uploadAvatar({
+    required String accessToken,
+    required Uint8List bytes,
+    required String filename,
+    required String mimeType,
+  }) async {
+    final parts = mimeType.split('/');
+    final mediaType = parts.length == 2
+        ? DioMediaType(parts[0], parts[1])
+        : DioMediaType('image', 'jpeg');
+    final formData = FormData.fromMap({
+      'file': MultipartFile.fromBytes(
+        bytes,
+        filename: filename,
+        contentType: mediaType,
+      ),
+    });
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/users/me/avatar',
+      data: formData,
+      options: Options(
+        headers: {'Authorization': 'Bearer $accessToken'},
+      ),
+    );
+    return UserProfile.fromJson(_requireMap(response.data, 'upload avatar'));
+  }
+
+  @override
+  Future<UserProfile> deleteAvatar(String accessToken) async {
+    final response = await _dio.delete<Map<String, dynamic>>(
+      '/users/me/avatar',
+      options: Options(
+        headers: {'Authorization': 'Bearer $accessToken'},
+      ),
+    );
+    return UserProfile.fromJson(_requireMap(response.data, 'delete avatar'));
   }
 
   @override
