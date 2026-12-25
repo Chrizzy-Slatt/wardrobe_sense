@@ -6,6 +6,7 @@ import {
   Package,
   ShoppingBag,
   Tags,
+  TicketPercent,
   Users,
   X,
 } from 'lucide-react';
@@ -17,9 +18,10 @@ import { OverviewPage } from './pages/OverviewPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { TaxonomyPage } from './pages/TaxonomyPage';
+import { VouchersPage } from './pages/VouchersPage';
 import { UsersPage } from './pages/UsersPage';
 
-type NavKey = 'overview' | 'orders' | 'catalog' | 'taxonomy' | 'users';
+type NavKey = 'overview' | 'orders' | 'catalog' | 'taxonomy' | 'vouchers' | 'users';
 
 export default function App() {
   const [session, setSession] = useState<AuthSession | null>(() => {
@@ -64,6 +66,13 @@ export default function App() {
         key: 'taxonomy' as const,
         label: 'Brands & Categories',
         icon: Tags,
+        visible:
+          role === 'ADMIN' || role === 'CATALOG_MANAGER' || role === 'SUPPORT',
+      },
+      {
+        key: 'vouchers' as const,
+        label: 'Vouchers',
+        icon: TicketPercent,
         visible:
           role === 'ADMIN' || role === 'CATALOG_MANAGER' || role === 'SUPPORT',
       },
@@ -237,6 +246,13 @@ export default function App() {
           )}
           {activePage === 'taxonomy' && (
             <TaxonomyPage
+              token={session.accessToken}
+              userRole={session.user.role}
+              onUnauthorized={handleUnauthorized}
+            />
+          )}
+          {activePage === 'vouchers' && (
+            <VouchersPage
               token={session.accessToken}
               userRole={session.user.role}
               onUnauthorized={handleUnauthorized}

@@ -6,10 +6,12 @@ import type {
   AdminProduct,
   AdminSummary,
   AdminUser,
+  AdminVoucher,
   AuthSession,
   CatalogRefItem,
   ProductStatus,
   ShipmentStatus,
+  VoucherType,
   WardrobeCategory,
   WardrobeOccasion,
   WardrobePattern,
@@ -409,6 +411,67 @@ export const adminApi = {
   ): Promise<{ deleted: boolean; id: string }> {
     return request(
       `/admin/products/${productId}`,
+      { method: 'DELETE' },
+      token,
+    );
+  },
+
+  async listAdminVouchers(token: string): Promise<AdminVoucher[]> {
+    return request<AdminVoucher[]>('/admin/vouchers', {}, token);
+  },
+
+  async createVoucher(
+    token: string,
+    payload: {
+      code: string;
+      description?: string;
+      type: VoucherType;
+      value: number;
+      minSpend?: number;
+      maxDiscount?: number | null;
+      usageLimit?: number | null;
+      perUserLimit?: number;
+      startsAt?: string | null;
+      expiresAt?: string | null;
+      isActive?: boolean;
+    },
+  ): Promise<AdminVoucher> {
+    return request<AdminVoucher>(
+      '/admin/vouchers',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  async updateVoucher(
+    token: string,
+    voucherId: string,
+    payload: Partial<{
+      description: string | null;
+      type: VoucherType;
+      value: number;
+      minSpend: number;
+      maxDiscount: number | null;
+      usageLimit: number | null;
+      perUserLimit: number;
+      startsAt: string | null;
+      expiresAt: string | null;
+      isActive: boolean;
+    }>,
+  ): Promise<AdminVoucher> {
+    return request<AdminVoucher>(
+      `/admin/vouchers/${voucherId}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      token,
+    );
+  },
+
+  async deleteVoucher(
+    token: string,
+    voucherId: string,
+  ): Promise<{ deleted: boolean; id: string }> {
+    return request(
+      `/admin/vouchers/${voucherId}`,
       { method: 'DELETE' },
       token,
     );

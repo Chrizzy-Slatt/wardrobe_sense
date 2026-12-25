@@ -25,12 +25,14 @@ import {
   AdminCreateCategoryDto,
   AdminCreateProductDto,
   AdminCreateVariantDto,
+  AdminCreateVoucherDto,
   AdminOrdersQueryDto,
   AdminProductsQueryDto,
   AdminUpdateBrandDto,
   AdminUpdateCategoryDto,
   AdminUpdateProductDto,
   AdminUpdateVariantDto,
+  AdminUpdateVoucherDto,
   AdminUsersQueryDto,
 } from './dto/admin.dto.js';
 
@@ -190,6 +192,33 @@ export class AdminController {
   @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER)
   async deleteCategory(@Param('id', new ParseUUIDPipe()) categoryId: string) {
     return this.adminService.deleteCategory(categoryId);
+  }
+
+  @Get('vouchers')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER, UserRole.SUPPORT)
+  async listVouchers() {
+    return this.adminService.listVouchers();
+  }
+
+  @Post('vouchers')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER)
+  async createVoucher(@Body() dto: AdminCreateVoucherDto) {
+    return this.adminService.createVoucher(dto);
+  }
+
+  @Patch('vouchers/:id')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER)
+  async updateVoucher(
+    @Param('id', new ParseUUIDPipe()) voucherId: string,
+    @Body() dto: AdminUpdateVoucherDto,
+  ) {
+    return this.adminService.updateVoucher(voucherId, dto);
+  }
+
+  @Delete('vouchers/:id')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER)
+  async deleteVoucher(@Param('id', new ParseUUIDPipe()) voucherId: string) {
+    return this.adminService.deleteVoucher(voucherId);
   }
 
   @Get('users')

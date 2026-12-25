@@ -166,6 +166,22 @@ final selectedShippingOptionProvider =
   SelectedShippingOptionNotifier.new,
 );
 
+class AppliedVoucherCodeNotifier extends Notifier<String?> {
+  @override
+  String? build() {
+    ref.watch(authControllerProvider.select((s) => s.userId));
+    return null;
+  }
+
+  @override
+  set state(String? value) => super.state = value;
+}
+
+final appliedVoucherCodeProvider =
+    NotifierProvider<AppliedVoucherCodeNotifier, String?>(
+  AppliedVoucherCodeNotifier.new,
+);
+
 final checkoutQuoteProvider =
     FutureProvider<CheckoutQuoteModel?>((ref) async {
   final authUserId =
@@ -179,6 +195,7 @@ final checkoutQuoteProvider =
   );
   final addressId = ref.watch(selectedAddressIdProvider);
   final shipping = ref.watch(selectedShippingOptionProvider);
+  final voucherCode = ref.watch(appliedVoucherCodeProvider);
 
   if (authUserId == null ||
       cartSignature.isEmpty ||
@@ -192,6 +209,7 @@ final checkoutQuoteProvider =
     addressId: addressId,
     courierCode: shipping.courierCode,
     serviceCode: shipping.serviceCode,
+    voucherCode: voucherCode,
   );
   if (ref.read(authControllerProvider).userId != authUserId) {
     return null;

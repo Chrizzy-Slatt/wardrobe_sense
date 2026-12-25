@@ -104,9 +104,10 @@ flutter:
     - shaders/grain.frag
     - shaders/orb.frag
 
-  # Bundled local JSON catalog asset
+  # Bundled local assets
   assets:
     - assets/data/catalog.json
+    - assets/images/app_logo_transparent.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

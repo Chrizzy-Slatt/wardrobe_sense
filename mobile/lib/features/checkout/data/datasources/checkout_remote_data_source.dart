@@ -21,6 +21,7 @@ abstract interface class CheckoutRemoteDataSource {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? voucherCode,
   });
   Future<OrderModel> createOrder({
     required String addressId,
@@ -28,6 +29,7 @@ abstract interface class CheckoutRemoteDataSource {
     required String serviceCode,
     String? quoteId,
     String? notes,
+    String? voucherCode,
   });
 
   Future<List<OrderModel>> getOrders();
@@ -101,6 +103,7 @@ final class DioCheckoutRemoteDataSource implements CheckoutRemoteDataSource {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? voucherCode,
   }) =>
       _guard(() async {
         final response = await _dio.post<Map<String, dynamic>>(
@@ -109,6 +112,8 @@ final class DioCheckoutRemoteDataSource implements CheckoutRemoteDataSource {
             'addressId': addressId,
             'courierCode': courierCode,
             'serviceCode': serviceCode,
+            if (voucherCode != null && voucherCode.trim().isNotEmpty)
+              'voucherCode': voucherCode.trim().toUpperCase(),
           },
         );
         return CheckoutQuoteModel.fromJson(response.data!);
@@ -121,6 +126,7 @@ final class DioCheckoutRemoteDataSource implements CheckoutRemoteDataSource {
     required String serviceCode,
     String? quoteId,
     String? notes,
+    String? voucherCode,
   }) =>
       _guard(() async {
         final response = await _dio.post<Map<String, dynamic>>(
@@ -131,6 +137,8 @@ final class DioCheckoutRemoteDataSource implements CheckoutRemoteDataSource {
             'serviceCode': serviceCode,
             if (quoteId != null && quoteId.isNotEmpty) 'quoteId': quoteId,
             if (notes != null && notes.isNotEmpty) 'notes': notes,
+            if (voucherCode != null && voucherCode.trim().isNotEmpty)
+              'voucherCode': voucherCode.trim().toUpperCase(),
           },
         );
         return OrderModel.fromJson(_normalizeOrderJson(response.data!));

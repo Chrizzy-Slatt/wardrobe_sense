@@ -46,6 +46,7 @@ model User {
   orders                  Order[]
   payments                Payment[]
   shippingQuotes          ShippingQuote[]
+  voucherRedemptions      VoucherRedemption[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -587,11 +588,15 @@ model Order {
   cancelledAt             DateTime?
 
   user                    User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  voucher                 Voucher?            @relation(fields: [voucherId], references: [id], onDelete: SetNull)
+  voucherId               String?             @db.Uuid
+  voucherCode             String?             @db.VarChar(40)
   items                   OrderItem[]
   inventoryMovements      InventoryMovement[]
   payments                Payment[]
   shipment                Shipment?
   shippingQuotes          ShippingQuote[]
+  voucherRedemption       VoucherRedemption?
 
   createdAt               DateTime            @default(now())
   updatedAt               DateTime            @updatedAt
@@ -786,6 +791,53 @@ model Shipment {
 
   @@index([status])
   @@index([trackingNumber])
+}
+
+enum VoucherType {
+  PERCENT
+  FIXED
+}
+
+model Voucher {
+  id           String              @id @default(uuid()) @db.Uuid
+  code         String              @unique @db.VarChar(40)
+  description  String?             @db.VarChar(255)
+  type         VoucherType
+  value        Decimal             @db.Decimal(12, 2)
+  minSpend     Decimal             @default(0) @db.Decimal(12, 2)
+  maxDiscount  Decimal?            @db.Decimal(12, 2)
+  usageLimit   Int?
+  usedCount    Int                 @default(0)
+  perUserLimit Int                 @default(1)
+  startsAt     DateTime?
+  expiresAt    DateTime?
+  isActive     Boolean             @default(true)
+
+  orders       Order[]
+  redemptions  VoucherRedemption[]
+
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([code])
+  @@index([isActive, expiresAt])
+}
+
+model VoucherRedemption {
+  id             String   @id @default(uuid()) @db.Uuid
+  voucherId      String   @db.Uuid
+  userId         String   @db.Uuid
+  orderId        String   @unique @db.Uuid
+  discountAmount Decimal  @db.Decimal(12, 2)
+
+  voucher        Voucher  @relation(fields: [voucherId], references: [id], onDelete: Restrict)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  createdAt      DateTime @default(now())
+
+  @@index([voucherId, userId])
+  @@index([userId])
 }
 
 

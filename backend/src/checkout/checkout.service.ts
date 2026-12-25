@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
 import { ShippingQuoteService, type CartWeightItemInput } from './services/shipping-quote.service.js';
+import { evaluateVoucher, normalizeVoucherCode } from './services/voucher.helper.js';
 import type { ShippingQuoteDto } from './dto/shipping-quote.dto.js';
 import type { CreateOrderDto } from './dto/create-order.dto.js';
 import { OrderStatus, InventoryMovementType } from '../generated/prisma/client.js';
@@ -237,8 +238,40 @@ export class CheckoutService {
       quoteId = savedQuote.id;
     }
 
-    const discountAmount = 0;
-    const totalAmount = subtotal + shipping.cost - discountAmount;
+    let discountAmount = 0;
+    let appliedVoucherCode: string | null = null;
+    let appliedVoucherDescription: string | null = null;
+    const requestedVoucherCode = normalizeVoucherCode(dto.voucherCode);
+    const voucherDelegate = (
+      this.prisma as unknown as { voucher?: PrismaService['voucher'] }
+    ).voucher;
+    const redemptionDelegate = (
+      this.prisma as unknown as {
+        voucherRedemption?: PrismaService['voucherRedemption'];
+      }
+    ).voucherRedemption;
+
+    if (requestedVoucherCode && voucherDelegate) {
+      const voucher = await voucherDelegate.findUnique({
+        where: { code: requestedVoucherCode },
+      });
+      const userRedemptionCount =
+        voucher && redemptionDelegate
+          ? await redemptionDelegate.count({
+              where: { voucherId: voucher.id, userId },
+            })
+          : 0;
+      const evaluated = evaluateVoucher(voucher, {
+        code: requestedVoucherCode,
+        subtotal,
+        userRedemptionCount,
+      });
+      discountAmount = evaluated.discountAmount;
+      appliedVoucherCode = evaluated.voucherCode;
+      appliedVoucherDescription = evaluated.voucherDescription;
+    }
+
+    const totalAmount = Math.max(0, subtotal + shipping.cost - discountAmount);
 
     return {
       quoteId,
@@ -251,6 +284,8 @@ export class CheckoutService {
       subtotal,
       shippingFee: shipping.cost,
       shippingOption: shipping,
+      voucherCode: appliedVoucherCode,
+      voucherDescription: appliedVoucherDescription,
       discountAmount,
       totalAmount,
       currency: 'IDR',
@@ -465,8 +500,49 @@ export class CheckoutService {
         validatedQuoteId = quote.id;
       }
 
-      const discountAmount = 0;
-      const totalAmount = subtotal + shippingOption.cost - discountAmount;
+      let discountAmount = 0;
+      let appliedVoucherId: string | null = null;
+      let appliedVoucherCode: string | null = null;
+      const requestedVoucherCode = normalizeVoucherCode(dto.voucherCode);
+      const txVoucherDelegate = (
+        tx as unknown as { voucher?: typeof tx.voucher }
+      ).voucher;
+      const txRedemptionDelegate = (
+        tx as unknown as { voucherRedemption?: typeof tx.voucherRedemption }
+      ).voucherRedemption;
+
+      if (requestedVoucherCode && txVoucherDelegate) {
+        const candidate = await txVoucherDelegate.findUnique({
+          where: { code: requestedVoucherCode },
+        });
+        if (candidate && typeof queryRawFn === 'function') {
+          await tx.$queryRaw`
+            SELECT id FROM "Voucher" WHERE id = ${candidate.id}::uuid FOR UPDATE
+          `;
+        }
+        const lockedVoucher = candidate
+          ? await txVoucherDelegate.findUnique({
+              where: { id: candidate.id },
+            })
+          : null;
+        const userRedemptionCount =
+          lockedVoucher && txRedemptionDelegate
+            ? await txRedemptionDelegate.count({
+                where: { voucherId: lockedVoucher.id, userId },
+              })
+            : 0;
+        const evaluated = evaluateVoucher(lockedVoucher, {
+          code: requestedVoucherCode,
+          subtotal,
+          userRedemptionCount,
+          now,
+        });
+        discountAmount = evaluated.discountAmount;
+        appliedVoucherId = evaluated.voucherId;
+        appliedVoucherCode = evaluated.voucherCode;
+      }
+
+      const totalAmount = Math.max(0, subtotal + shippingOption.cost - discountAmount);
 
       // 4. Generate Unique Order Number (bounded collision check)
       const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -506,6 +582,8 @@ export class CheckoutService {
           subtotal,
           shippingFee: shippingOption.cost,
           discountAmount,
+          voucherId: appliedVoucherId,
+          voucherCode: appliedVoucherCode,
           totalAmount,
           shippingAddressSnapshot: addressSnapshot,
           shippingProvider: dto.courierCode.toUpperCase(),
@@ -542,6 +620,22 @@ export class CheckoutService {
             'Shipping quote was already consumed concurrently. Please refresh your quote.',
           );
         }
+      }
+
+      // 6c. Atomically redeem voucher and increment usage counter
+      if (appliedVoucherId && txVoucherDelegate && txRedemptionDelegate) {
+        await txVoucherDelegate.update({
+          where: { id: appliedVoucherId },
+          data: { usedCount: { increment: 1 } },
+        });
+        await txRedemptionDelegate.create({
+          data: {
+            voucherId: appliedVoucherId,
+            userId,
+            orderId: order.id,
+            discountAmount,
+          },
+        });
       }
 
       // 7. Record Inventory Movements

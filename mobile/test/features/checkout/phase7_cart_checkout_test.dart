@@ -296,6 +296,7 @@ class _FakeCheckoutRepo implements CheckoutRepository {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? voucherCode,
   }) async {
     getQuoteCalls += 1;
     if (delayedQuote != null) {
@@ -320,6 +321,7 @@ class _FakeCheckoutRepo implements CheckoutRepository {
     required String serviceCode,
     String? quoteId,
     String? notes,
+    String? voucherCode,
   }) async {
     createOrderCalls += 1;
     if (delayedOrder != null) {

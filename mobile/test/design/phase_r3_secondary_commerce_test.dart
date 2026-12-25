@@ -329,6 +329,7 @@ class _FakeCheckoutRepo implements CheckoutRepository {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? voucherCode,
   }) async =>
       const CheckoutQuoteModel(
         subtotal: 529000,
@@ -358,6 +359,7 @@ class _FakeCheckoutRepo implements CheckoutRepository {
     required String serviceCode,
     String? quoteId,
     String? notes,
+    String? voucherCode,
   }) async =>
       order;
 

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/network/api_exceptions.dart';
 import '../../../../core/network/image_url_resolver.dart';
 import '../../../../design/design.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -27,11 +28,15 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final _notesController = TextEditingController();
+  final _voucherController = TextEditingController();
   bool _isSubmitting = false;
+  bool _isApplyingVoucher = false;
+  String? _voucherError;
 
   @override
   void dispose() {
     _notesController.dispose();
+    _voucherController.dispose();
     super.dispose();
   }
 
@@ -80,12 +85,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     try {
       final repo = ref.read(checkoutRepositoryProvider);
+      final voucherCode = ref.read(appliedVoucherCodeProvider);
       final order = await repo.createOrder(
         addressId: addressId,
         courierCode: shipping.courierCode,
         serviceCode: shipping.serviceCode,
         quoteId: quoteId,
         notes: _notesController.text.trim(),
+        voucherCode: voucherCode,
       );
 
       if (!mounted ||
@@ -93,7 +100,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         return;
       }
 
-      // Refresh cart & order history
+      // Reset applied voucher and refresh cart & order history
+      ref.read(appliedVoucherCodeProvider.notifier).state = null;
       ref.read(cartNotifierProvider.notifier).refreshCart();
       ref.invalidate(ordersListProvider);
 
@@ -721,13 +729,77 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     );
   }
 
+  Future<void> _applyVoucher() async {
+    final code = _voucherController.text.trim().toUpperCase();
+    if (code.isEmpty || _isApplyingVoucher) return;
+
+    final addressId = ref.read(selectedAddressIdProvider);
+    final shipping = ref.read(selectedShippingOptionProvider);
+    if (addressId == null || shipping == null) {
+      setState(() {
+        _voucherError = 'Select a shipping address and courier first.';
+      });
+      return;
+    }
+
+    setState(() {
+      _isApplyingVoucher = true;
+      _voucherError = null;
+    });
+
+    try {
+      final repo = ref.read(checkoutRepositoryProvider);
+      await repo.getQuote(
+        addressId: addressId,
+        courierCode: shipping.courierCode,
+        serviceCode: shipping.serviceCode,
+        voucherCode: code,
+      );
+      if (!mounted) return;
+      ref.read(appliedVoucherCodeProvider.notifier).state = code;
+      setState(() {
+        _voucherError = null;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _voucherError = e.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _voucherError = 'Unable to validate voucher right now.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isApplyingVoucher = false;
+        });
+      }
+    }
+  }
+
+  void _removeVoucher() {
+    ref.read(appliedVoucherCodeProvider.notifier).state = null;
+    _voucherController.clear();
+    setState(() {
+      _voucherError = null;
+    });
+  }
+
   Widget _buildVoucherCard(AsyncValue<dynamic> quoteAsync) {
+    final appliedCode = ref.watch(appliedVoucherCodeProvider);
     final discount = quoteAsync.maybeWhen(
-      data: (quote) => quote != null ? quote.discountAmount : 0,
+      data: (quote) => quote != null ? (quote.discountAmount as num) : 0,
       orElse: () => 0,
     );
+    final currencyFormat = NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    );
 
-    final hasDiscount = discount > 0;
+    final hasApplied = appliedCode != null && appliedCode.isNotEmpty;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -736,55 +808,157 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         borderRadius: BorderRadius.circular(4),
         border: Border.all(color: AppColors.hairlineDivider, width: 1.0),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.primaryCanvas,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
-            ),
-            child: Icon(
-              hasDiscount
-                  ? Icons.discount_rounded
-                  : Icons.confirmation_number_outlined,
-              size: 16,
-              color: AppColors.deepLuxuryAccent,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  hasDiscount ? 'DISCOUNT APPLIED' : 'VOUCHER',
-                  style: AppType.label(size: 9.5, color: AppColors.secondaryMutedText, weight: FontWeight.w700, tracking: 1.0),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryCanvas,
+                  shape: BoxShape.circle,
+                  border:
+                      Border.all(color: AppColors.hairlineDivider, width: 0.8),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  hasDiscount
-                      ? 'Discount applied to this checkout'
-                      : 'Standard pricing applied',
-                  style: AppType.body(12, color: AppColors.primaryTypographyInk),
+                child: Icon(
+                  hasApplied
+                      ? Icons.discount_rounded
+                      : Icons.confirmation_number_outlined,
+                  size: 15,
+                  color: AppColors.deepLuxuryAccent,
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  hasApplied ? 'VOUCHER APPLIED' : 'PROMO CODE / VOUCHER',
+                  style: AppType.label(
+                    size: 9.5,
+                    color: AppColors.secondaryMutedText,
+                    weight: FontWeight.w700,
+                    tracking: 1.0,
+                  ),
+                ),
+              ),
+              if (hasApplied)
+                TextButton(
+                  onPressed: _removeVoucher,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(44, 32),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                  ),
+                  child: Text(
+                    'REMOVE',
+                    style: AppType.label(
+                      size: 9.5,
+                      color: AppColors.danger,
+                      weight: FontWeight.w700,
+                      tracking: 0.8,
+                    ),
+                  ),
+                ),
+            ],
           ),
-          if (hasDiscount)
+          const SizedBox(height: 10),
+          if (hasApplied)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: AppColors.sageSurfaceTint,
                 borderRadius: BorderRadius.circular(AppRadius.xs),
-                border: Border.all(color: AppColors.hairlineDivider, width: 0.8),
+                border: Border.all(color: AppColors.hairlineDivider),
               ),
-              child: Text(
-                'APPLIED',
-                style: AppType.label(size: 9, color: AppColors.deepLuxuryAccent, weight: FontWeight.w700, tracking: 0.8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      appliedCode,
+                      style: AppType.monoStyle(
+                        size: 12.5,
+                        weight: FontWeight.w700,
+                        color: AppColors.deepLuxuryAccent,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ),
+                  if (discount > 0)
+                    Text(
+                      '- ${currencyFormat.format(discount)}',
+                      style: AppType.monoStyle(
+                        size: 12.5,
+                        weight: FontWeight.w700,
+                        color: AppColors.deepLuxuryAccent,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                ],
               ),
+            )
+          else ...[
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _voucherController,
+                    textCapitalization: TextCapitalization.characters,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _applyVoucher(),
+                    style: AppType.monoStyle(
+                      size: 12.5,
+                      color: AppColors.primaryTypographyInk,
+                      letterSpacing: 0.8,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Enter code (e.g. WS15)',
+                      hintStyle: AppType.body(
+                        12,
+                        color: AppColors.secondaryMutedText,
+                      ),
+                      isDense: true,
+                      filled: true,
+                      fillColor: AppColors.primaryCanvas,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 11,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
+                        borderSide:
+                            const BorderSide(color: AppColors.hairlineDivider),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
+                        borderSide:
+                            const BorderSide(color: AppColors.hairlineDivider),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                AppButton(
+                  label: 'Apply',
+                  variant: AppButtonVariant.outline,
+                  height: 40,
+                  expand: false,
+                  isLoading: _isApplyingVoucher,
+                  onPressed: _isApplyingVoucher ? null : _applyVoucher,
+                ),
+              ],
             ),
+            if (_voucherError != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _voucherError!,
+                style: AppType.body(
+                  11.5,
+                  color: AppColors.danger,
+                  height: 1.35,
+                ),
+              ),
+            ],
+          ],
         ],
       ),
     );

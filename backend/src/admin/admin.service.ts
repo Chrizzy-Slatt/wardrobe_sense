@@ -13,18 +13,21 @@ import {
   OrderStatus,
   Prisma,
   ProductStatus,
+  VoucherType,
 } from '../generated/prisma/client.js';
 import type {
   AdminCreateBrandDto,
   AdminCreateCategoryDto,
   AdminCreateProductDto,
   AdminCreateVariantDto,
+  AdminCreateVoucherDto,
   AdminOrdersQueryDto,
   AdminProductsQueryDto,
   AdminUpdateBrandDto,
   AdminUpdateCategoryDto,
   AdminUpdateProductDto,
   AdminUpdateVariantDto,
+  AdminUpdateVoucherDto,
   AdminUsersQueryDto,
 } from './dto/admin.dto.js';
 
@@ -943,6 +946,184 @@ export class AdminService {
     }
     await this.prisma.category.delete({ where: { id: categoryId } });
     return { deleted: true, id: categoryId };
+  }
+
+  async listVouchers() {
+    const vouchers = await this.prisma.voucher.findMany({
+      include: { _count: { select: { redemptions: true } } },
+      orderBy: { createdAt: 'desc' },
+    });
+    return vouchers.map((v) => ({
+      id: v.id,
+      code: v.code,
+      description: v.description,
+      type: v.type,
+      value: Number(v.value),
+      minSpend: Number(v.minSpend),
+      maxDiscount: v.maxDiscount !== null ? Number(v.maxDiscount) : null,
+      usageLimit: v.usageLimit,
+      usedCount: v.usedCount,
+      perUserLimit: v.perUserLimit,
+      startsAt: v.startsAt,
+      expiresAt: v.expiresAt,
+      isActive: v.isActive,
+      redemptionsCount: v._count.redemptions,
+      createdAt: v.createdAt,
+    }));
+  }
+
+  async createVoucher(dto: AdminCreateVoucherDto) {
+    const code = dto.code.trim().toUpperCase().replace(/\s+/g, '');
+    if (!/^[A-Z0-9_-]{3,40}$/.test(code)) {
+      throw new BadRequestException(
+        'Voucher code must be 3–40 characters (letters, numbers, hyphen, or underscore).',
+      );
+    }
+    if (dto.type === VoucherType.PERCENT && (dto.value <= 0 || dto.value > 100)) {
+      throw new BadRequestException('Percentage voucher value must be between 1 and 100.');
+    }
+
+    const existing = await this.prisma.voucher.findUnique({
+      where: { code },
+      select: { id: true },
+    });
+    if (existing) {
+      throw new ConflictException(`Voucher code "${code}" already exists.`);
+    }
+
+    const startsAt = dto.startsAt ? new Date(dto.startsAt) : null;
+    const expiresAt = dto.expiresAt ? new Date(dto.expiresAt) : null;
+    if (startsAt && Number.isNaN(startsAt.getTime())) {
+      throw new BadRequestException('Invalid startsAt date.');
+    }
+    if (expiresAt && Number.isNaN(expiresAt.getTime())) {
+      throw new BadRequestException('Invalid expiresAt date.');
+    }
+    if (startsAt && expiresAt && expiresAt.getTime() <= startsAt.getTime()) {
+      throw new BadRequestException('Expiry date must be after start date.');
+    }
+
+    const created = await this.prisma.voucher.create({
+      data: {
+        code,
+        description: dto.description?.trim() || null,
+        type: dto.type,
+        value: new Prisma.Decimal(dto.value),
+        minSpend: new Prisma.Decimal(dto.minSpend ?? 0),
+        maxDiscount:
+          dto.maxDiscount !== undefined && dto.maxDiscount !== null
+            ? new Prisma.Decimal(dto.maxDiscount)
+            : null,
+        usageLimit: dto.usageLimit ?? null,
+        perUserLimit: dto.perUserLimit ?? 1,
+        startsAt,
+        expiresAt,
+        isActive: dto.isActive ?? true,
+      },
+    });
+    return {
+      ...created,
+      value: Number(created.value),
+      minSpend: Number(created.minSpend),
+      maxDiscount:
+        created.maxDiscount !== null ? Number(created.maxDiscount) : null,
+      redemptionsCount: 0,
+    };
+  }
+
+  async updateVoucher(voucherId: string, dto: AdminUpdateVoucherDto) {
+    const existing = await this.prisma.voucher.findUnique({
+      where: { id: voucherId },
+      include: { _count: { select: { redemptions: true } } },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Voucher not found: ${voucherId}`);
+    }
+
+    const nextType = dto.type ?? existing.type;
+    const nextValue = dto.value ?? Number(existing.value);
+    if (nextType === VoucherType.PERCENT && (nextValue <= 0 || nextValue > 100)) {
+      throw new BadRequestException('Percentage voucher value must be between 1 and 100.');
+    }
+
+    const startsAt =
+      dto.startsAt !== undefined
+        ? dto.startsAt
+          ? new Date(dto.startsAt)
+          : null
+        : existing.startsAt;
+    const expiresAt =
+      dto.expiresAt !== undefined
+        ? dto.expiresAt
+          ? new Date(dto.expiresAt)
+          : null
+        : existing.expiresAt;
+
+    if (startsAt && Number.isNaN(startsAt.getTime())) {
+      throw new BadRequestException('Invalid startsAt date.');
+    }
+    if (expiresAt && Number.isNaN(expiresAt.getTime())) {
+      throw new BadRequestException('Invalid expiresAt date.');
+    }
+    if (startsAt && expiresAt && expiresAt.getTime() <= startsAt.getTime()) {
+      throw new BadRequestException('Expiry date must be after start date.');
+    }
+
+    const updated = await this.prisma.voucher.update({
+      where: { id: voucherId },
+      data: {
+        ...(dto.description !== undefined
+          ? { description: dto.description?.trim() || null }
+          : {}),
+        ...(dto.type !== undefined ? { type: dto.type } : {}),
+        ...(dto.value !== undefined
+          ? { value: new Prisma.Decimal(dto.value) }
+          : {}),
+        ...(dto.minSpend !== undefined
+          ? { minSpend: new Prisma.Decimal(dto.minSpend) }
+          : {}),
+        ...(dto.maxDiscount !== undefined
+          ? {
+              maxDiscount:
+                dto.maxDiscount === null
+                  ? null
+                  : new Prisma.Decimal(dto.maxDiscount),
+            }
+          : {}),
+        ...(dto.usageLimit !== undefined ? { usageLimit: dto.usageLimit } : {}),
+        ...(dto.perUserLimit !== undefined
+          ? { perUserLimit: dto.perUserLimit }
+          : {}),
+        ...(dto.startsAt !== undefined ? { startsAt } : {}),
+        ...(dto.expiresAt !== undefined ? { expiresAt } : {}),
+        ...(dto.isActive !== undefined ? { isActive: dto.isActive } : {}),
+      },
+    });
+    return {
+      ...updated,
+      value: Number(updated.value),
+      minSpend: Number(updated.minSpend),
+      maxDiscount:
+        updated.maxDiscount !== null ? Number(updated.maxDiscount) : null,
+      redemptionsCount: existing._count.redemptions,
+    };
+  }
+
+  async deleteVoucher(voucherId: string) {
+    const existing = await this.prisma.voucher.findUnique({
+      where: { id: voucherId },
+      include: { _count: { select: { redemptions: true } } },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Voucher not found: ${voucherId}`);
+    }
+    if (existing.usedCount > 0 || existing._count.redemptions > 0) {
+      throw new ConflictException(
+        'Cannot delete a voucher that has already been redeemed. Disable it instead.',
+      );
+    }
+    await this.prisma.voucher.delete({ where: { id: voucherId } });
+    return { deleted: true, id: voucherId };
   }
 
   async listUsers(query: AdminUsersQueryDto) {

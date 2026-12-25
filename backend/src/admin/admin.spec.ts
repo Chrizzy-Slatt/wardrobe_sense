@@ -75,6 +75,13 @@ describe('Admin Module RBAC & Service (Phase 13)', () => {
       update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
       delete: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
     },
+    voucher: {
+      findMany: jest.fn<(...args: unknown[]) => Promise<unknown[]>>(),
+      findUnique: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      create: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      update: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+      delete: jest.fn<(...args: unknown[]) => Promise<unknown>>(),
+    },
   };
 
   const storageService = {
@@ -115,6 +122,10 @@ describe('Admin Module RBAC & Service (Phase 13)', () => {
         AdminController.prototype.createCategory,
         AdminController.prototype.updateCategory,
         AdminController.prototype.deleteCategory,
+        AdminController.prototype.listVouchers,
+        AdminController.prototype.createVoucher,
+        AdminController.prototype.updateVoucher,
+        AdminController.prototype.deleteVoucher,
         AdminController.prototype.listUsers,
       ];
 
@@ -518,6 +529,38 @@ describe('Admin Module RBAC & Service (Phase 13)', () => {
       await expect(service.deleteCategory('c-3')).resolves.toEqual({
         deleted: true,
         id: 'c-3',
+      });
+    });
+
+    it('rejects duplicate voucher codes and blocks deleting redeemed vouchers', async () => {
+      prisma.voucher.findUnique.mockResolvedValueOnce({ id: 'v-1' });
+      await expect(
+        service.createVoucher({
+          code: 'ws15',
+          type: 'PERCENT',
+          value: 15,
+        }),
+      ).rejects.toThrow(ConflictException);
+      expect(prisma.voucher.create).not.toHaveBeenCalled();
+
+      prisma.voucher.findUnique.mockResolvedValueOnce({
+        id: 'v-1',
+        usedCount: 2,
+        _count: { redemptions: 2 },
+      });
+      await expect(service.deleteVoucher('v-1')).rejects.toThrow(
+        ConflictException,
+      );
+
+      prisma.voucher.findUnique.mockResolvedValueOnce({
+        id: 'v-2',
+        usedCount: 0,
+        _count: { redemptions: 0 },
+      });
+      prisma.voucher.delete.mockResolvedValueOnce({ id: 'v-2' });
+      await expect(service.deleteVoucher('v-2')).resolves.toEqual({
+        deleted: true,
+        id: 'v-2',
       });
     });
   });

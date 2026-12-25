@@ -19,6 +19,7 @@ abstract interface class CheckoutRepository {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? voucherCode,
   });
   Future<OrderModel> createOrder({
     required String addressId,
@@ -26,6 +27,7 @@ abstract interface class CheckoutRepository {
     required String serviceCode,
     String? quoteId,
     String? notes,
+    String? voucherCode,
   });
 
   Future<List<OrderModel>> getOrders();
@@ -69,11 +71,13 @@ final class DefaultCheckoutRepository implements CheckoutRepository {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? voucherCode,
   }) =>
       _remote.getQuote(
         addressId: addressId,
         courierCode: courierCode,
         serviceCode: serviceCode,
+        voucherCode: voucherCode,
       );
 
   @override
@@ -83,6 +87,7 @@ final class DefaultCheckoutRepository implements CheckoutRepository {
     required String serviceCode,
     String? quoteId,
     String? notes,
+    String? voucherCode,
   }) =>
       _remote.createOrder(
         addressId: addressId,
@@ -90,6 +95,7 @@ final class DefaultCheckoutRepository implements CheckoutRepository {
         serviceCode: serviceCode,
         quoteId: quoteId,
         notes: notes,
+        voucherCode: voucherCode,
       );
 
   @override

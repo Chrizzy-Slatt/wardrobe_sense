@@ -164,6 +164,7 @@ class _QaCheckoutRepo implements CheckoutRepository {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? voucherCode,
   }) async =>
       const CheckoutQuoteModel(
         subtotal: 1250000,
@@ -187,6 +188,7 @@ class _QaCheckoutRepo implements CheckoutRepository {
     required String serviceCode,
     String? quoteId,
     String? notes,
+    String? voucherCode,
   }) async =>
       order;
 

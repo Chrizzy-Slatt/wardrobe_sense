@@ -302,3 +302,23 @@ export interface AdminUser {
   wardrobeItemsCount: number;
   createdAt: string;
 }
+
+export type VoucherType = 'PERCENT' | 'FIXED';
+
+export interface AdminVoucher {
+  id: string;
+  code: string;
+  description: string | null;
+  type: VoucherType;
+  value: number;
+  minSpend: number;
+  maxDiscount: number | null;
+  usageLimit: number | null;
+  usedCount: number;
+  perUserLimit: number;
+  startsAt: string | null;
+  expiresAt: string | null;
+  isActive: boolean;
+  redemptionsCount: number;
+  createdAt: string;
+}

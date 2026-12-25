@@ -21,4 +21,9 @@ export class CreateOrderDto {
   @IsOptional()
   @MaxLength(500)
   notes?: string;
+
+  @IsString()
+  @IsOptional()
+  @MaxLength(40)
+  voucherCode?: string;
 }

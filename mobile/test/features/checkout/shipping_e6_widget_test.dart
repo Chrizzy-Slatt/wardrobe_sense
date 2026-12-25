@@ -33,6 +33,7 @@ class _E6CheckoutRepo implements CheckoutRepository {
     required String serviceCode,
     String? quoteId,
     String? notes,
+    String? voucherCode,
   }) =>
       throw UnimplementedError();
 
@@ -58,6 +59,7 @@ class _E6CheckoutRepo implements CheckoutRepository {
     required String addressId,
     required String courierCode,
     required String serviceCode,
+    String? voucherCode,
   }) =>
       throw UnimplementedError();
 
