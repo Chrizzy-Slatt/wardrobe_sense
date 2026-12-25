@@ -14,6 +14,7 @@ import '../../data/models/product_model.dart';
 import '../providers/shop_providers.dart';
 import '../widgets/catalog_filter_sheet.dart';
 import '../widgets/category_chip_bar.dart';
+import '../widgets/guest_auth_prompt.dart';
 import '../widgets/product_card.dart';
 
 class ShopHomeScreen extends ConsumerStatefulWidget {
@@ -210,8 +211,26 @@ class _ShopHomeScreenState extends ConsumerState<ShopHomeScreen> {
                       wishlistCount: wishlistCount,
                       cartCount: cartCount,
                       onFilter: () => CatalogFilterSheet.show(context),
-                      onWishlist: () => context.push('/shop/wishlist'),
-                      onCart: () => context.push('/cart'),
+                      onWishlist: () {
+                        if (!ensureAuthenticatedOrPromptLogin(
+                          context,
+                          ref,
+                          message: 'Sign in to view your wishlist.',
+                        )) {
+                          return;
+                        }
+                        context.push('/shop/wishlist');
+                      },
+                      onCart: () {
+                        if (!ensureAuthenticatedOrPromptLogin(
+                          context,
+                          ref,
+                          message: 'Sign in to view your shopping bag.',
+                        )) {
+                          return;
+                        }
+                        context.push('/cart');
+                      },
                     ),
                   ),
                   SliverToBoxAdapter(
@@ -681,8 +700,10 @@ class _RecommendedRail extends ConsumerWidget {
       data: (recommended) {
         if (recommended.isEmpty) return const SizedBox.shrink();
 
+        const railCardWidth = 170.0;
         final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-        final railHeight = 278.0 + (textScale.clamp(1.0, 1.45) - 1.0) * 60.0;
+        final railHeight =
+            railCardWidth * (4 / 3) + 86.0 * textScale.clamp(1.0, 1.45);
 
         return Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 16),
@@ -728,7 +749,7 @@ class _RecommendedRail extends ConsumerWidget {
                   itemBuilder: (context, index) {
                     final product = recommended[index];
                     return SizedBox(
-                      width: 190,
+                      width: railCardWidth,
                       child: ProductCard(
                         product: product,
                         onTap: () =>

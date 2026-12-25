@@ -65,10 +65,17 @@ class _RouterAuthNotifier extends ChangeNotifier {
       return isGoingToSplash ? null : '/splash';
     }
 
-    // 2. Unauthenticated or Error state — allow auth routes, redirect anything else to login.
+    // 2. Unauthenticated or Error state — allow auth and guest-browseable shop routes;
+    // send splash to /shop and redirect protected routes to /auth/login.
     if (authState is AuthStateUnauthenticated || authState is AuthStateError) {
-      if (isGoingToAuth) {
+      final isGuestShopRoute = location == '/shop' ||
+          location.startsWith('/shop/product/') ||
+          location == '/shop/json-catalog';
+      if (isGoingToAuth || isGuestShopRoute) {
         return null;
+      }
+      if (isGoingToSplash) {
+        return '/shop';
       }
       return '/auth/login';
     }

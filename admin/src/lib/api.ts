@@ -4,6 +4,7 @@ import type {
   AdminOrderDetail,
   AdminOrderListItem,
   AdminProduct,
+  AdminReview,
   AdminSummary,
   AdminUser,
   AdminVoucher,
@@ -486,5 +487,23 @@ export const adminApi = {
     if (params.q?.trim()) qs.set('q', params.q.trim());
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     return request<AdminUser[]>(`/admin/users${suffix}`, {}, token);
+  },
+
+  async listReviews(
+    token: string,
+    params: { rating?: number; q?: string },
+  ): Promise<AdminReview[]> {
+    const qs = new URLSearchParams();
+    if (params.rating) qs.set('rating', String(params.rating));
+    if (params.q?.trim()) qs.set('q', params.q.trim());
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request<AdminReview[]>(`/admin/reviews${suffix}`, {}, token);
+  },
+
+  async deleteReview(
+    token: string,
+    reviewId: string,
+  ): Promise<{ deleted: boolean; id: string }> {
+    return request(`/admin/reviews/${reviewId}`, { method: 'DELETE' }, token);
   },
 };

@@ -1,8 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../design/design.dart';
 import '../../../checkout/data/models/order_model.dart';
+import '../../../shop/presentation/providers/shop_providers.dart';
+import '../../../shop/presentation/widgets/product_reviews_section.dart';
 import '../../data/models/payment_model.dart';
 import '../providers/payment_sync_controller.dart';
 import 'payment_channel_selector.dart';
@@ -87,12 +90,15 @@ class OrderItemsSummaryCard extends StatelessWidget {
   const OrderItemsSummaryCard({
     super.key,
     required this.order,
+    this.enableReviewActions = false,
   });
 
   final OrderModel order;
+  final bool enableReviewActions;
 
   @override
   Widget build(BuildContext context) {
+    final isDelivered = order.status.toUpperCase() == 'DELIVERED';
     if (order.items.isNotEmpty) {
       return DossierCard(
         child: Column(
@@ -105,7 +111,14 @@ class OrderItemsSummaryCard extends StatelessWidget {
             const SizedBox(height: 14),
             const Divider(height: 1, color: AppColors.hairlineDivider),
             const SizedBox(height: 14),
-            ...order.items.map((item) => _OrderItemRow(item: item, currency: order.currency)),
+            ...order.items.map(
+              (item) => _OrderItemRow(
+                item: item,
+                orderId: order.id,
+                currency: order.currency,
+                showReviewAction: enableReviewActions && isDelivered,
+              ),
+            ),
           ],
         ),
       );
@@ -156,10 +169,17 @@ class OrderItemsSummaryCard extends StatelessWidget {
 }
 
 class _OrderItemRow extends StatelessWidget {
-  const _OrderItemRow({required this.item, required this.currency});
+  const _OrderItemRow({
+    required this.item,
+    required this.orderId,
+    required this.currency,
+    this.showReviewAction = false,
+  });
 
   final OrderItemModel item;
+  final String orderId;
   final String currency;
+  final bool showReviewAction;
 
   @override
   Widget build(BuildContext context) {
@@ -245,11 +265,105 @@ class _OrderItemRow extends StatelessWidget {
                   ),
                   style: AppType.label(size: 12.5, color: AppColors.primaryTypographyInk, weight: FontWeight.w700),
                 ),
+                if (showReviewAction && item.productId.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  _OrderItemReviewAction(
+                    orderId: orderId,
+                    productId: item.productId,
+                    productName: item.productName,
+                  ),
+                ],
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _OrderItemReviewAction extends ConsumerWidget {
+  const _OrderItemReviewAction({
+    required this.orderId,
+    required this.productId,
+    required this.productName,
+  });
+
+  final String orderId;
+  final String productId;
+  final String productName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reviewsAsync = ref.watch(
+      orderItemReviewProvider((productId: productId, orderId: orderId)),
+    );
+
+    return reviewsAsync.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (summary) {
+        if (summary.hasReviewed) {
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.sageSurfaceTint,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.check_circle_outline_rounded,
+                  size: 14,
+                  color: AppColors.deepLuxuryAccent,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  'Reviewed (${summary.myReview?.rating ?? 5}★)',
+                  style: AppType.label(
+                    size: 11,
+                    weight: FontWeight.w600,
+                    color: AppColors.deepLuxuryAccent,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        if (!summary.canReview) {
+          return const SizedBox.shrink();
+        }
+
+        return OutlinedButton.icon(
+          onPressed: () => showWriteProductReviewSheet(
+            context,
+            ref,
+            productId: productId,
+            productName: productName,
+            orderId: orderId,
+          ),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.deepLuxuryAccent,
+            side: const BorderSide(color: AppColors.deepLuxuryAccent),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            minimumSize: const Size(0, 34),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+          ),
+          icon: const Icon(Icons.star_outline_rounded, size: 16),
+          label: Text(
+            'Write Review',
+            style: AppType.label(
+              size: 11.5,
+              weight: FontWeight.w600,
+              color: AppColors.deepLuxuryAccent,
+            ),
+          ),
+        );
+      },
     );
   }
 }

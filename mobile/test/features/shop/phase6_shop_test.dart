@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +16,7 @@ import 'package:wardrobe_sense/features/shop/data/models/category_model.dart';
 import 'package:wardrobe_sense/features/shop/data/models/product_compatibility_model.dart';
 import 'package:wardrobe_sense/features/shop/data/models/product_list_response_model.dart';
 import 'package:wardrobe_sense/features/shop/data/models/product_model.dart';
+import 'package:wardrobe_sense/features/shop/data/models/product_review_model.dart';
 import 'package:wardrobe_sense/features/shop/data/models/product_variant_model.dart';
 import 'package:wardrobe_sense/features/shop/data/models/wishlist_item_model.dart';
 import 'package:wardrobe_sense/features/shop/data/repositories/catalog_repository.dart';
@@ -178,6 +181,49 @@ class _FakeCatalogRepo implements CatalogRepository {
     }
     return !isCurrentlyWishlisted;
   }
+
+  @override
+  Future<ProductReviewsSummaryModel> getProductReviews(
+    String idOrSlug, {
+    String? orderId,
+  }) async =>
+      ProductReviewsSummaryModel(
+        productId: idOrSlug,
+        averageRating: 0,
+        totalReviews: 0,
+        ratingBreakdown: const {5: 0, 4: 0, 3: 0, 2: 0, 1: 0},
+        canReview: false,
+        hasReviewed: false,
+        reviews: const <ProductReviewModel>[],
+      );
+
+  @override
+  Future<ProductReviewModel> createProductReview({
+    required String idOrSlug,
+    required int rating,
+    String? orderId,
+    String? comment,
+    List<String> photoUrls = const <String>[],
+  }) async =>
+      ProductReviewModel(
+        id: 'rev-fake',
+        productId: idOrSlug,
+        rating: rating,
+        authorName: 'Fake User',
+        isVerifiedPurchase: true,
+        isMine: true,
+        createdAt: DateTime.now(),
+        comment: comment,
+        photoUrls: photoUrls,
+      );
+
+  @override
+  Future<String> uploadReviewPhoto({
+    required Uint8List bytes,
+    required String filename,
+    String mimeType = 'image/jpeg',
+  }) async =>
+      '/uploads/reviews/fake.jpg';
 }
 
 void main() {

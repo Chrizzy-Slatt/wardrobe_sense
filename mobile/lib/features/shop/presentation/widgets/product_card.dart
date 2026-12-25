@@ -5,6 +5,7 @@ import '../../../../design/design.dart';
 import '../../data/models/product_model.dart';
 import '../../data/models/product_variant_model.dart';
 import '../providers/shop_providers.dart';
+import 'guest_auth_prompt.dart';
 
 /// Thin Riverpod-connected wrapper around the canonical [ProductCardView].
 class ProductCard extends ConsumerWidget {
@@ -46,6 +47,13 @@ class ProductCard extends ConsumerWidget {
       heroTag: 'product-image-${product.id}',
       onTap: onTap,
       onWishlistTap: () async {
+        if (!ensureAuthenticatedOrPromptLogin(
+          context,
+          ref,
+          message: 'Sign in to save items to your wishlist.',
+        )) {
+          return;
+        }
         try {
           await ref
               .read(wishlistNotifierProvider.notifier)

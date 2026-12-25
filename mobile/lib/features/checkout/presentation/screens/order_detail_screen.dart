@@ -225,7 +225,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            OrderItemsSummaryCard(order: order),
+                            OrderItemsSummaryCard(order: order, enableReviewActions: true),
                             if (order.items.isNotEmpty ||
                                 order.firstItemName != null)
                               const SizedBox(height: 16),
@@ -270,7 +270,7 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen>
                 if (hasSyncNotice) const SizedBox(height: 16),
                 summaryWidget,
                 const SizedBox(height: 16),
-                OrderItemsSummaryCard(order: order),
+                OrderItemsSummaryCard(order: order, enableReviewActions: true),
                 if (order.items.isNotEmpty || order.firstItemName != null)
                   const SizedBox(height: 16),
                 ShippingDestinationCard(shippingAddress: order.shippingAddress),

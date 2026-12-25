@@ -1185,6 +1185,111 @@ export class AdminService {
     }));
   }
 
+  async listReviews(params?: { rating?: number; q?: string }) {
+    const search = params?.q?.trim();
+    const reviews = await this.prisma.productReview.findMany({
+      where: {
+        ...(params?.rating ? { rating: params.rating } : {}),
+        ...(search
+          ? {
+              OR: [
+                { comment: { contains: search, mode: 'insensitive' } },
+                { product: { name: { contains: search, mode: 'insensitive' } } },
+                { user: { email: { contains: search, mode: 'insensitive' } } },
+                {
+                  user: {
+                    profile: {
+                      displayName: { contains: search, mode: 'insensitive' },
+                    },
+                  },
+                },
+              ],
+            }
+          : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+      include: {
+        product: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+        user: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                displayName: true,
+                firstName: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return reviews.map((r) => ({
+      id: r.id,
+      productId: r.productId,
+      productName: r.product?.name ?? 'Unknown Product',
+      productSlug: r.product?.slug ?? '',
+      userId: r.userId,
+      authorName:
+        r.user?.profile?.displayName?.trim() ||
+        r.user?.profile?.firstName?.trim() ||
+        'Wardrobe Member',
+      authorEmail: r.user?.email ?? '',
+      rating: r.rating,
+      comment: r.comment,
+      photoUrls: r.photoUrls,
+      variantLabel: r.variantLabel,
+      isVerifiedPurchase: r.isVerifiedPurchase,
+      createdAt: r.createdAt,
+    }));
+  }
+
+  async deleteReview(reviewId: string) {
+    const existing = await this.prisma.productReview.findUnique({
+      where: { id: reviewId },
+      select: { id: true, productId: true },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Review not found: ${reviewId}`);
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.productReview.delete({
+        where: { id: reviewId },
+      });
+
+      const aggregate = await tx.productReview.aggregate({
+        where: { productId: existing.productId },
+        _avg: { rating: true },
+        _count: { _all: true },
+      });
+
+      const nextCount = aggregate._count._all;
+      const nextAvg =
+        nextCount > 0 && aggregate._avg.rating != null
+          ? Math.round(aggregate._avg.rating * 10) / 10
+          : 0;
+
+      await tx.product.update({
+        where: { id: existing.productId },
+        data: {
+          rating: nextAvg,
+          reviewCount: nextCount,
+        },
+      });
+    });
+
+    return { deleted: true, id: reviewId };
+  }
+
   private normalizeImageUrls(
     imageUrls?: string[],
     fallbackSingle?: string,

@@ -12,7 +12,9 @@ import '../../../cart/presentation/providers/cart_providers.dart';
 import '../../data/models/product_model.dart';
 import '../../data/models/product_variant_model.dart';
 import '../providers/shop_providers.dart';
+import '../widgets/guest_auth_prompt.dart';
 import '../widgets/product_compatibility_section.dart';
+import '../widgets/product_reviews_section.dart';
 import '../widgets/product_variant_selector.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
@@ -67,6 +69,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     ProductModel product,
     ProductVariantModel? selectedVariant,
   ) async {
+    if (!ensureAuthenticatedOrPromptLogin(
+      context,
+      ref,
+      message: 'Sign in to add items to your bag.',
+    )) {
+      return;
+    }
     if (_isAddingToBag) return;
     HapticFeedback.mediumImpact();
 
@@ -169,6 +178,13 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             : 'Save to wishlist',
                         focusRadius: AppRadius.pill,
                         onTap: () async {
+                          if (!ensureAuthenticatedOrPromptLogin(
+                            context,
+                            ref,
+                            message: 'Sign in to save items to your wishlist.',
+                          )) {
+                            return;
+                          }
                           try {
                             await ref
                                 .read(wishlistNotifierProvider.notifier)
@@ -390,6 +406,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         ),
         const SizedBox(height: 20),
         _SpecsGrid(product: product),
+        const SizedBox(height: 28),
+        ProductReviewsSection(product: product),
         const SizedBox(height: 36),
       ],
     );

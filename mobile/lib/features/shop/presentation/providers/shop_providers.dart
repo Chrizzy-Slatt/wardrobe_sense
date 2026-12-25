@@ -8,6 +8,7 @@ import '../../data/models/category_model.dart';
 import '../../data/models/product_compatibility_model.dart';
 import '../../data/models/product_list_response_model.dart';
 import '../../data/models/product_model.dart';
+import '../../data/models/product_review_model.dart';
 import '../../data/models/wishlist_item_model.dart';
 import '../../data/repositories/catalog_repository.dart';
 
@@ -310,3 +311,18 @@ final wishlistNotifierProvider =
     AsyncNotifierProvider<WishlistNotifier, List<WishlistItemModel>>(
   WishlistNotifier.new,
 );
+
+final productReviewsProvider = FutureProvider.autoDispose
+    .family<ProductReviewsSummaryModel, String>((ref, idOrSlug) async {
+  ref.watch(authControllerProvider.select((s) => s.userId));
+  final repo = ref.watch(catalogRepositoryProvider);
+  return repo.getProductReviews(idOrSlug);
+});
+
+final orderItemReviewProvider = FutureProvider.autoDispose.family<
+    ProductReviewsSummaryModel,
+    ({String productId, String orderId})>((ref, params) async {
+  ref.watch(authControllerProvider.select((s) => s.userId));
+  final repo = ref.watch(catalogRepositoryProvider);
+  return repo.getProductReviews(params.productId, orderId: params.orderId);
+});

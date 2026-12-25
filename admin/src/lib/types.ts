@@ -322,3 +322,19 @@ export interface AdminVoucher {
   redemptionsCount: number;
   createdAt: string;
 }
+
+export interface AdminReview {
+  id: string;
+  productId: string;
+  productName: string;
+  productSlug: string;
+  userId: string;
+  authorName: string;
+  authorEmail: string;
+  rating: number;
+  comment: string | null;
+  photoUrls: string[];
+  variantLabel: string | null;
+  isVerifiedPurchase: boolean;
+  createdAt: string;
+}

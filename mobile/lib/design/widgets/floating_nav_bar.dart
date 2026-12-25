@@ -10,11 +10,13 @@ class FloatingNavItem {
     required this.label,
     required this.icon,
     required this.selectedIcon,
+    this.enabled = true,
   });
 
   final String label;
   final IconData icon;
   final IconData selectedIcon;
+  final bool enabled;
 }
 
 /// "LIGHT SAGE GREEN LUXURY EDITORIAL" Mobile & Tablet Navigation Dock.
@@ -104,6 +106,7 @@ class FloatingNavBar extends StatelessWidget {
                                 item: items[i],
                                 selected: i == currentIndex,
                                 onTap: () {
+                                  if (!items[i].enabled) return;
                                   HapticFeedback.selectionClick();
                                   onSelected(i);
                                 },
@@ -143,17 +146,23 @@ class _NavButtonState extends State<_NavButton> {
 
   @override
   Widget build(BuildContext context) {
-    final fgColor = widget.selected
-        ? AppColors.deepLuxuryAccent
-        : AppColors.secondaryMutedText;
+    final enabled = widget.item.enabled;
+    final fgColor = !enabled
+        ? AppColors.secondaryMutedText.withValues(alpha: 0.38)
+        : widget.selected
+            ? AppColors.deepLuxuryAccent
+            : AppColors.secondaryMutedText;
 
     return Semantics(
       button: true,
+      enabled: enabled,
       selected: widget.selected,
       label: widget.item.label,
-      onTap: widget.onTap,
+      onTap: enabled ? widget.onTap : null,
       child: FocusableActionDetector(
-        mouseCursor: SystemMouseCursors.click,
+        enabled: enabled,
+        mouseCursor:
+            enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
         onShowFocusHighlight: (focused) {
           if (_focused != focused) {
             setState(() => _focused = focused);
@@ -166,14 +175,14 @@ class _NavButtonState extends State<_NavButton> {
         actions: <Type, Action<Intent>>{
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) {
-              widget.onTap();
+              if (enabled) widget.onTap();
               return null;
             },
           ),
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: widget.onTap,
+          onTap: enabled ? widget.onTap : null,
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 2),
             decoration: _focused

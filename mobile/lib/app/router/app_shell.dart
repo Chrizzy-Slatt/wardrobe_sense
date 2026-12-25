@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_motion.dart';
 import '../../design/tokens/app_typography.dart';
 import '../../design/widgets/floating_nav_bar.dart';
+import '../../features/auth/presentation/providers/auth_providers.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Root adaptive navigation shell:
@@ -16,7 +18,7 @@ import '../../l10n/app_localizations.dart';
 ///   occluded.
 ///
 /// Navigation chrome slides/hides on sub-routes deeper than a tab root.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
@@ -24,42 +26,71 @@ class AppShell extends StatelessWidget {
   static const double desktopBreakpoint = 900;
   static const double extendedRailBreakpoint = 1180;
 
-  List<FloatingNavItem> _buildItems(BuildContext context) {
+  List<({int branchIndex, FloatingNavItem item})> _buildDestinations(
+    BuildContext context, {
+    required bool isAuthenticated,
+  }) {
     final l10n = AppLocalizations.of(context);
 
-    return [
-      FloatingNavItem(
-        label: l10n?.navHome ?? 'Home',
-        icon: Icons.home_outlined,
-        selectedIcon: Icons.home_rounded,
+    final all = <({int branchIndex, FloatingNavItem item})>[
+      (
+        branchIndex: 0,
+        item: FloatingNavItem(
+          label: l10n?.navHome ?? 'Home',
+          icon: Icons.home_outlined,
+          selectedIcon: Icons.home_rounded,
+        ),
       ),
-      FloatingNavItem(
-        label: l10n?.navWardrobe ?? 'Wardrobe',
-        icon: Icons.checkroom_outlined,
-        selectedIcon: Icons.checkroom_rounded,
+      (
+        branchIndex: 1,
+        item: FloatingNavItem(
+          label: l10n?.navWardrobe ?? 'Wardrobe',
+          icon: Icons.checkroom_outlined,
+          selectedIcon: Icons.checkroom_rounded,
+        ),
       ),
-      FloatingNavItem(
-        label: l10n?.navShop ?? 'Shop',
-        icon: Icons.shopping_bag_outlined,
-        selectedIcon: Icons.shopping_bag_rounded,
+      (
+        branchIndex: 2,
+        item: FloatingNavItem(
+          label: l10n?.navShop ?? 'Shop',
+          icon: Icons.shopping_bag_outlined,
+          selectedIcon: Icons.shopping_bag_rounded,
+        ),
       ),
-      FloatingNavItem(
-        label: l10n?.navStylist ?? 'Stylist',
-        icon: Icons.style_outlined,
-        selectedIcon: Icons.style_rounded,
+      (
+        branchIndex: 3,
+        item: FloatingNavItem(
+          label: l10n?.navStylist ?? 'Stylist',
+          icon: Icons.style_outlined,
+          selectedIcon: Icons.style_rounded,
+        ),
       ),
-      FloatingNavItem(
-        label: l10n?.navProfile ?? 'Profile',
-        icon: Icons.person_outline_rounded,
-        selectedIcon: Icons.person_rounded,
+      (
+        branchIndex: 4,
+        item: FloatingNavItem(
+          label: l10n?.navProfile ?? 'Profile',
+          icon: Icons.person_outline_rounded,
+          selectedIcon: Icons.person_rounded,
+        ),
       ),
     ];
+
+    if (isAuthenticated) {
+      return all;
+    }
+    return all
+        .where((d) => d.branchIndex == 2 || d.branchIndex == 4)
+        .toList(growable: false);
   }
 
-  void _onDestinationSelected(int index) {
+  void _onDestinationSelected(
+    int visibleIndex,
+    List<({int branchIndex, FloatingNavItem item})> destinations,
+  ) {
+    final branchIndex = destinations[visibleIndex].branchIndex;
     navigationShell.goBranch(
-      index,
-      initialLocation: index == navigationShell.currentIndex,
+      branchIndex,
+      initialLocation: branchIndex == navigationShell.currentIndex,
     );
   }
 
@@ -70,9 +101,19 @@ class AppShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final showNav = _isTabRoot(context);
-    final items = _buildItems(context);
+    final isAuthenticated =
+        ref.watch(authControllerProvider) is AuthStateAuthenticated;
+    final destinations = _buildDestinations(
+      context,
+      isAuthenticated: isAuthenticated,
+    );
+    final items = destinations.map((d) => d.item).toList(growable: false);
+    final matchedIndex = destinations.indexWhere(
+      (d) => d.branchIndex == navigationShell.currentIndex,
+    );
+    final currentVisibleIndex = matchedIndex >= 0 ? matchedIndex : 0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -90,9 +131,10 @@ class AppShell extends StatelessWidget {
                 if (showNav) ...[
                   _EditorialDesktopRail(
                     items: items,
-                    currentIndex: navigationShell.currentIndex,
+                    currentIndex: currentVisibleIndex,
                     extended: isExtended,
-                    onSelected: _onDestinationSelected,
+                    onSelected: (index) =>
+                        _onDestinationSelected(index, destinations),
                   ),
                   const VerticalDivider(
                     width: 1,
@@ -119,8 +161,9 @@ class AppShell extends StatelessWidget {
           bottomNavigationBar: showNav
               ? FloatingNavBar(
                   items: items,
-                  currentIndex: navigationShell.currentIndex,
-                  onSelected: _onDestinationSelected,
+                  currentIndex: currentVisibleIndex,
+                  onSelected: (index) =>
+                      _onDestinationSelected(index, destinations),
                 )
               : null,
         );
@@ -245,24 +288,32 @@ class _DesktopRailDestinationState extends State<_DesktopRailDestination> {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = widget.selected
-        ? AppColors.sageSurfaceTint
-        : _hovered
-            ? AppColors.primaryCanvas.withValues(alpha: 0.65)
-            : Colors.transparent;
-    final fgColor = widget.selected
-        ? AppColors.deepLuxuryAccent
-        : AppColors.secondaryMutedText;
+    final enabled = widget.item.enabled;
+    final bgColor = !enabled
+        ? Colors.transparent
+        : widget.selected
+            ? AppColors.sageSurfaceTint
+            : _hovered
+                ? AppColors.primaryCanvas.withValues(alpha: 0.65)
+                : Colors.transparent;
+    final fgColor = !enabled
+        ? AppColors.secondaryMutedText.withValues(alpha: 0.38)
+        : widget.selected
+            ? AppColors.deepLuxuryAccent
+            : AppColors.secondaryMutedText;
 
     return Semantics(
       container: true,
       button: true,
+      enabled: enabled,
       selected: widget.selected,
       label: widget.item.label,
-      onTap: widget.onPressed,
+      onTap: enabled ? widget.onPressed : null,
       child: ExcludeSemantics(
         child: FocusableActionDetector(
-          mouseCursor: SystemMouseCursors.click,
+          enabled: enabled,
+          mouseCursor:
+              enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
           onShowFocusHighlight: (focused) {
             if (_focused != focused) {
               setState(() => _focused = focused);
@@ -280,14 +331,14 @@ class _DesktopRailDestinationState extends State<_DesktopRailDestination> {
           actions: <Type, Action<Intent>>{
             ActivateIntent: CallbackAction<ActivateIntent>(
               onInvoke: (_) {
-                widget.onPressed();
+                if (enabled) widget.onPressed();
                 return null;
               },
             ),
           },
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: widget.onPressed,
+            onTap: enabled ? widget.onPressed : null,
             child: AnimatedContainer(
               duration: AppMotion.nav,
               curve: AppMotion.expoOut,

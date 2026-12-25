@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/network/image_url_resolver.dart';
 import '../../../../design/design.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/models/product_compatibility_model.dart';
 import '../../data/models/product_model.dart';
 import '../providers/shop_providers.dart';
@@ -31,6 +32,47 @@ class ProductCompatibilitySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isAuthenticated =
+        ref.watch(authControllerProvider) is AuthStateAuthenticated;
+    if (!isAuthenticated) {
+      return Container(
+        decoration: BoxDecoration(
+          color: AppColors.sageSurfaceTint,
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          border: Border.all(color: AppColors.hairlineDivider, width: 1.0),
+        ),
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.auto_awesome_outlined,
+              size: 18,
+              color: AppColors.deepLuxuryAccent,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Sign in to see how this piece pairs with your wardrobe.',
+                style: AppType.body(13, color: AppColors.primaryTypographyInk),
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: () => context.push('/auth/login'),
+              child: Text(
+                'Sign In',
+                style: AppType.label(
+                  size: 12,
+                  weight: FontWeight.w600,
+                  color: AppColors.deepLuxuryAccent,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     final compatAsync = ref.watch(productCompatibilityProvider(product.id));
 
     return compatAsync.when(

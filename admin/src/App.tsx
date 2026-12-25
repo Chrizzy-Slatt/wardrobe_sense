@@ -5,6 +5,7 @@ import {
   Menu,
   Package,
   ShoppingBag,
+  Star,
   Tags,
   TicketPercent,
   Users,
@@ -19,9 +20,10 @@ import { OrdersPage } from './pages/OrdersPage';
 import { CatalogPage } from './pages/CatalogPage';
 import { TaxonomyPage } from './pages/TaxonomyPage';
 import { VouchersPage } from './pages/VouchersPage';
+import { ReviewsPage } from './pages/ReviewsPage';
 import { UsersPage } from './pages/UsersPage';
 
-type NavKey = 'overview' | 'orders' | 'catalog' | 'taxonomy' | 'vouchers' | 'users';
+type NavKey = 'overview' | 'orders' | 'catalog' | 'taxonomy' | 'vouchers' | 'reviews' | 'users';
 
 export default function App() {
   const [session, setSession] = useState<AuthSession | null>(() => {
@@ -73,6 +75,13 @@ export default function App() {
         key: 'vouchers' as const,
         label: 'Vouchers',
         icon: TicketPercent,
+        visible:
+          role === 'ADMIN' || role === 'CATALOG_MANAGER' || role === 'SUPPORT',
+      },
+      {
+        key: 'reviews' as const,
+        label: 'Reviews',
+        icon: Star,
         visible:
           role === 'ADMIN' || role === 'CATALOG_MANAGER' || role === 'SUPPORT',
       },
@@ -253,6 +262,13 @@ export default function App() {
           )}
           {activePage === 'vouchers' && (
             <VouchersPage
+              token={session.accessToken}
+              userRole={session.user.role}
+              onUnauthorized={handleUnauthorized}
+            />
+          )}
+          {activePage === 'reviews' && (
+            <ReviewsPage
               token={session.accessToken}
               userRole={session.user.role}
               onUnauthorized={handleUnauthorized}

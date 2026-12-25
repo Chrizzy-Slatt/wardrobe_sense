@@ -226,4 +226,21 @@ export class AdminController {
   async listUsers(@Query() query: AdminUsersQueryDto) {
     return this.adminService.listUsers(query);
   }
+
+  @Get('reviews')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER, UserRole.SUPPORT)
+  async listReviews(
+    @Query('rating') rating?: string,
+    @Query('q') q?: string,
+  ) {
+    const parsedRating =
+      rating && /^[1-5]$/.test(rating.trim()) ? Number(rating.trim()) : undefined;
+    return this.adminService.listReviews({ rating: parsedRating, q });
+  }
+
+  @Delete('reviews/:id')
+  @Roles(UserRole.ADMIN, UserRole.CATALOG_MANAGER)
+  async deleteReview(@Param('id', new ParseUUIDPipe()) reviewId: string) {
+    return this.adminService.deleteReview(reviewId);
+  }
 }

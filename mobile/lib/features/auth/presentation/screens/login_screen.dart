@@ -52,6 +52,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final authState = ref.watch(authControllerProvider);
     final isLoading = authState.isLoading;
     final canPop = GoRouter.maybeOf(context)?.canPop() ?? false;
+    final canReturnToShop = canPop ||
+        authState is AuthStateUnauthenticated ||
+        authState is AuthStateError;
 
     ref.listen(authControllerProvider, (previous, next) {
       if (next is AuthStateError) {
@@ -85,14 +88,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   physics: const BouncingScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(
                     20,
-                    canPop ? 64 : 28,
+                    canReturnToShop ? 64 : 28,
                     20,
                     28 + MediaQuery.viewInsetsOf(context).bottom,
                   ),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: (constraints.maxHeight -
-                              (canPop ? 92 : 56))
+                              (canReturnToShop ? 92 : 56))
                           .clamp(0, double.infinity),
                     ),
                     child: Center(
@@ -110,15 +113,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
 
-          // Optional circular back button (top-left) when route can pop
-          if (canPop)
+          // Circular back button (top-left) to return to previous route or Shop
+          if (canReturnToShop)
             SafeArea(
               child: Align(
                 alignment: Alignment.topLeft,
                 child: Padding(
                   padding: const EdgeInsets.only(left: 16, top: 10),
                   child: EditorialBackButton(
-                    onPressed: () => context.pop(),
+                    onPressed: () {
+                      if (canPop) {
+                        context.pop();
+                      } else {
+                        context.go('/shop');
+                      }
+                    },
                   ),
                 ),
               ),
